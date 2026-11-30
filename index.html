@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forest Puzzle — Habitat Reconnect</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-bar">
+      <div class="brand">
+        <span class="brand-icon">🌿</span>
+        <div>
+          <h1>Forest Puzzle</h1>
+          <p class="subtitle">Nature G0497 Core • Habitat Reconnect</p>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span class="label">Level</span>
+          <span id="hud-level" class="value">1 / 5</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">Habitats</span>
+          <span id="hud-habitats" class="value">0 / 2</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">Paths Left</span>
+          <span id="hud-paths" class="value">8 / 8</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">Time</span>
+          <span id="hud-timer" class="value">60s</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">Score</span>
+          <span id="hud-score" class="value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-restart" class="btn btn-secondary" title="Restart current level (R)">Restart</button>
+        <button id="btn-clear-paths" class="btn btn-ghost" title="Remove all placed paths">Clear Paths</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div class="level-strip" id="level-strip">
+        <button class="lvl-btn active" data-level="0">1. Clearing</button>
+        <button class="lvl-btn" data-level="1">2. Brook</button>
+        <button class="lvl-btn" data-level="2">3. Bramble</button>
+        <button class="lvl-btn" data-level="3">4. Canopies</button>
+        <button class="lvl-btn" data-level="4">5. Heartwood</button>
+      </div>
+
+      <div class="canvas-frame">
+        <canvas id="game-canvas" width="768" height="512"></canvas>
+
+        <div id="overlay" class="overlay hidden">
+          <div class="overlay-card">
+            <div id="overlay-badge" class="overlay-badge">LEVEL COMPLETE</div>
+            <h2 id="overlay-title">Habitats Reconnected!</h2>
+            <p id="overlay-message">All fragmented habitats are thriving again.</p>
+            <p id="overlay-phrase" class="overlay-phrase"></p>
+            <div class="overlay-actions">
+              <button id="overlay-primary" class="btn btn-primary">Next Level</button>
+              <button id="overlay-secondary" class="btn btn-secondary">Replay</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="info-bar">
+        <div id="level-tip" class="tip-box">
+          <strong>Objective:</strong> Click grass tiles to place/remove mossy paths (limited cap), then move the Forest Spirit with <kbd>WASD</kbd> / <kbd>Arrows</kbd> to step on switches and connect all habitats!
+        </div>
+        <div id="phrase-banner" class="phrase-banner">
+          "Every connected trail breathes new life into the woodland."
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
