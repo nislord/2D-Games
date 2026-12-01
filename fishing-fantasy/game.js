@@ -129,6 +129,8 @@ const runtime = {
   mgFishTimer: 0,
   mgProgress: 35,
   mgHoldInput: false,
+  mgUpHeld: false,
+  mgDownHeld: false,
   // Jump animation
   jumpTimer: 0,
   jumpDuration: 0.95,
@@ -332,6 +334,8 @@ function startReeling() {
   runtime.mgFishTimer = 0.35;
   runtime.mgProgress = 34;
   runtime.mgHoldInput = false;
+  runtime.mgUpHeld = false;
+  runtime.mgDownHeld = false;
 
   el.mgTitle.textContent = `${c.rarity.toUpperCase()} BITE!`;
   el.mgTitle.style.color = RARITY_CONFIG[c.rarity].color;
@@ -528,10 +532,16 @@ function updateMinigame(dt) {
   const loc = LOCATION_BY_ID[state.currentLocation];
   const diff = c.difficulty * loc.difficultyMult;
 
-  // Player zone physics
-  const accel = runtime.mgHoldInput ? 185 : -165;
-  runtime.mgZoneVel += accel * dt;
-  runtime.mgZoneVel *= 0.9;
+  // Player zone physics (snappy Up/Down response)
+  const moveUp = runtime.mgUpHeld || runtime.mgHoldInput;
+  const moveDown = runtime.mgDownHeld && !moveUp;
+  if (moveUp) {
+    runtime.mgZoneVel = 165;
+  } else if (moveDown) {
+    runtime.mgZoneVel = -165;
+  } else {
+    runtime.mgZoneVel = -55;
+  }
   runtime.mgZoneY += runtime.mgZoneVel * dt;
 
   if (runtime.mgZoneY < 0) {
@@ -559,10 +569,10 @@ function updateMinigame(dt) {
     runtime.mgFishY <= runtime.mgZoneY + runtime.mgZoneH + 2;
 
   if (inZone) {
-    runtime.mgProgress += (26 - Math.min(10, diff * 0.8)) * dt;
+    runtime.mgProgress += (34 - Math.min(10, diff * 0.7)) * dt;
     if (Math.random() < dt * 7) SFX.playReelTick();
   } else {
-    runtime.mgProgress -= (15 + diff * 1.35) * dt;
+    runtime.mgProgress -= (14 + diff * 1.2) * dt;
   }
 
   runtime.mgProgress = Math.max(0, Math.min(100, runtime.mgProgress));
@@ -1220,9 +1230,49 @@ canvas.addEventListener('mousedown', (e) => {
 
 window.addEventListener('mouseup', () => {
   runtime.mgHoldInput = false;
+  runtime.mgUpHeld = false;
+  runtime.mgDownHeld = false;
+});
+
+const btnMgUp = document.getElementById('btn-mg-up');
+const btnMgDown = document.getElementById('btn-mg-down');
+
+btnMgUp.addEventListener('mousedown', (e) => {
+  e.stopPropagation();
+  runtime.mgUpHeld = true;
+});
+btnMgDown.addEventListener('mousedown', (e) => {
+  e.stopPropagation();
+  runtime.mgDownHeld = true;
+});
+btnMgUp.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  runtime.mgUpHeld = true;
+});
+btnMgDown.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  runtime.mgDownHeld = true;
+});
+window.addEventListener('touchend', () => {
+  runtime.mgUpHeld = false;
+  runtime.mgDownHeld = false;
 });
 
 window.addEventListener('keydown', (e) => {
+  if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+    if (runtime.phase === 'reeling') {
+      e.preventDefault();
+      runtime.mgUpHeld = true;
+    }
+    return;
+  }
+  if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+    if (runtime.phase === 'reeling') {
+      e.preventDefault();
+      runtime.mgDownHeld = true;
+    }
+    return;
+  }
   if (e.code === 'Space') {
     if (!el.modalCatch.classList.contains('hidden')) return;
     e.preventDefault();
@@ -1239,6 +1289,10 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => {
   if (e.code === 'Space') {
     runtime.mgHoldInput = false;
+  } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+    runtime.mgUpHeld = false;
+  } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+    runtime.mgDownHeld = false;
   }
 });
 

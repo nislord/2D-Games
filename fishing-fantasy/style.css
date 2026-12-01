@@ -300,8 +300,32 @@ body {
   border: 3px solid #5972b5;
   border-radius: 12px;
   padding: 14px;
-  width: 170px;
+  width: 184px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+  pointer-events: auto;
+}
+
+.mg-controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mg-dir-btn {
+  flex: 1;
+  background: #28365c;
+  color: #ffffff;
+  border: 2px solid #5f79bd;
+  border-radius: 7px;
+  padding: 7px 4px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mg-dir-btn:active {
+  background: #435ba0;
+  transform: translateY(1px);
 }
 
 .minigame-header {
