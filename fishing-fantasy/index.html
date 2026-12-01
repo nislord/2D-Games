@@ -31,6 +31,10 @@
           <strong id="hud-coins">0</strong>
         </div>
 
+        <div class="stat-box streak-box hidden" id="hud-streak-box" title="Catch Streak Bonus">
+          🔥 <strong id="hud-streak">x1</strong>
+        </div>
+
         <div class="stat-box rod-box" id="hud-rod-box" title="Equipped Rod & Bait">
           <div class="rod-name" id="hud-rod-name">Twig Rod</div>
           <div class="bait-name" id="hud-bait-name">No Bait</div>
@@ -67,6 +71,13 @@
           <div class="mg-sprite-stage">
             <canvas id="mg-fish-canvas" width="64" height="64"></canvas>
             <div id="mg-popups" class="mg-popups"></div>
+          </div>
+          <div class="mg-timer-row">
+            <span>Time Left:</span>
+            <strong id="mg-timer-text" class="mg-timer-text">5.0s</strong>
+          </div>
+          <div class="mg-timer-track">
+            <div id="mg-timer-fill" class="mg-timer-fill" style="width: 100%"></div>
           </div>
           <div class="mg-points-row">
             <span>Catch Points Left:</span>

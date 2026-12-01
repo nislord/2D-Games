@@ -483,10 +483,10 @@ const UPGRADES = [
   {
     id: 'reel_speed',
     name: 'Advanced Fishing Reel',
-    desc: 'Reduces delay between registered clicks.',
-    levels: [220, 175, 135, 100, 70, 45],
+    desc: 'Reduces delay between registered clicks for rapid reeling.',
+    levels: [65, 50, 38, 25, 14, 0],
     prices: [90, 220, 500, 1100, 2200],
-    formatEffect: (val) => `${val}ms delay`
+    formatEffect: (val) => (val === 0 ? 'Instant (0ms)' : `${val}ms delay`)
   },
   {
     id: 'crit_click',

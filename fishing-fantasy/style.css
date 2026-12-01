@@ -381,6 +381,53 @@ body {
   to { opacity: 0; transform: translate(-50%, -32px) scale(1.12); }
 }
 
+.streak-box {
+  color: #ff9f43;
+  font-size: 0.86rem;
+  border-color: #9e5820;
+}
+
+.mg-timer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.mg-timer-text {
+  color: #6bf795;
+  font-size: 0.95rem;
+}
+
+.mg-timer-text.urgent {
+  color: #ff5c72;
+  animation: pulseUrgent 0.35s infinite alternate;
+}
+
+@keyframes pulseUrgent {
+  from { opacity: 1; }
+  to { opacity: 0.5; }
+}
+
+.mg-timer-track {
+  width: 100%;
+  height: 8px;
+  background: #0a0f1d;
+  border: 1px solid #3c4d7a;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.mg-timer-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff5c72, #ffd447, #6bf795);
+  transition: width 0.05s linear;
+}
+
 .mg-points-row {
   display: flex;
   justify-content: space-between;

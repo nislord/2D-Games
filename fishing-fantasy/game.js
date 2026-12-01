@@ -4,6 +4,7 @@ const SAVE_KEY = 'fishing_fantasy_save_v1';
 const CANVAS_W = 320;
 const CANVAS_H = 180;
 const WATER_Y = 95;
+const CATCH_TIME_LIMIT = 5.0;
 
 // --- Persistent Player State ---
 function createDefaultState() {
@@ -69,6 +70,8 @@ const el = {
   xpText: document.getElementById('hud-xp-text'),
   xpFill: document.getElementById('hud-xp-fill'),
   coins: document.getElementById('hud-coins'),
+  streakBox: document.getElementById('hud-streak-box'),
+  streak: document.getElementById('hud-streak'),
   rodName: document.getElementById('hud-rod-name'),
   baitName: document.getElementById('hud-bait-name'),
   basketCount: document.getElementById('hud-basket-count'),
@@ -83,6 +86,8 @@ const el = {
   mgFishName: document.getElementById('mg-fish-name'),
   mgFishCanvas: document.getElementById('mg-fish-canvas'),
   mgPopups: document.getElementById('mg-popups'),
+  mgTimerText: document.getElementById('mg-timer-text'),
+  mgTimerFill: document.getElementById('mg-timer-fill'),
   mgPointsText: document.getElementById('mg-points-text'),
   mgProgress: document.getElementById('mg-progress-fill'),
   mgAutoBadge: document.getElementById('mg-auto-badge'),
@@ -137,8 +142,12 @@ const runtime = {
   // Click-based catching runtime
   catchMaxPoints: 15,
   catchRemaining: 15,
+  catchTimer: CATCH_TIME_LIMIT,
   lastClickMs: 0,
   autoTickAccum: 0,
+  streak: 0,
+  treasureBubble: null,
+  treasureSpawnTimer: 6,
   // Jump animation
   jumpTimer: 0,
   jumpDuration: 0.95,
@@ -198,6 +207,12 @@ function updateHUD() {
   el.xpText.textContent = `${state.xp} / ${needed} XP`;
   el.xpFill.style.width = `${pct}%`;
   el.coins.textContent = state.coins.toLocaleString();
+  if (runtime.streak >= 2) {
+    el.streakBox.classList.remove('hidden');
+    el.streak.textContent = `x${runtime.streak}`;
+  } else {
+    el.streakBox.classList.add('hidden');
+  }
   el.rodName.textContent = rod.name;
   if (state.equippedBait !== 'none' && (state.baitCounts[state.equippedBait] || 0) > 0) {
     el.baitName.textContent = `${bait.name.split(' (')[0]} (${state.baitCounts[state.equippedBait]})`;
@@ -404,8 +419,13 @@ function startReeling() {
   runtime.phase = 'reeling';
   runtime.catchMaxPoints = c.catchPoints;
   runtime.catchRemaining = c.catchPoints;
+  runtime.catchTimer = CATCH_TIME_LIMIT;
   runtime.lastClickMs = 0;
   runtime.autoTickAccum = 0;
+
+  el.mgTimerText.textContent = `${CATCH_TIME_LIMIT.toFixed(1)}s`;
+  el.mgTimerText.classList.remove('urgent');
+  el.mgTimerFill.style.width = '100%';
 
   el.mgPopups.innerHTML = '';
   el.mgFishRarity.className = `catch-rarity-tag tag-${c.rarity}`;
@@ -453,9 +473,11 @@ function finishCatchSuccess() {
     runtime.screenFlashColor = '#4da6ff';
   }
 
-  // Rewards
-  const xpGain = Math.round(c.xp * loc.rewardMult);
-  const bonusCoins = Math.round(c.catchBonus * loc.rewardMult);
+  // Rewards (with Catch Streak bonus up to +50%)
+  runtime.streak += 1;
+  const streakBonus = 1 + Math.min(0.5, (runtime.streak - 1) * 0.1);
+  const xpGain = Math.round(c.xp * loc.rewardMult * streakBonus);
+  const bonusCoins = Math.round(c.catchBonus * loc.rewardMult * streakBonus);
   state.xp += xpGain;
   state.coins += bonusCoins;
 
@@ -492,6 +514,8 @@ function failCatch(reason = 'The creature escaped!') {
   el.mgOverlay.classList.add('hidden');
   runtime.phase = 'idle';
   runtime.hookedCreature = null;
+  runtime.streak = 0;
+  updateHUD();
   spawnSplash(runtime.bobberX, WATER_Y, 8);
   SFX.playEscape();
   setBanner(`${reason} Cast again to try once more!`);
@@ -581,6 +605,28 @@ function updateWorld(dt) {
     runtime.screenFlash = Math.max(0, runtime.screenFlash - dt * 1.8);
   }
 
+  // Floating golden treasure bubble
+  if (!runtime.treasureBubble) {
+    runtime.treasureSpawnTimer -= dt;
+    if (runtime.treasureSpawnTimer <= 0) {
+      runtime.treasureBubble = {
+        x: 110 + Math.random() * 185,
+        y: WATER_Y - 2,
+        phase: Math.random() * Math.PI * 2,
+        life: 8.5
+      };
+      runtime.treasureSpawnTimer = 10 + Math.random() * 8;
+    }
+  } else {
+    runtime.treasureBubble.phase += dt * 4;
+    runtime.treasureBubble.x += Math.sin(runtime.treasureBubble.phase * 0.5) * 6 * dt;
+    runtime.treasureBubble.y = WATER_Y - 3 + Math.sin(runtime.treasureBubble.phase) * 2;
+    runtime.treasureBubble.life -= dt;
+    if (runtime.treasureBubble.life <= 0) {
+      runtime.treasureBubble = null;
+    }
+  }
+
   // Fishing State Machine
   if (runtime.phase === 'casting') {
     runtime.castProgress += dt * 2.6;
@@ -615,6 +661,19 @@ function updateWorld(dt) {
 }
 
 function updateMinigame(dt) {
+  runtime.catchTimer -= dt;
+  const clamped = Math.max(0, runtime.catchTimer);
+  el.mgTimerText.textContent = `${clamped.toFixed(1)}s`;
+  el.mgTimerFill.style.width = `${((clamped / CATCH_TIME_LIMIT) * 100).toFixed(1)}%`;
+  if (clamped <= 2.0) {
+    el.mgTimerText.classList.add('urgent');
+  }
+
+  if (runtime.catchTimer <= 0) {
+    failCatch("Time's up! The creature swam away!");
+    return;
+  }
+
   const autoRate = getUpgradeValue('auto_reel');
   if (autoRate > 0) {
     runtime.autoTickAccum += dt;
@@ -691,8 +750,21 @@ function renderScene() {
     ctx.restore();
   }
 
-  // Fishing Rod, Line & Bobber
+  // Fishing Rod, Character, Line & Bobber
   drawRodAndLine();
+
+  // Floating Golden Treasure Bubble
+  if (runtime.treasureBubble) {
+    const tb = runtime.treasureBubble;
+    const tx = Math.round(tb.x);
+    const ty = Math.round(tb.y);
+    ctx.fillStyle = 'rgba(255, 220, 80, 0.35)';
+    ctx.fillRect(tx - 4, ty - 4, 9, 9);
+    ctx.fillStyle = '#ffd447';
+    ctx.fillRect(tx - 3, ty - 3, 7, 7);
+    ctx.fillStyle = '#fff9cc';
+    ctx.fillRect(tx - 2, ty - 2, 2, 2);
+  }
 
   // Splashes
   ctx.fillStyle = '#e8fbff';
@@ -854,7 +926,7 @@ function drawShoreAndDock(th) {
   // Glowing plant/tree on left shore
   drawPixelTree(8, 42, '#2d1e18', th.bankTop);
 
-  // Wooden Fishing Dock (NO character!)
+  // Wooden Fishing Dock
   ctx.fillStyle = '#5c3b24';
   ctx.fillRect(26, 90, 52, 5);
   ctx.fillStyle = '#875736';
@@ -863,12 +935,56 @@ function drawShoreAndDock(th) {
   ctx.fillStyle = '#402818';
   ctx.fillRect(46, 95, 4, 24);
   ctx.fillRect(68, 95, 4, 24);
+
+  // Glowing Dock Lantern
+  const lanternPulse = 0.25 + 0.15 * Math.sin(runtime.time * 5);
+  ctx.fillStyle = '#382a24';
+  ctx.fillRect(71, 79, 2, 10);
+  ctx.fillRect(69, 79, 4, 2);
+  ctx.fillStyle = `rgba(255, 210, 90, ${lanternPulse.toFixed(2)})`;
+  ctx.fillRect(65, 76, 10, 10);
+  ctx.fillStyle = '#ffe066';
+  ctx.fillRect(68, 81, 3, 3);
+}
+
+function drawAnglerCharacter(lean) {
+  const cx = 48 + Math.round(lean * 0.2);
+  const bob = runtime.phase === 'idle' ? Math.round(Math.sin(runtime.time * 2.5) * 0.5) : 0;
+  const cy = 70 + bob;
+
+  // Boots
+  ctx.fillStyle = '#3b2416';
+  ctx.fillRect(cx, cy + 16, 3, 3);
+  ctx.fillRect(cx + 4, cy + 16, 3, 3);
+
+  // Fantasy Angler Cloak / Tunic
+  ctx.fillStyle = '#2d5b88';
+  ctx.fillRect(cx, cy + 8, 7, 8);
+  ctx.fillStyle = '#4384bf';
+  ctx.fillRect(cx + 1, cy + 9, 5, 5);
+
+  // Head
+  ctx.fillStyle = '#f5cba7';
+  ctx.fillRect(cx + 1, cy + 3, 5, 5);
+  // Eye
+  ctx.fillStyle = '#1d1624';
+  ctx.fillRect(cx + 4, cy + 5, 1, 1);
+
+  // Brimmed Fantasy Angler Hat
+  ctx.fillStyle = '#8c4b27';
+  ctx.fillRect(cx - 1, cy + 2, 9, 2);
+  ctx.fillStyle = '#b56538';
+  ctx.fillRect(cx + 1, cy - 1, 5, 3);
+  ctx.fillStyle = '#ffd447';
+  ctx.fillRect(cx + 1, cy + 1, 5, 1);
+
+  // Arm holding the rod
+  ctx.fillStyle = '#f5cba7';
+  ctx.fillRect(cx + 5, cy + 10, 4, 2);
 }
 
 function drawRodAndLine() {
   const rod = ROD_BY_ID[state.equippedRod] || RODS[0];
-  const baseX = 56;
-  const baseY = 89;
 
   let swing = 0;
   if (runtime.phase === 'casting') {
@@ -876,6 +992,11 @@ function drawRodAndLine() {
   } else if (runtime.phase === 'bite' || runtime.phase === 'reeling') {
     swing = 4 + Math.sin(runtime.time * 24) * 2;
   }
+
+  drawAnglerCharacter(swing);
+
+  const baseX = 56 + Math.round(swing * 0.2);
+  const baseY = 80;
 
   const tipX = 82 + swing * 0.5;
   const tipY = 54 + swing * 0.4;
@@ -1294,14 +1415,30 @@ canvas.addEventListener('mousedown', (e) => {
     performReelClick();
     return;
   }
+  const rect = canvas.getBoundingClientRect();
+  const cx = ((e.clientX - rect.left) / rect.width) * CANVAS_W;
+  const cy = ((e.clientY - rect.top) / rect.height) * CANVAS_H;
+
+  if (runtime.treasureBubble) {
+    const tb = runtime.treasureBubble;
+    if (Math.hypot(cx - tb.x, cy - tb.y) <= 10) {
+      const bonus = 5 + Math.floor(Math.random() * 11);
+      state.coins += bonus;
+      spawnSplash(tb.x, tb.y, 12);
+      SFX.playCoin();
+      runtime.treasureBubble = null;
+      saveState();
+      updateHUD();
+      setBanner(`Popped a Golden Bubble! <strong>+${bonus} Coins!</strong>`);
+      return;
+    }
+  }
+
   if (runtime.phase === 'bite') {
     startReeling();
     return;
   }
   if (runtime.phase === 'idle') {
-    const rect = canvas.getBoundingClientRect();
-    const cx = ((e.clientX - rect.left) / rect.width) * CANVAS_W;
-    const cy = ((e.clientY - rect.top) / rect.height) * CANVAS_H;
     if (cx >= 80 && cy >= WATER_Y - 14) {
       startCast(cx);
     }
