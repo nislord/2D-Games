@@ -80,6 +80,14 @@ class SoundEngine {
     [523, 659, 784, 1046].forEach((n, i) => this._tone(n, 0.14, 'square', 0.08, i * 0.09));
   }
 
+  playNewDiscovery() {
+    [587, 740, 880, 1175, 1480].forEach((n, i) => this._tone(n, 0.15, 'triangle', 0.1, i * 0.07));
+  }
+
+  playSecret() {
+    [659, 880, 1175, 1318, 1760].forEach((n, i) => this._tone(n, 0.18, 'sine', 0.1, i * 0.08));
+  }
+
   playTravel() {
     this._tone(330, 0.18, 'sine', 0.08, 0, 660);
     this._tone(495, 0.22, 'sine', 0.07, 0.12, 880);

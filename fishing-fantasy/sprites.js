@@ -292,6 +292,54 @@ function drawCreaturePixels(ctx, id, frame = 0) {
       px(ctx, 15, 8, '#ffffff', 2, 2);
       break;
     }
+    case 'hidden_prism_wisp': {
+      px(ctx, 7, 3 + b, '#7df9ff', 6, 10);
+      px(ctx, 5, 5, '#ff8ad4', 10, 6);
+      px(ctx, 8, 6, '#ffffff', 4, 4);
+      px(ctx, 2, 7 + b, '#ffe77a', 3, 2);
+      px(ctx, 15, 7, '#a6ffcb', 3, 4);
+      px(ctx, 13, 8, '#1a1033', 1, 2);
+      break;
+    }
+    case 'hidden_royal_jelly': {
+      px(ctx, 7, 2 + b, '#ffd447', 6, 2);
+      px(ctx, 8, 1 + b, '#ff4d6d', 1, 1);
+      px(ctx, 11, 1 + b, '#ff4d6d', 1, 1);
+      px(ctx, 5, 4, '#ffbe0b', 10, 8);
+      px(ctx, 7, 6, '#fff3b0', 6, 4);
+      px(ctx, 6, 12 + b, '#fb8500', 2, 4);
+      px(ctx, 12, 12 + (1 - b), '#fb8500', 2, 4);
+      px(ctx, 9, 8, '#241400', 1, 2);
+      px(ctx, 12, 8, '#241400', 1, 2);
+      break;
+    }
+    case 'hidden_void_eye': {
+      px(ctx, 5, 5, '#3c096c', 10, 9);
+      px(ctx, 6, 4, '#5a189a', 8, 11);
+      px(ctx, 8, 7, '#f8f9fa', 4, 4);
+      px(ctx, 9, 8 + b, '#ff007f', 2, 2);
+      px(ctx, 2, 6 + b, '#c77dff', 3, 2);
+      px(ctx, 2, 11 - b, '#c77dff', 3, 2);
+      break;
+    }
+    case 'hidden_aurora_fox': {
+      px(ctx, 6, 6, '#64dfdf', 9, 6);
+      px(ctx, 13, 4, '#80ffdb', 3, 3);
+      px(ctx, 15, 7, '#b8f2e6', 3, 4);
+      px(ctx, 1, 5 + b, '#5e60ce', 5, 3);
+      px(ctx, 2, 9 - b, '#80ffdb', 4, 3);
+      px(ctx, 15, 8, '#102542', 1, 2);
+      break;
+    }
+    case 'hidden_cosmic_wyrm': {
+      px(ctx, 3, 8 + b, '#ff0054', 4, 4);
+      px(ctx, 7, 6 + (1 - b), '#ffbd00', 4, 5);
+      px(ctx, 11, 7 + b, '#9e0059', 4, 5);
+      px(ctx, 14, 5, '#ff5400', 4, 6);
+      px(ctx, 15, 3, '#ffe66d', 2, 2);
+      px(ctx, 16, 7, '#ffffff', 1, 2);
+      break;
+    }
   }
 }
 

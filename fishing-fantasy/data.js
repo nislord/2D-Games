@@ -579,8 +579,89 @@ const QUALITY_SELL_MULT = {
   Common: 1.0,
   Rare: 1.6,
   Epic: 2.6,
-  Legendary: 5.0
+  Legendary: 5.0,
+  Secret: 8.0
 };
+
+const HIDDEN_CREATURES = [
+  {
+    id: 'hidden_prism_wisp',
+    pondId: 'fairy_pond',
+    name: 'Starlight Prism-Wisp',
+    rarity: 'Secret',
+    catchPoints: 95,
+    biteMin: 1.2,
+    biteMax: 2.2,
+    xp: 350,
+    catchBonus: 35,
+    sellPrice: 120,
+    desc: 'A 1% hidden pond spirit shimmering in rainbow starlight.',
+    swimSpeed: 72
+  },
+  {
+    id: 'hidden_royal_jelly',
+    pondId: 'honey_valley',
+    name: 'Golden Crown-Nectar',
+    rarity: 'Secret',
+    catchPoints: 120,
+    biteMin: 1.3,
+    biteMax: 2.4,
+    xp: 450,
+    catchBonus: 45,
+    sellPrice: 160,
+    desc: 'A 1% hidden royal honey-jelly wearing a sparkling crown.',
+    swimSpeed: 70
+  },
+  {
+    id: 'hidden_void_eye',
+    pondId: 'shadow_swamp',
+    name: 'Abyssal Blink-Orb',
+    rarity: 'Secret',
+    catchPoints: 155,
+    biteMin: 1.4,
+    biteMax: 2.5,
+    xp: 600,
+    catchBonus: 60,
+    sellPrice: 220,
+    desc: 'A 1% hidden swamp phantom that blinks with neon-violet light.',
+    swimSpeed: 74
+  },
+  {
+    id: 'hidden_aurora_fox',
+    pondId: 'frozen_lake',
+    name: 'Aurora Frost-Spirit',
+    rarity: 'Secret',
+    catchPoints: 195,
+    biteMin: 1.5,
+    biteMax: 2.6,
+    xp: 800,
+    catchBonus: 80,
+    sellPrice: 290,
+    desc: 'A 1% hidden glacial spirit woven from northern aurora lights.',
+    swimSpeed: 78
+  },
+  {
+    id: 'hidden_cosmic_wyrm',
+    pondId: 'dragons_abyss',
+    name: 'Celestial Ember-Wyrm',
+    rarity: 'Secret',
+    catchPoints: 260,
+    biteMin: 1.6,
+    biteMax: 2.8,
+    xp: 1200,
+    catchBonus: 120,
+    sellPrice: 420,
+    desc: 'A 1% hidden cosmic wyrm forged from starfire and abyssal embers.',
+    swimSpeed: 84
+  }
+];
+
+const HIDDEN_BY_POND = Object.fromEntries(HIDDEN_CREATURES.map((h) => [h.pondId, h]));
+const HIDDEN_BY_ID = Object.fromEntries(HIDDEN_CREATURES.map((h) => [h.id, h]));
+
+function getAnyCreature(id) {
+  return CREATURE_BY_ID[id] || HIDDEN_BY_ID[id];
+}
 
 function getFishEncounterWeight(creature, fishLv, luckBonus = 0, loc = null) {
   // Per-fish rarity scaling driven by THIS fish's own Fish Level (1..16+)

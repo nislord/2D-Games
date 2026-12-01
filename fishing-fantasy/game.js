@@ -79,6 +79,12 @@ const el = {
   rodName: document.getElementById('hud-rod-name'),
   baitName: document.getElementById('hud-bait-name'),
   basketCount: document.getElementById('hud-basket-count'),
+  btnHudSellAll: document.getElementById('btn-hud-sell-all'),
+  hudSellAllVal: document.getElementById('hud-sell-all-val'),
+  discoveryToast: document.getElementById('discovery-toast'),
+  toastSprite: document.getElementById('toast-sprite'),
+  toastBadge: document.getElementById('toast-badge'),
+  toastTitle: document.getElementById('toast-title'),
   statusBanner: document.getElementById('status-banner'),
   btnCast: document.getElementById('btn-cast'),
   btnView: document.getElementById('btn-view'),
@@ -191,7 +197,23 @@ function initSwimmers() {
       dir,
       vy: (Math.random() - 0.5) * 14,
       speed: (c.swimSpeed * 0.35) * (0.8 + Math.random() * 0.4),
-      phase: Math.random() * Math.PI * 2
+      phase: Math.random() * Math.PI * 2,
+      isSecret: false
+    });
+  }
+  const hiddenFish = HIDDEN_BY_POND[state.currentLocation];
+  if (hiddenFish) {
+    const baseY = runtime.viewMode === 'top' ? 40 + Math.random() * 100 : WATER_Y + 38;
+    runtime.swimmers.push({
+      id: hiddenFish.id,
+      x: 140,
+      baseY,
+      y: baseY,
+      dir: 1,
+      vy: 6,
+      speed: hiddenFish.swimSpeed * 0.42,
+      phase: 0,
+      isSecret: true
     });
   }
 }
@@ -238,6 +260,9 @@ function updateHUD() {
     el.baitName.textContent = 'No Bait';
   }
   el.basketCount.textContent = state.basket.length;
+  const basketTotal = state.basket.reduce((s, item) => s + item.sellVal, 0);
+  el.hudSellAllVal.textContent = basketTotal.toLocaleString();
+  el.btnHudSellAll.disabled = state.basket.length === 0;
 }
 
 function setBanner(html) {
@@ -268,6 +293,12 @@ function updateCastButton() {
 // --- Creature Selection & Fishing Logic ---
 function pickCreatureForLocation() {
   const loc = LOCATION_BY_ID[state.currentLocation];
+  // 1% chance per cast for this pond's unique Hidden/Secret fish!
+  const hiddenFish = HIDDEN_BY_POND[state.currentLocation];
+  if (hiddenFish && Math.random() < 0.01) {
+    return hiddenFish;
+  }
+
   const rod = ROD_BY_ID[state.equippedRod] || RODS[0];
   const baitId = (state.equippedBait !== 'none' && (state.baitCounts[state.equippedBait] || 0) > 0)
     ? state.equippedBait
@@ -491,27 +522,55 @@ function startReeling() {
   updateCastButton();
 }
 
+function showDiscoveryToast(c, badgeText, isSecret = false) {
+  el.toastBadge.textContent = badgeText;
+  el.toastTitle.textContent = c.name;
+  el.discoveryToast.classList.toggle('is-secret', isSecret);
+  const tctx = el.toastSprite.getContext('2d');
+  tctx.imageSmoothingEnabled = false;
+  tctx.clearRect(0, 0, 44, 44);
+  tctx.drawImage(getCreatureSprite(c.id, 0, false), 2, 2, 40, 40);
+  el.discoveryToast.classList.remove('hidden');
+  clearTimeout(runtime.toastTimeout);
+  runtime.toastTimeout = setTimeout(() => {
+    el.discoveryToast.classList.add('hidden');
+  }, 3200);
+}
+
 function finishCatchSuccess() {
   el.mgOverlay.classList.add('hidden');
   clearLowTimeVisuals();
   const c = runtime.hookedCreature;
   const loc = LOCATION_BY_ID[state.currentLocation];
+  const isNewDiscovery = !state.collection[c.id];
+  const isSecret = c.rarity === 'Secret';
 
   runtime.phase = 'jumping';
   runtime.jumpTimer = 0;
   runtime.lastCaughtCreature = c;
   spawnSplash(runtime.bobberX, WATER_Y, 20);
-  SFX.playCatch(c.rarity);
 
-  if (c.rarity === 'Legendary') {
+  if (isSecret) {
+    SFX.playSecret();
+    runtime.screenFlash = 1.0;
+    runtime.screenFlashColor = '#7df9ff';
+  } else if (c.rarity === 'Legendary') {
+    SFX.playCatch('Legendary');
     runtime.screenFlash = 1.0;
     runtime.screenFlashColor = '#ffcf4d';
-  } else if (c.rarity === 'Epic') {
-    runtime.screenFlash = 0.65;
-    runtime.screenFlashColor = '#c46bff';
-  } else if (c.rarity === 'Rare') {
-    runtime.screenFlash = 0.4;
-    runtime.screenFlashColor = '#4da6ff';
+  } else if (isNewDiscovery) {
+    SFX.playNewDiscovery();
+    runtime.screenFlash = 0.7;
+    runtime.screenFlashColor = '#ffe680';
+  } else {
+    SFX.playCatch(c.rarity);
+    if (c.rarity === 'Epic') {
+      runtime.screenFlash = 0.65;
+      runtime.screenFlashColor = '#c46bff';
+    } else if (c.rarity === 'Rare') {
+      runtime.screenFlash = 0.4;
+      runtime.screenFlashColor = '#4da6ff';
+    }
   }
 
   // Rewards (with Catch Streak bonus up to +50%)
@@ -540,7 +599,7 @@ function finishCatchSuccess() {
 
   // Roll caught quality using THIS fish's own Fish Level and send straight to Basket!
   const fishLv = getFishMasteryLevel(entry.count);
-  const quality = rollFishQuality(fishLv);
+  const quality = isSecret ? 'Secret' : rollFishQuality(fishLv);
   const masteryBonus = 1 + (fishLv - 1) * 0.05;
   const sellVal = Math.round(c.sellPrice * loc.rewardMult * masteryBonus * QUALITY_SELL_MULT[quality]);
   state.basket.push({ id: c.id, sellVal, quality });
@@ -548,6 +607,14 @@ function finishCatchSuccess() {
   saveState();
   updateHUD();
   updateCastButton();
+
+  if (isSecret) {
+    showDiscoveryToast(c, '1% HIDDEN POND SPIRIT!', true);
+  } else if (c.rarity === 'Legendary' || quality === 'Legendary') {
+    showDiscoveryToast(c, 'LEGENDARY CATCH!', false);
+  } else if (isNewDiscovery) {
+    showDiscoveryToast(c, 'NEW DISCOVERY!', false);
+  }
 
   setBanner(`Caught <strong>${c.name}</strong> (${quality} • Fish Lv.${fishLv})! +${xpGain} XP, +${bonusCoins} Coins → Added to Basket!`);
 
@@ -799,7 +866,16 @@ function renderScene() {
   for (const s of runtime.swimmers) {
     const sprite = getCreatureSprite(s.id, animFrame, false);
     ctx.save();
-    ctx.globalAlpha = 0.85;
+    if (s.isSecret) {
+      const auraAlpha = 0.25 + 0.2 * Math.sin(runtime.time * 6);
+      ctx.fillStyle = `rgba(125, 249, 255, ${auraAlpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(Math.round(s.x), Math.round(s.y), 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.72 + 0.25 * Math.sin(runtime.time * 8);
+    } else {
+      ctx.globalAlpha = 0.85;
+    }
     ctx.translate(Math.round(s.x), Math.round(s.y));
     if (s.dir < 0) {
       ctx.scale(-1, 1);
@@ -926,7 +1002,16 @@ function renderTopDownScene() {
   for (const s of runtime.swimmers) {
     const sprite = getCreatureSprite(s.id, animFrame, false);
     ctx.save();
-    ctx.globalAlpha = 0.88;
+    if (s.isSecret) {
+      const auraAlpha = 0.25 + 0.2 * Math.sin(runtime.time * 6);
+      ctx.fillStyle = `rgba(125, 249, 255, ${auraAlpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(Math.round(s.x), Math.round(s.y), 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.72 + 0.25 * Math.sin(runtime.time * 8);
+    } else {
+      ctx.globalAlpha = 0.88;
+    }
     ctx.translate(Math.round(s.x), Math.round(s.y));
     if (s.dir < 0) ctx.scale(-1, 1);
     ctx.drawImage(sprite, -10, -10);
@@ -1632,7 +1717,7 @@ function openBasketModal() {
     el.basketList.innerHTML = '<p style="color:#98a6cc;text-align:center;padding:18px;">Your basket is empty. Catch some creatures!</p>';
   } else {
     state.basket.forEach((item, idx) => {
-      const c = CREATURE_BY_ID[item.id];
+      const c = getAnyCreature(item.id);
       total += item.sellVal;
       const row = document.createElement('div');
       row.className = 'list-row';
@@ -1736,6 +1821,18 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+el.btnHudSellAll.addEventListener('click', () => {
+  const total = state.basket.reduce((s, item) => s + item.sellVal, 0);
+  if (total > 0) {
+    state.coins += total;
+    state.basket = [];
+    SFX.playCoin();
+    saveState();
+    updateHUD();
+    setBanner(`Sold entire Basket for <strong>+${total.toLocaleString()} Coins</strong>!`);
+  }
+});
+
 el.btnSellAll.addEventListener('click', () => {
   const total = state.basket.reduce((s, item) => s + item.sellVal, 0);
   if (total > 0) {
@@ -1827,6 +1924,42 @@ function openLevelsModal() {
     leftWrap.appendChild(info);
     row.appendChild(leftWrap);
     el.levelsFishList.appendChild(row);
+  }
+
+  const hiddenFish = HIDDEN_BY_POND[state.currentLocation];
+  if (hiddenFish) {
+    const hEntry = state.collection[hiddenFish.id];
+    const hDisc = Boolean(hEntry);
+    const hCount = hEntry ? hEntry.count : 0;
+    const hLv = getFishMasteryLevel(hCount);
+    const hRow = document.createElement('div');
+    hRow.className = `list-row ${hDisc ? 'active-row' : ''}`;
+    const hLeft = document.createElement('div');
+    hLeft.style.display = 'flex';
+    hLeft.style.alignItems = 'center';
+    hLeft.style.gap = '12px';
+    hLeft.style.flex = '1';
+    const hCvs = document.createElement('canvas');
+    hCvs.width = 44;
+    hCvs.height = 44;
+    hCvs.style.imageRendering = 'pixelated';
+    const hCtx = hCvs.getContext('2d');
+    hCtx.imageSmoothingEnabled = false;
+    hCtx.drawImage(getCreatureSprite(hiddenFish.id, 0, !hDisc), 2, 2, 40, 40);
+    const hInfo = document.createElement('div');
+    hInfo.className = 'row-info';
+    hInfo.style.flex = '1';
+    hInfo.innerHTML = hDisc
+      ? `<h3>${hiddenFish.name}</h3>
+         <div class="row-stats">Hidden Pond Spirit • Pond Chance: <strong>1.0%</strong></div>
+         <div class="fish-lv-bar-wrap"><strong>Lv.${hLv}</strong><div class="fish-lv-track"><div class="fish-lv-fill" style="width:${(hCount % 2) * 50}%"></div></div><span>${hCount % 2}/2</span></div>`
+      : `<h3>??? (Hidden Spirit)</h3>
+         <div class="row-stats">Secret 1% creature unique to ${loc.name}</div>
+         <div class="fish-lv-bar-wrap"><strong>Lv.1</strong><div class="fish-lv-track"><div class="fish-lv-fill" style="width:0%"></div></div><span>0/2</span></div>`;
+    hLeft.appendChild(hCvs);
+    hLeft.appendChild(hInfo);
+    hRow.appendChild(hLeft);
+    el.levelsFishList.appendChild(hRow);
   }
 
   el.modalLevels.classList.remove('hidden');

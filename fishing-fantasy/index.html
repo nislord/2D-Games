@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FISHING FANTASY — 2D Pixel-Art Fishing Game</title>
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=13" />
 </head>
 <body>
   <div id="game-shell">
@@ -49,11 +49,14 @@
       </div>
 
       <div class="hud-actions">
-        <button id="btn-levels" class="hud-btn levels-btn" title="View Fish Levels, Rarity Odds & Passive Income">Levels</button>
-        <button id="btn-basket" class="hud-btn basket-btn" title="Sell Caught Fish">
+        <button id="btn-hud-sell-all" class="hud-btn sell-all-top-btn" title="Sell all fish in Basket">
+          Sell All (+<span id="hud-sell-all-val">0</span>)
+        </button>
+        <button id="btn-basket" class="hud-btn basket-btn" title="Open Basket">
           Basket (<span id="hud-basket-count">0</span>)
         </button>
         <button id="btn-collection" class="hud-btn">Collection</button>
+        <button id="btn-levels" class="hud-btn levels-btn" title="View Pond Fish Levels & Odds">Levels</button>
         <button id="btn-shop" class="hud-btn">Shop</button>
         <button id="btn-travel" class="hud-btn">Travel</button>
         <button id="btn-view" class="hud-btn" title="Switch Top-Down / Side View">👁️ Top View</button>
@@ -68,6 +71,15 @@
       <!-- Floating Prompt / Status Banner -->
       <div id="status-banner" class="status-banner">
         Click <strong>CAST</strong> or click anywhere on the water to cast your line!
+      </div>
+
+      <!-- Discovery / Legendary / Secret Celebration Toast -->
+      <div id="discovery-toast" class="discovery-toast hidden">
+        <canvas id="toast-sprite" width="44" height="44"></canvas>
+        <div>
+          <div id="toast-badge" class="toast-badge">NEW DISCOVERY!</div>
+          <div id="toast-title" class="toast-title">Glitter Wing-Bloop</div>
+        </div>
       </div>
 
       <!-- Click-Based Catching Overlay -->
@@ -216,9 +228,9 @@
     </div>
   </div>
 
-  <script src="data.js?v=12"></script>
-  <script src="sprites.js?v=12"></script>
-  <script src="audio.js?v=12"></script>
-  <script src="game.js?v=12"></script>
+  <script src="data.js?v=13"></script>
+  <script src="sprites.js?v=13"></script>
+  <script src="audio.js?v=13"></script>
+  <script src="game.js?v=13"></script>
 </body>
 </html>

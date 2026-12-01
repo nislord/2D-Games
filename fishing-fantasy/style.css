@@ -261,6 +261,72 @@ body {
   background: #3d634f;
 }
 
+.sell-all-top-btn {
+  background: linear-gradient(180deg, #43b572, #2a854f);
+  border-color: #7fe6aa;
+  color: #ffffff;
+}
+
+.sell-all-top-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tag-Secret {
+  background: rgba(125, 249, 255, 0.22);
+  color: #7df9ff;
+  border: 1px solid #ff8ad4;
+}
+
+.discovery-toast {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(18, 22, 42, 0.96);
+  border: 3px solid #ffd447;
+  border-radius: 12px;
+  padding: 8px 14px;
+  z-index: 12;
+  box-shadow: 0 0 28px rgba(255, 212, 71, 0.7);
+  pointer-events: none;
+  animation: toastPop 0.25s ease-out;
+}
+
+.discovery-toast.is-secret {
+  border-color: #7df9ff;
+  box-shadow: 0 0 32px rgba(125, 249, 255, 0.85);
+}
+
+.discovery-toast canvas {
+  image-rendering: pixelated;
+}
+
+.toast-badge {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #ffd447;
+}
+
+.discovery-toast.is-secret .toast-badge {
+  color: #7df9ff;
+}
+
+.toast-title {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+@keyframes toastPop {
+  from { opacity: 0; transform: translate(-50%, -10px) scale(0.92); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
 .icon-btn {
   padding: 6px 9px;
 }
