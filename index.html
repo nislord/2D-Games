@@ -3,102 +3,117 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Forest Puzzle — Habitat Reconnect</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>2D Games — Arcade Hub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b2442 0%, #090c16 100%);
+      color: #eef3ff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+    .hub {
+      width: 100%;
+      max-width: 820px;
+      text-align: center;
+    }
+    h1 {
+      font-size: 2.2rem;
+      letter-spacing: 2px;
+      color: #ffd447;
+      margin-bottom: 8px;
+    }
+    .sub {
+      color: #98a6cc;
+      margin-bottom: 28px;
+      font-size: 1rem;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #171c2e;
+      border: 3px solid #3c4d7a;
+      border-radius: 14px;
+      padding: 24px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #ffd447;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #283559;
+      color: #8ce8ff;
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+    p {
+      color: #a9b6d9;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .play-btn {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      background: linear-gradient(180deg, #ffbe3d, #e08b14);
+      color: #241300;
+      font-weight: 900;
+      padding: 10px 18px;
+      border-radius: 9px;
+      border: 2px solid #fff0b3;
+    }
+    .play-btn.green {
+      background: linear-gradient(180deg, #43b572, #2a854f);
+      color: #ffffff;
+      border-color: #7fe6aa;
+    }
+  </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="hud-bar">
-      <div class="brand">
-        <span class="brand-icon">🌿</span>
+  <main class="hub">
+    <h1>2D GAMES ARCADE</h1>
+    <p class="sub">Choose a game to play directly in your browser</p>
+    <div class="cards">
+      <div class="card">
         <div>
-          <h1>Forest Puzzle</h1>
-          <p class="subtitle">Nature G0497 Core • Hardcore Woodland Edition</p>
+          <span class="badge">2D GAME 1</span>
+          <h2>FISHING FANTASY</h2>
+          <p>2D pixel-art fantasy fishing with 5 unlockable realms, 15 imaginary creatures, timing-based reeling, rod &amp; bait shop, and Collection Book.</p>
         </div>
+        <a class="play-btn" href="./fishing-fantasy/">Play Fishing Fantasy</a>
       </div>
-
-      <div class="hud-stats">
-        <div class="stat-pill">
-          <span class="label">Level</span>
-          <span id="hud-level" class="value">1 / 5</span>
+      <div class="card">
+        <div>
+          <span class="badge">2D GAME 2</span>
+          <h2>Forest Puzzle — Habitat Reconnect</h2>
+          <p>5-level woodland puzzle game with 3 playable characters, Bridge &amp; Sunstone Gate switches, Fairy Rings, Wind Shrines, and path budgeting.</p>
         </div>
-        <div class="stat-pill">
-          <span class="label">Habitats</span>
-          <span id="hud-habitats" class="value">0 / 3</span>
-        </div>
-        <div class="stat-pill">
-          <span class="label">Paths Left</span>
-          <span id="hud-paths" class="value">0 / 0</span>
-        </div>
-        <div class="stat-pill">
-          <span class="label">Time</span>
-          <span id="hud-timer" class="value">75s</span>
-        </div>
-        <div class="stat-pill">
-          <span class="label">Score</span>
-          <span id="hud-score" class="value">0</span>
-        </div>
+        <a class="play-btn green" href="./forest-puzzle/">Play Forest Puzzle</a>
       </div>
-
-      <div class="hud-actions">
-        <button id="btn-undo" class="btn btn-ghost" title="Undo last path (Z)">↩ Undo</button>
-        <button id="btn-hint" class="btn btn-hint" title="Show level hint (H)">💡 Hint</button>
-        <button id="btn-sound" class="btn btn-ghost" title="Toggle sound effects (M)">🔊 Sound</button>
-        <button id="btn-restart" class="btn btn-secondary" title="Restart current level (R)">Restart</button>
-        <button id="btn-clear-paths" class="btn btn-ghost" title="Remove all placed paths">Clear</button>
-      </div>
-    </header>
-
-    <main class="stage-wrap">
-      <div class="char-strip" id="char-strip">
-        <span class="char-label">Character:</span>
-        <button class="char-btn active" data-char="spirit">🌿 Sylvan Spirit <small>(+2 Paths)</small></button>
-        <button class="char-btn" data-char="fox">🦊 Swift Fox <small>(Fast & +10s)</small></button>
-        <button class="char-btn" data-char="owl">🦉 Mossy Owl <small>(1 Wisp Shield)</small></button>
-      </div>
-
-      <div class="level-strip" id="level-strip">
-        <button class="lvl-btn active" data-level="0">1. Labyrinth</button>
-        <button class="lvl-btn" data-level="1">2. Twin Brooks</button>
-        <button class="lvl-btn" data-level="2">3. Thorn Citadel</button>
-        <button class="lvl-btn" data-level="3">4. Archipelago</button>
-        <button class="lvl-btn" data-level="4">5. Heartwood</button>
-      </div>
-
-      <div class="canvas-frame">
-        <canvas id="game-canvas" width="864" height="576"></canvas>
-
-        <div id="overlay" class="overlay hidden">
-          <div class="overlay-card">
-            <div id="overlay-badge" class="overlay-badge">LEVEL COMPLETE</div>
-            <h2 id="overlay-title">Habitats Reconnected!</h2>
-            <p id="overlay-message">All fragmented habitats are thriving again.</p>
-            <p id="overlay-phrase" class="overlay-phrase"></p>
-            <div class="overlay-actions">
-              <button id="overlay-primary" class="btn btn-primary">Next Level</button>
-              <button id="overlay-secondary" class="btn btn-secondary">Replay</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <footer class="info-bar">
-        <div class="legend-row">
-          <span class="legend-item"><i class="dot dot-s"></i> S Heart Tree</span>
-          <span class="legend-item"><i class="dot dot-h"></i> H Habitat</span>
-          <span class="legend-item"><i class="dot dot-w"></i> W Bridge Rune</span>
-          <span class="legend-item"><i class="dot dot-g"></i> G Sunstone Gate</span>
-          <span class="legend-item"><i class="dot dot-p"></i> P Fairy Ring</span>
-          <span class="legend-item"><i class="dot dot-a"></i> Acorn (+5s)</span>
-          <span class="legend-item"><i class="dot dot-v"></i> V Wind Shrine (Speed)</span>
-          <span class="legend-item"><i class="dot dot-m"></i> Shadow Wisp (-5s)</span>
-        </div>
-        <div id="level-tip" class="tip-box"></div>
-        <div id="phrase-banner" class="phrase-banner"></div>
-      </footer>
-    </main>
-  </div>
-
-  <script src="game.js"></script>
+    </div>
+  </main>
 </body>
 </html>
