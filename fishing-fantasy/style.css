@@ -130,6 +130,49 @@ body {
   color: var(--gold);
 }
 
+.passive-sub {
+  font-size: 0.66rem;
+  color: #6bf795;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.levels-btn {
+  background: #3b2f63;
+  border-color: #7760c4;
+}
+
+.levels-btn:hover {
+  background: #4c3d80;
+}
+
+.odds-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.odd-card {
+  background: #121728;
+  border: 2px solid #2e3b61;
+  border-radius: 9px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.odd-card strong {
+  display: block;
+  font-size: 1.05rem;
+  margin-top: 3px;
+}
+
+.levels-section-title {
+  font-size: 0.9rem;
+  color: #b7c6eb;
+  margin-bottom: 8px;
+}
+
 .coin-icon {
   display: inline-flex;
   align-items: center;

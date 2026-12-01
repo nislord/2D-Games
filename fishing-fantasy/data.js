@@ -544,7 +544,13 @@ function xpForLevel(level) {
 }
 
 function getFishMasteryLevel(catchCount = 0) {
-  return 1 + Math.floor(catchCount / 3);
+  // Easy leveling: +1 Fish Level every 2 catches!
+  return 1 + Math.floor(catchCount / 2);
+}
+
+function getPassiveIncomePerSec(playerLevel, loc) {
+  const mult = loc ? loc.rewardMult : 1;
+  return Number((playerLevel * mult * 0.25).toFixed(2));
 }
 
 function getRarityOdds(playerLevel, luckBonus = 0, loc = null) {

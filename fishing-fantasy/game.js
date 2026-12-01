@@ -74,6 +74,7 @@ const el = {
   streak: document.getElementById('hud-streak'),
   timerBox: document.getElementById('hud-timer-box'),
   hudTimer: document.getElementById('hud-timer'),
+  hudPassiveRate: document.getElementById('hud-passive-rate'),
   viewportWrap: document.getElementById('viewport-wrap'),
   rodName: document.getElementById('hud-rod-name'),
   baitName: document.getElementById('hud-bait-name'),
@@ -122,6 +123,11 @@ const el = {
   // Travel
   modalTravel: document.getElementById('modal-travel'),
   travelList: document.getElementById('travel-list'),
+  // Levels
+  modalLevels: document.getElementById('modal-levels'),
+  levelsSummarySub: document.getElementById('levels-summary-sub'),
+  levelsOddsStrip: document.getElementById('levels-odds-strip'),
+  levelsFishList: document.getElementById('levels-fish-list'),
   // Basket
   modalBasket: document.getElementById('modal-basket'),
   basketList: document.getElementById('basket-list'),
@@ -152,6 +158,7 @@ const runtime = {
   lastClickMs: 0,
   autoTickAccum: 0,
   streak: 0,
+  passiveAccum: 0,
   treasureBubble: null,
   treasureSpawnTimer: 6,
   // Jump animation
@@ -217,6 +224,8 @@ function updateHUD() {
   el.xpText.textContent = `${state.xp} / ${needed} XP`;
   el.xpFill.style.width = `${pct}%`;
   el.coins.textContent = state.coins.toLocaleString();
+  const passiveRate = getPassiveIncomePerSec(state.level, loc);
+  el.hudPassiveRate.textContent = `+${passiveRate}/s`;
   if (runtime.streak >= 2) {
     el.streakBox.classList.remove('hidden');
     el.streak.textContent = `x${runtime.streak}`;
@@ -283,10 +292,9 @@ function pickCreatureForLocation() {
 
 function getEffectiveCatchPoints(c, loc) {
   const entry = state.collection[c.id];
-  const masteryLv = getFishMasteryLevel(entry ? entry.count : 0);
-  const masteryDiscount = Math.min(0.36, (masteryLv - 1) * 0.04);
-  const locDiscount = (loc.easyRarities && loc.easyRarities.includes(c.rarity)) ? (loc.easyDiscount || 0) : 0;
-  return Math.max(8, Math.round(c.catchPoints * (1 - masteryDiscount) * (1 - locDiscount)));
+  const fishLv = getFishMasteryLevel(entry ? entry.count : 0);
+  const fishDiscount = Math.min(0.45, (fishLv - 1) * 0.05);
+  return Math.max(8, Math.round(c.catchPoints * (1 - fishDiscount)));
 }
 
 function consumeBaitIfEquipped() {
@@ -587,6 +595,17 @@ function tick(now) {
 }
 
 function updateWorld(dt) {
+  // Passive Pond Income based on Player Level & Current Pond/Map
+  const curLoc = LOCATION_BY_ID[state.currentLocation];
+  runtime.passiveAccum += getPassiveIncomePerSec(state.level, curLoc) * dt;
+  if (runtime.passiveAccum >= 1) {
+    const whole = Math.floor(runtime.passiveAccum);
+    runtime.passiveAccum -= whole;
+    state.coins += whole;
+    el.coins.textContent = state.coins.toLocaleString();
+    saveState();
+  }
+
   // Ambient particles
   for (const p of runtime.ambientParticles) {
     p.x += p.vx * dt;
@@ -1721,6 +1740,75 @@ el.btnSellAll.addEventListener('click', () => {
   }
 });
 
+function openLevelsModal() {
+  const loc = LOCATION_BY_ID[state.currentLocation];
+  const rod = ROD_BY_ID[state.equippedRod] || RODS[0];
+  const baitId = (state.equippedBait !== 'none' && (state.baitCounts[state.equippedBait] || 0) > 0)
+    ? state.equippedBait
+    : 'none';
+  const bait = BAIT_BY_ID[baitId];
+  const passiveRate = getPassiveIncomePerSec(state.level, loc);
+
+  el.levelsSummarySub.textContent = `Player LV ${state.level} • ${loc.name} Passive Income: +${passiveRate} Coins/sec`;
+
+  const weights = getRarityOdds(state.level, rod.luckBonus + bait.luckBonus, loc);
+  const sum = Object.values(weights).reduce((a, b) => a + b, 0);
+  el.levelsOddsStrip.innerHTML = '';
+  for (const rar of ['Common', 'Rare', 'Epic', 'Legendary']) {
+    const pct = ((weights[rar] / sum) * 100).toFixed(1);
+    const box = document.createElement('div');
+    box.className = 'odd-card';
+    box.innerHTML = `
+      <span class="catch-rarity-tag tag-${rar}">${rar}</span>
+      <strong style="color:${RARITY_CONFIG[rar].color}">${pct}%</strong>
+    `;
+    el.levelsOddsStrip.appendChild(box);
+  }
+
+  el.levelsFishList.innerHTML = '';
+  for (const c of CREATURES) {
+    const entry = state.collection[c.id];
+    const discovered = Boolean(entry);
+    const count = entry ? entry.count : 0;
+    const fishLv = getFishMasteryLevel(count);
+    const discountPct = Math.min(45, (fishLv - 1) * 5);
+    const valueBonusPct = (fishLv - 1) * 5;
+    const nextNeed = 2 - (count % 2);
+
+    const row = document.createElement('div');
+    row.className = `list-row ${discovered ? 'active-row' : ''}`;
+
+    const leftWrap = document.createElement('div');
+    leftWrap.style.display = 'flex';
+    leftWrap.style.alignItems = 'center';
+    leftWrap.style.gap = '12px';
+
+    const cvs = document.createElement('canvas');
+    cvs.width = 40;
+    cvs.height = 40;
+    cvs.style.imageRendering = 'pixelated';
+    const cctx = cvs.getContext('2d');
+    cctx.imageSmoothingEnabled = false;
+    cctx.drawImage(getCreatureSprite(c.id, 0, !discovered), 2, 2, 36, 36);
+
+    const info = document.createElement('div');
+    info.className = 'row-info';
+    info.innerHTML = discovered
+      ? `<h3>${c.name} <span class="catch-rarity-tag tag-${c.rarity}">${c.rarity}</span></h3>
+         <div class="row-stats">Fish Lv. <strong>${fishLv}</strong> (${count} caught • ${nextNeed} more to Lv.${fishLv + 1}) • Catch Ease: <strong>-${discountPct}% pts</strong> • Value: <strong>+${valueBonusPct}%</strong></div>`
+      : `<h3>??? <span class="catch-rarity-tag tag-${c.rarity}">${c.rarity}</span></h3>
+         <div class="row-stats">Undiscovered — Catch this creature to unlock its Fish Level!</div>`;
+
+    leftWrap.appendChild(cvs);
+    leftWrap.appendChild(info);
+    row.appendChild(leftWrap);
+    el.levelsFishList.appendChild(row);
+  }
+
+  el.modalLevels.classList.remove('hidden');
+}
+
+document.getElementById('btn-levels').addEventListener('click', openLevelsModal);
 document.getElementById('btn-collection').addEventListener('click', openCollectionModal);
 document.getElementById('btn-shop').addEventListener('click', openShopModal);
 document.getElementById('btn-travel').addEventListener('click', openTravelModal);

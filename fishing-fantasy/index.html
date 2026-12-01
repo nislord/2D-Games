@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FISHING FANTASY — 2D Pixel-Art Fishing Game</title>
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <div id="game-shell">
@@ -26,9 +26,12 @@
           </div>
         </div>
 
-        <div class="stat-box coin-box" title="Coins">
+        <div class="stat-box coin-box" title="Coins & Passive Pond Income">
           <span class="coin-icon">●</span>
-          <strong id="hud-coins">0</strong>
+          <div>
+            <strong id="hud-coins">0</strong>
+            <div class="passive-sub" id="hud-passive-rate">+0.25/s</div>
+          </div>
         </div>
 
         <div class="stat-box streak-box hidden" id="hud-streak-box" title="Catch Streak Bonus">
@@ -46,6 +49,7 @@
       </div>
 
       <div class="hud-actions">
+        <button id="btn-levels" class="hud-btn levels-btn" title="View Fish Levels, Rarity Odds & Passive Income">Levels</button>
         <button id="btn-basket" class="hud-btn basket-btn" title="Sell Caught Fish">
           Basket (<span id="hud-basket-count">0</span>)
         </button>
@@ -180,6 +184,22 @@
     </div>
   </div>
 
+  <!-- Levels & Rarity Odds Modal -->
+  <div id="modal-levels" class="modal-backdrop hidden">
+    <div class="modal-card wide-card">
+      <div class="modal-header">
+        <div>
+          <h2>Levels, Rarity Odds &amp; Passive Income</h2>
+          <p class="modal-sub" id="levels-summary-sub">Player LV 1 • Current Pond Passive Income: +0.25/sec</p>
+        </div>
+        <button class="close-btn" data-close="modal-levels">✕</button>
+      </div>
+      <div class="odds-strip" id="levels-odds-strip"></div>
+      <h3 class="levels-section-title">Individual Fish Levels (Every 2 catches = +1 Fish Lv!)</h3>
+      <div id="levels-fish-list" class="shop-list"></div>
+    </div>
+  </div>
+
   <!-- Basket Modal -->
   <div id="modal-basket" class="modal-backdrop hidden">
     <div class="modal-card wide-card">
@@ -198,9 +218,9 @@
     </div>
   </div>
 
-  <script src="data.js?v=7"></script>
-  <script src="sprites.js?v=7"></script>
-  <script src="audio.js?v=7"></script>
-  <script src="game.js?v=7"></script>
+  <script src="data.js?v=8"></script>
+  <script src="sprites.js?v=8"></script>
+  <script src="audio.js?v=8"></script>
+  <script src="game.js?v=8"></script>
 </body>
 </html>
