@@ -387,6 +387,36 @@ body {
   border-color: #9e5820;
 }
 
+.timer-box {
+  color: #6bf795;
+  font-size: 0.88rem;
+  border-color: #2f7048;
+  min-width: 72px;
+  text-align: center;
+}
+
+.timer-box.low-time {
+  color: #ffffff;
+  background: #8f1627;
+  border-color: #ff5c72;
+  box-shadow: 0 0 14px rgba(255, 92, 114, 0.85);
+  animation: pulseUrgent 0.28s infinite alternate;
+}
+
+#viewport-wrap.low-time-bg {
+  box-shadow: inset 0 0 48px rgba(255, 45, 75, 0.75);
+}
+
+.minigame-panel.low-time-panel {
+  border-color: #ff3852;
+  background: rgba(48, 12, 22, 0.96);
+  box-shadow: 0 0 32px rgba(255, 56, 82, 0.75);
+}
+
+.minigame-panel.low-time-panel .mg-timer-fill {
+  background: linear-gradient(90deg, #ff1e38, #ff6b7d);
+}
+
 .mg-timer-row {
   display: flex;
   justify-content: space-between;

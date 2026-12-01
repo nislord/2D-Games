@@ -72,6 +72,9 @@ const el = {
   coins: document.getElementById('hud-coins'),
   streakBox: document.getElementById('hud-streak-box'),
   streak: document.getElementById('hud-streak'),
+  timerBox: document.getElementById('hud-timer-box'),
+  hudTimer: document.getElementById('hud-timer'),
+  viewportWrap: document.getElementById('viewport-wrap'),
   rodName: document.getElementById('hud-rod-name'),
   baitName: document.getElementById('hud-bait-name'),
   basketCount: document.getElementById('hud-basket-count'),
@@ -411,6 +414,14 @@ function performReelClick() {
   applyCatchDamage(totalDamage, isCrit, false);
 }
 
+function clearLowTimeVisuals() {
+  el.timerBox.classList.remove('low-time');
+  el.viewportWrap.classList.remove('low-time-bg');
+  el.clickCatchPanel.classList.remove('low-time-panel');
+  el.mgTimerText.classList.remove('urgent');
+  el.hudTimer.textContent = `${CATCH_TIME_LIMIT.toFixed(1)}s`;
+}
+
 function startReeling() {
   if (runtime.phase !== 'bite') return;
   consumeBaitIfEquipped();
@@ -423,8 +434,8 @@ function startReeling() {
   runtime.lastClickMs = 0;
   runtime.autoTickAccum = 0;
 
+  clearLowTimeVisuals();
   el.mgTimerText.textContent = `${CATCH_TIME_LIMIT.toFixed(1)}s`;
-  el.mgTimerText.classList.remove('urgent');
   el.mgTimerFill.style.width = '100%';
 
   el.mgPopups.innerHTML = '';
@@ -453,6 +464,7 @@ function startReeling() {
 
 function finishCatchSuccess() {
   el.mgOverlay.classList.add('hidden');
+  clearLowTimeVisuals();
   const c = runtime.hookedCreature;
   const loc = LOCATION_BY_ID[state.currentLocation];
 
@@ -512,6 +524,7 @@ function finishCatchSuccess() {
 
 function failCatch(reason = 'The creature escaped!') {
   el.mgOverlay.classList.add('hidden');
+  clearLowTimeVisuals();
   runtime.phase = 'idle';
   runtime.hookedCreature = null;
   runtime.streak = 0;
@@ -663,10 +676,18 @@ function updateWorld(dt) {
 function updateMinigame(dt) {
   runtime.catchTimer -= dt;
   const clamped = Math.max(0, runtime.catchTimer);
-  el.mgTimerText.textContent = `${clamped.toFixed(1)}s`;
+  const timeStr = `${clamped.toFixed(1)}s`;
+  el.hudTimer.textContent = timeStr;
   el.mgTimerFill.style.width = `${((clamped / CATCH_TIME_LIMIT) * 100).toFixed(1)}%`;
+
   if (clamped <= 2.0) {
+    el.mgTimerText.textContent = `HURRY! ${timeStr}`;
     el.mgTimerText.classList.add('urgent');
+    el.timerBox.classList.add('low-time');
+    el.viewportWrap.classList.add('low-time-bg');
+    el.clickCatchPanel.classList.add('low-time-panel');
+  } else {
+    el.mgTimerText.textContent = timeStr;
   }
 
   if (runtime.catchTimer <= 0) {
