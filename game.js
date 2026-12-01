@@ -24,13 +24,15 @@ const PHRASES = [
 const LEVELS = [
   {
     name: "1. Mossy Labyrinth",
-    tip: "No hand-holding: weave through ancient trees and boulders with a strict path cap.",
+    tip: "Weave through ancient trees and boulders with a strict path cap. Collect Golden Acorns (A) for +5s!",
+    hint: "Hint: Route from S up through (4,5) -> (6,3) -> (10,3) to form a central trunk, then branch to all 3 habitats!",
+    hintTiles: [[4, 5], [6, 3], [10, 3]],
     pathCap: 29,
     timeLimit: 75,
     wisps: [],
     map: [
       "TTTTTTTTTTTTTTTTTT",
-      "T..T....H..T.....T",
+      "T..T....H..T..A..T",
       "T..T.RRRR..T.RRR.T",
       "T....R.....T.....T",
       "TTTT.R.TTT.R.TTT.T",
@@ -38,7 +40,7 @@ const LEVELS = [
       "T.S.TT.T.RRRR..T.T",
       "T...T....R.....T.T",
       "T.R.TTTT.R.TTT.T.T",
-      "T.R........T.....T",
+      "T.R..A.....T.....T",
       "T.RRRR.TTT.TH..R.T",
       "TTTTTTTTTTTTTTTTTT"
     ]
@@ -46,12 +48,14 @@ const LEVELS = [
   {
     name: "2. Twin Brooks & Fairy Ring",
     tip: "Two rivers split the valley. Fairy Rings (P) warp both your Spirit and your path network!",
-    pathCap: 23,
-    timeLimit: 75,
+    hint: "Hint: Step on W (3,9) to raise the bridge B (6,5), then connect your path into Fairy Ring P (10,2) to reach the far island!",
+    hintTiles: [[3, 9], [6, 5], [10, 2], [14, 9]],
+    pathCap: 24,
+    timeLimit: 80,
     wisps: [],
     map: [
       "TTTTTT~TTTTT~TTTTT",
-      "T.....~.....~....T",
+      "T.....~.....~..A.T",
       "T...H.~...P.~....T",
       "T.RRR.~.RRR.~..H.T",
       "T.....~.....~....T",
@@ -59,22 +63,24 @@ const LEVELS = [
       "T.....~..T..~..T.T",
       "T.TTT.~..T..~..T.T",
       "T.....~...H.~....T",
-      "T..W..~.....~.P..T",
+      "T..W..~..A..~.P..T",
       "T.....~.....~....T",
       "TTTTTT~TTTTT~TTTTT"
     ]
   },
   {
     name: "3. Thorn Citadel",
-    tip: "Avoid Shadow Wisps (-5s & knockback) while triggering both Bridge (W) and Sunstone (G) switches.",
-    pathCap: 25,
-    timeLimit: 80,
+    tip: "Trigger Bridge (W) and Sunstone (G) switches while dodging the patrolling Shadow Wisp.",
+    hint: "Hint: Step on W (3,9) first, cross bridge B (5,3), slip past the Wisp on row 2 to hit G (8,1), then route through Thorn Gate D (11,6)!",
+    hintTiles: [[3, 9], [5, 3], [8, 1], [11, 6]],
+    pathCap: 29,
+    timeLimit: 95,
     wisps: [
-      { c1: 6, r1: 1, c2: 10, r2: 1, speed: 2.3 }
+      { c1: 6, r1: 2, c2: 10, r2: 2, speed: 1.5 }
     ],
     map: [
       "TTTTT~TTTTTRTTTTTT",
-      "T....~..G..R.....T",
+      "T....~..G..R..A..T",
       "T....~.....R...H.T",
       "TS...B..T..R.....T",
       "T....~..T..R.TTT.T",
@@ -82,7 +88,7 @@ const LEVELS = [
       "T....~.....D.....T",
       "T....~..T..R.TTT.T",
       "T..W.~..T..R.....T",
-      "T....~..H..R...H.T",
+      "T..A.~..H..R...H.T",
       "T....~.....R.....T",
       "TTTTT~TTTTTRTTTTTT"
     ]
@@ -90,15 +96,17 @@ const LEVELS = [
   {
     name: "4. Sunken Archipelago",
     tip: "Island-hop across three rivers using dual bridges, a Fairy Ring, and two patrolling Wisps.",
+    hint: "Hint: Hit W (2,8) to raise both bridges (4,4) & (11,4), then link paths through Fairy Ring P (7,2) <-> (14,6) to save tiles!",
+    hintTiles: [[2, 8], [4, 4], [11, 4], [7, 2], [14, 6]],
     pathCap: 28,
-    timeLimit: 85,
+    timeLimit: 90,
     wisps: [
-      { c1: 7, r1: 2, c2: 7, r2: 8, speed: 2.5 },
-      { c1: 14, r1: 2, c2: 14, r2: 9, speed: 2.6 }
+      { c1: 7, r1: 3, c2: 7, r2: 8, speed: 2.2 },
+      { c1: 14, r1: 2, c2: 14, r2: 8, speed: 2.3 }
     ],
     map: [
       "TTTT~TTTTTT~TTTTTT",
-      "T...~......~..H..T",
+      "T...~..A...~..H..T",
       "T.H.~..P...~.....T",
       "T...~......~..R..T",
       "T...B......B.....T",
@@ -107,18 +115,20 @@ const LEVELS = [
       "T...~..H...~.....T",
       "T.W.~......~..R..T",
       "T...~......~..H..T",
-      "T...~......~.....T",
+      "T...~..A...~.....T",
       "TTTT~TTTTTT~TTTTTT"
     ]
   },
   {
     name: "5. Heartwood Abyss",
-    tip: "Mastery Finale: Combine Fairy Rings, Bridge & Sunstone switches, and tight path budgeting under pressure.",
-    pathCap: 27,
-    timeLimit: 85,
+    tip: "Mastery Finale: Combine Fairy Rings, Bridge & Sunstone switches, and tight path budgeting.",
+    hint: "Hint: Activate W (2,7) -> cross B (4,4) -> grab G (7,1) -> route through D (11,5) or warp via P (7,7) <-> (14,3)!",
+    hintTiles: [[2, 7], [4, 4], [7, 1], [11, 5], [7, 7], [14, 3]],
+    pathCap: 28,
+    timeLimit: 90,
     wisps: [
-      { c1: 6, r1: 2, c2: 10, r2: 2, speed: 2.7 },
-      { c1: 13, r1: 4, c2: 13, r2: 9, speed: 2.8 }
+      { c1: 6, r1: 2, c2: 10, r2: 2, speed: 2.4 },
+      { c1: 13, r1: 4, c2: 13, r2: 9, speed: 2.5 }
     ],
     map: [
       "TTTT~TTTTTTRTTTTTT",
@@ -129,9 +139,9 @@ const LEVELS = [
       "T...~..RR..D.....T",
       "T...~......R..T..T",
       "T.W.~..P...R..T..T",
-      "T...~......R.....T",
+      "T..A~......R.....T",
       "T...~..H...R..H..T",
-      "T...~......R.....T",
+      "T...~......R..A..T",
       "TTTT~TTTTTTRTTTTTT"
     ]
   }
@@ -178,6 +188,9 @@ let lastTimestamp = 0;
 let animClock = 0;
 let portalCooldown = 0;
 let hitCooldown = 0;
+let hintTimer = 0;
+let hoverTile = { c: -1, r: -1 };
+let collectedAcorns = new Set();
 
 const player = {
   x: 0,
@@ -206,6 +219,7 @@ function parseLevel(idx) {
   placedPaths.clear();
   connectedHabitats.clear();
   poweredTiles.clear();
+  collectedAcorns.clear();
   portalPairs = [];
   wisps.length = 0;
 
@@ -214,6 +228,7 @@ function parseLevel(idx) {
   totalHabitats = 0;
   portalCooldown = 0;
   hitCooldown = 0;
+  hintTimer = 0;
 
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
@@ -258,7 +273,7 @@ function parseLevel(idx) {
 function isConductive(c, r) {
   if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return false;
   const ch = grid[r][c];
-  if (ch === "S" || ch === "H" || ch === "W" || ch === "G" || ch === "P") return true;
+  if (ch === "S" || ch === "H" || ch === "W" || ch === "G" || ch === "P" || ch === "A") return true;
   if (ch === "B" && bridgeActive) return true;
   if (ch === "D" && gateActive) return true;
   if (ch === "." && placedPaths.has(tileKey(c, r))) return true;
@@ -468,6 +483,13 @@ function updatePlayer(dt) {
       recomputeNetwork();
       updateHUD();
     }
+    if (tile === "A" && !collectedAcorns.has(tileKey(col, row))) {
+      collectedAcorns.add(tileKey(col, row));
+      timeLeft += 5;
+      totalScore += 100;
+      spawnBurst(col * TILE + TILE / 2, row * TILE + TILE / 2, "#f7b84b", 16);
+      updateHUD();
+    }
     if (tile === "P" && portalCooldown <= 0 && portalPairs.length === 2) {
       const dest = portalPairs.find((p) => p.c !== col || p.r !== row);
       if (dest) {
@@ -498,13 +520,32 @@ function drawTile(c, r, ch) {
   const cx = x + TILE / 2;
   const cy = y + TILE / 2;
 
-  // Forest floor base with subtle moss variation
+  // Forest floor base with subtle moss, wildflowers & mushrooms
   ctx.fillStyle = (c + r) % 2 === 0 ? "#13291c" : "#162f20";
   ctx.fillRect(x, y, TILE, TILE);
-  if ((c * 7 + r * 13) % 5 === 0) {
-    ctx.fillStyle = "rgba(92, 214, 125, 0.06)";
+  const seed = (c * 17 + r * 31) % 19;
+  if (seed === 0 || seed === 5) {
+    ctx.fillStyle = "rgba(92, 214, 125, 0.08)";
     ctx.beginPath();
-    ctx.arc(cx + 6, cy - 6, 4, 0, Math.PI * 2);
+    ctx.arc(cx + 8, cy - 7, 4, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (seed === 2 && ch === ".") {
+    // Tiny wildflower
+    ctx.fillStyle = "#e8a8d8";
+    ctx.beginPath();
+    ctx.arc(cx - 10, cy + 10, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffe58f";
+    ctx.beginPath();
+    ctx.arc(cx - 10, cy + 10, 1, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (seed === 9 && ch === ".") {
+    // Tiny woodland mushroom
+    ctx.fillStyle = "#dfd6c7";
+    ctx.fillRect(cx + 9, cy + 10, 2.5, 4);
+    ctx.fillStyle = "#d95f52";
+    ctx.beginPath();
+    ctx.arc(cx + 10.2, cy + 10, 4, Math.PI, 0);
     ctx.fill();
   }
 
@@ -537,6 +578,15 @@ function drawTile(c, r, ch) {
     const wave = Math.sin(animClock * 2.5 + r + c) * 3;
     ctx.fillRect(x + 6, y + 14 + wave, TILE - 12, 3);
     ctx.fillRect(x + 10, y + 30 - wave, TILE - 20, 3);
+
+    if (ch === "~" && (c + r * 3) % 4 === 0) {
+      // Water lily pad
+      ctx.fillStyle = "#2d7a4f";
+      ctx.beginPath();
+      ctx.arc(cx + 6, cy + 5, 6, 0.3, Math.PI * 1.9);
+      ctx.lineTo(cx + 6, cy + 5);
+      ctx.fill();
+    }
 
     if (ch === "B") {
       if (bridgeActive) {
@@ -681,6 +731,22 @@ function drawTile(c, r, ch) {
     ctx.textBaseline = "middle";
     ctx.fillText("P", cx, cy + 1);
   }
+
+  if (ch === "A" && !collectedAcorns.has(tileKey(c, r))) {
+    const bobA = Math.sin(animClock * 4 + c) * 2;
+    ctx.fillStyle = "rgba(247, 184, 75, 0.22)";
+    ctx.beginPath();
+    ctx.arc(cx, cy + bobA, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f7b84b";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 2 + bobA, 7, 8.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#8d5524";
+    ctx.beginPath();
+    ctx.arc(cx, cy - 4 + bobA, 7.5, Math.PI, 0);
+    ctx.fill();
+  }
 }
 
 function draw() {
@@ -705,6 +771,30 @@ function draw() {
     ctx.moveTo(0, r * TILE);
     ctx.lineTo(canvas.width, r * TILE);
     ctx.stroke();
+  }
+
+  // Hover tile highlight for grass placement
+  if (gameState === "playing" && hoverTile.c >= 0 && hoverTile.r >= 0) {
+    const hch = grid[hoverTile.r]?.[hoverTile.c];
+    if (hch === ".") {
+      const canPlace = placedPaths.has(tileKey(hoverTile.c, hoverTile.r)) || placedPaths.size < LEVELS[currentLevelIdx].pathCap;
+      ctx.strokeStyle = canPlace ? "rgba(92, 214, 125, 0.65)" : "rgba(244, 185, 66, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(hoverTile.c * TILE + 3, hoverTile.r * TILE + 3, TILE - 6, TILE - 6);
+    }
+  }
+
+  // Hint pulse rings
+  if (hintTimer > 0) {
+    const lvl = LEVELS[currentLevelIdx];
+    const pulse = 16 + Math.sin(animClock * 7) * 4;
+    ctx.strokeStyle = `rgba(255, 209, 102, ${Math.min(1, hintTimer).toFixed(2)})`;
+    ctx.lineWidth = 3;
+    for (const [hc, hr] of lvl.hintTiles || []) {
+      ctx.beginPath();
+      ctx.arc(hc * TILE + TILE / 2, hr * TILE + TILE / 2, pulse, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   }
 
   // Ambient fireflies
@@ -763,6 +853,7 @@ function loop(timestamp) {
   const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
   lastTimestamp = timestamp;
   animClock += dt;
+  if (hintTimer > 0) hintTimer = Math.max(0, hintTimer - dt);
 
   for (const f of fireflies) {
     f.x = (f.x + Math.cos(animClock + f.phase) * f.speed * dt + canvas.width) % canvas.width;
@@ -793,6 +884,26 @@ function loop(timestamp) {
   requestAnimationFrame(loop);
 }
 
+function showHint() {
+  const lvl = LEVELS[currentLevelIdx];
+  levelTip.textContent = lvl.hint;
+  hintTimer = 5.0;
+}
+
+canvas.addEventListener("mousemove", (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  hoverTile = {
+    c: Math.floor(((e.clientX - rect.left) * scaleX) / TILE),
+    r: Math.floor(((e.clientY - rect.top) * scaleY) / TILE)
+  };
+});
+
+canvas.addEventListener("mouseleave", () => {
+  hoverTile = { c: -1, r: -1 };
+});
+
 canvas.addEventListener("click", (e) => {
   const rect = canvas.getBoundingClientRect();
   const scaleX = canvas.width / rect.width;
@@ -816,11 +927,16 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyR") {
     parseLevel(currentLevelIdx);
   }
+  if (e.code === "KeyH") {
+    showHint();
+  }
 });
 
 window.addEventListener("keyup", (e) => {
   keys.delete(e.code);
 });
+
+document.getElementById("btn-hint").addEventListener("click", showHint);
 
 document.getElementById("btn-restart").addEventListener("click", () => {
   parseLevel(currentLevelIdx);

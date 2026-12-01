@@ -154,6 +154,16 @@ body {
   border-color: var(--muted);
 }
 
+.btn-hint {
+  background: rgba(244, 185, 66, 0.16);
+  color: #ffd166;
+  border: 1px solid rgba(244, 185, 66, 0.45);
+}
+
+.btn-hint:hover {
+  background: rgba(244, 185, 66, 0.28);
+}
+
 .stage-wrap {
   display: flex;
   flex-direction: column;
@@ -321,6 +331,7 @@ body {
 .dot-w { background: #63c5ff; }
 .dot-g { background: #ffd166; }
 .dot-p { background: #d48cff; }
+.dot-a { background: #f7b84b; }
 .dot-m { background: #ff5c7a; }
 
 .tip-box {
