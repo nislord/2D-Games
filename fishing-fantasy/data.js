@@ -273,7 +273,7 @@ const LOCATIONS = [
   {
     id: 'honey_valley',
     name: 'Honey Valley',
-    cost: 1000,
+    cost: 450,
     minLevel: 2,
     difficultyMult: 1.08,
     rewardMult: 1.12,
@@ -300,7 +300,7 @@ const LOCATIONS = [
   {
     id: 'shadow_swamp',
     name: 'Shadow Swamp',
-    cost: 3500,
+    cost: 1400,
     minLevel: 4,
     difficultyMult: 1.16,
     rewardMult: 1.24,
@@ -327,7 +327,7 @@ const LOCATIONS = [
   {
     id: 'frozen_lake',
     name: 'Frozen Dream Lake',
-    cost: 9000,
+    cost: 3500,
     minLevel: 7,
     difficultyMult: 1.24,
     rewardMult: 1.4,
@@ -354,7 +354,7 @@ const LOCATIONS = [
   {
     id: 'dragons_abyss',
     name: "Dragon's Abyss",
-    cost: 22000,
+    cost: 8500,
     minLevel: 10,
     difficultyMult: 1.32,
     rewardMult: 1.6,
@@ -398,7 +398,7 @@ const RODS = [
   {
     id: 'glowwood_rod',
     name: 'Glowwood Rod',
-    cost: 650,
+    cost: 280,
     minLevel: 2,
     biteSpeedMult: 1.2,
     catchZoneBonus: 8,
@@ -410,7 +410,7 @@ const RODS = [
   {
     id: 'amber_rod',
     name: 'Honeycomb Rod',
-    cost: 2200,
+    cost: 900,
     minLevel: 4,
     biteSpeedMult: 1.4,
     catchZoneBonus: 16,
@@ -422,7 +422,7 @@ const RODS = [
   {
     id: 'frost_rod',
     name: 'Crystal Frost Rod',
-    cost: 6500,
+    cost: 2500,
     minLevel: 6,
     biteSpeedMult: 1.65,
     catchZoneBonus: 24,
@@ -434,7 +434,7 @@ const RODS = [
   {
     id: 'phoenix_rod',
     name: 'Dragonfire Rod',
-    cost: 18000,
+    cost: 6000,
     minLevel: 9,
     biteSpeedMult: 1.95,
     catchZoneBonus: 34,
@@ -494,7 +494,8 @@ const UPGRADES = [
     name: 'Click Strength',
     desc: 'Increases catch progress earned per click.',
     levels: [1, 2, 3, 4, 5, 6],
-    prices: [250, 750, 2000, 5000, 12000],
+    prices: [80, 180, 380, 750, 1400],
+    minLevels: [1, 2, 4, 7, 10],
     formatEffect: (val) => `${val} pts / click`
   },
   {
@@ -502,7 +503,8 @@ const UPGRADES = [
     name: 'Multi-Click',
     desc: 'Each physical click registers multiple catch hits.',
     levels: [1, 2, 3, 4, 5],
-    prices: [600, 1800, 5000, 14000],
+    prices: [160, 420, 950, 2000],
+    minLevels: [2, 5, 8, 12],
     formatEffect: (val) => `${val}x hits`
   },
   {
@@ -510,7 +512,8 @@ const UPGRADES = [
     name: 'Advanced Fishing Reel',
     desc: 'Reduces delay between registered clicks for rapid reeling.',
     levels: [65, 50, 38, 25, 14, 0],
-    prices: [400, 1100, 2800, 6500, 15000],
+    prices: [100, 240, 520, 1050, 2100],
+    minLevels: [1, 3, 6, 9, 12],
     formatEffect: (val) => (val === 0 ? 'Instant (0ms)' : `${val}ms delay`)
   },
   {
@@ -524,7 +527,8 @@ const UPGRADES = [
       { chance: 0.20, mult: 2.0 },
       { chance: 0.28, mult: 2.2 }
     ],
-    prices: [450, 1300, 3400, 8500],
+    prices: [120, 280, 620, 1300],
+    minLevels: [2, 4, 7, 11],
     formatEffect: (val) => `${Math.round(val.chance * 100)}% (${val.mult}x)`
   },
   {
@@ -532,7 +536,8 @@ const UPGRADES = [
     name: 'Auto Reel',
     desc: 'Automatically generates catch progress every second.',
     levels: [0, 2, 5, 10, 18, 30],
-    prices: [1800, 4500, 10000, 20000, 35000],
+    prices: [450, 1000, 2000, 3800, 6500],
+    minLevels: [4, 7, 10, 14, 18],
     formatEffect: (val) => `${val} pts / sec`
   }
 ];

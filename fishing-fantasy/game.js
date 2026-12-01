@@ -1,6 +1,7 @@
 // Main game engine for FISHING FANTASY
 
-const SAVE_KEY = 'fishing_fantasy_save_v1';
+const SAVE_KEY = 'fishing_fantasy_save_v2';
+try { localStorage.removeItem('fishing_fantasy_save_v1'); } catch {}
 const CANVAS_W = 320;
 const CANVAS_H = 180;
 const WATER_Y = 95;
@@ -1640,6 +1641,7 @@ function renderShopList() {
       const curVal = u.levels[lvlIdx];
       const nextVal = isMax ? null : u.levels[lvlIdx + 1];
       const price = isMax ? 0 : u.prices[lvlIdx];
+      const reqLv = isMax ? 0 : (u.minLevels ? u.minLevels[lvlIdx] : 1);
 
       const row = document.createElement('div');
       row.className = `list-row ${isMax ? 'active-row' : ''}`;
@@ -1649,7 +1651,7 @@ function renderShopList() {
       info.innerHTML = `
         <h3>${u.name} <span class="catch-rarity-tag tag-Rare">Lv. ${lvlIdx + 1} / ${u.levels.length}</span></h3>
         <p>${u.desc}</p>
-        <div class="row-stats">Current: <strong>${u.formatEffect(curVal)}</strong> ${isMax ? '• <strong>MAX LEVEL</strong>' : `• Next: <strong>${u.formatEffect(nextVal)}</strong>`}</div>
+        <div class="row-stats">Current: <strong>${u.formatEffect(curVal)}</strong> ${isMax ? '• <strong>MAX LEVEL</strong>' : `• Next: <strong>${u.formatEffect(nextVal)}</strong> • Req Lv.${reqLv}`}</div>
       `;
 
       const btn = document.createElement('button');
@@ -1660,9 +1662,9 @@ function renderShopList() {
       } else {
         btn.className = 'primary-btn';
         btn.textContent = `Upgrade (${price} Coins)`;
-        btn.disabled = state.coins < price;
+        btn.disabled = state.coins < price || state.level < reqLv;
         btn.onclick = () => {
-          if (state.coins >= price && !isMax) {
+          if (state.coins >= price && state.level >= reqLv && !isMax) {
             state.coins -= price;
             state.upgrades[u.id] = lvlIdx + 1;
             SFX.playCoin();
