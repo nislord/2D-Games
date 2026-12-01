@@ -542,6 +542,16 @@ function startReeling() {
   updateCastButton();
 }
 
+function grantRandomFishingBuff() {
+  const b = BUFF_ITEMS[Math.floor(Math.random() * BUFF_ITEMS.length)];
+  const baseTime = Math.max(Date.now(), state.buffs[b.id] || 0);
+  state.buffs[b.id] = baseTime + b.durationSec * 1000;
+  SFX.playNewDiscovery();
+  saveState();
+  updateHUD();
+  return b;
+}
+
 function showDiscoveryToast(c, badgeText, isSecret = false) {
   el.toastBadge.textContent = badgeText;
   el.toastTitle.textContent = c.name;
@@ -629,15 +639,24 @@ function finishCatchSuccess() {
   updateHUD();
   updateCastButton();
 
+  // 20% chance on any catch to fish up a free 5-Minute Booster!
+  let foundBuff = null;
+  if (Math.random() < 0.20) {
+    foundBuff = grantRandomFishingBuff();
+  }
+
   if (isSecret) {
     showDiscoveryToast(c, '1% HIDDEN POND SPIRIT!', true);
   } else if (c.rarity === 'Legendary' || quality === 'Legendary') {
     showDiscoveryToast(c, 'LEGENDARY CATCH!', false);
   } else if (isNewDiscovery) {
     showDiscoveryToast(c, 'NEW DISCOVERY!', false);
+  } else if (foundBuff) {
+    showDiscoveryToast(c, `5-MIN BOOSTER: ${foundBuff.effectLabel}!`, true);
   }
 
-  setBanner(`Caught <strong>${c.name}</strong> (${quality} • Fish Lv.${fishLv})! +${xpGain} XP, +${bonusCoins} Coins → Added to Basket!`);
+  const buffMsg = foundBuff ? ` • 🎁 Found <strong>${foundBuff.name}</strong>!` : '';
+  setBanner(`Caught <strong>${c.name}</strong> (${quality} • Fish Lv.${fishLv})! +${xpGain} XP, +${bonusCoins} Coins → Basket!${buffMsg}`);
 
   setTimeout(() => {
     runtime.phase = 'idle';
@@ -1658,41 +1677,6 @@ function renderShopList() {
       row.appendChild(btn);
       el.shopList.appendChild(row);
     }
-  } else if (runtime.shopTab === 'buffs') {
-    for (const b of BUFF_ITEMS) {
-      const rem = getBuffRemainingSec(b.id);
-      const active = rem > 0;
-      const row = document.createElement('div');
-      row.className = `list-row ${active ? 'active-row' : ''}`;
-
-      const info = document.createElement('div');
-      info.className = 'row-info';
-      info.innerHTML = `
-        <h3>${b.name} ${active ? `<span class="catch-rarity-tag tag-Secret">ACTIVE ${formatMMSS(rem)}</span>` : ''}</h3>
-        <p>${b.desc}</p>
-        <div class="row-stats">Effect: <strong>${b.effectLabel}</strong> • Duration: 5 Minutes</div>
-      `;
-
-      const btn = document.createElement('button');
-      btn.className = 'primary-btn';
-      btn.textContent = active ? `Extend (${b.cost} Coins)` : `Buy (${b.cost} Coins)`;
-      btn.disabled = state.coins < b.cost;
-      btn.onclick = () => {
-        if (state.coins >= b.cost) {
-          state.coins -= b.cost;
-          const baseTime = Math.max(Date.now(), state.buffs[b.id] || 0);
-          state.buffs[b.id] = baseTime + b.durationSec * 1000;
-          SFX.playCoin();
-          saveState();
-          updateHUD();
-          openShopModal();
-        }
-      };
-
-      row.appendChild(info);
-      row.appendChild(btn);
-      el.shopList.appendChild(row);
-    }
   }
 }
 
@@ -1841,9 +1825,12 @@ canvas.addEventListener('mousedown', (e) => {
       spawnSplash(tb.x, tb.y, 12);
       SFX.playCoin();
       runtime.treasureBubble = null;
+      const buff = Math.random() < 0.5 ? grantRandomFishingBuff() : null;
       saveState();
       updateHUD();
-      setBanner(`Popped a Golden Bubble! <strong>+${bonus} Coins!</strong>`);
+      setBanner(buff
+        ? `Popped a Golden Bubble! <strong>+${bonus} Coins</strong> &amp; 🎁 <strong>${buff.name}</strong>!`
+        : `Popped a Golden Bubble! <strong>+${bonus} Coins!</strong>`);
       return;
     }
   }
