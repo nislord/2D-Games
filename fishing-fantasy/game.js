@@ -1431,11 +1431,15 @@ el.btnCast.addEventListener('click', () => {
   }
 });
 
-canvas.addEventListener('mousedown', (e) => {
+document.addEventListener('mousedown', (e) => {
   if (runtime.phase === 'reeling') {
+    if (e.target.closest('#btn-sound')) return;
     performReelClick();
-    return;
   }
+});
+
+canvas.addEventListener('mousedown', (e) => {
+  if (runtime.phase === 'reeling') return;
   const rect = canvas.getBoundingClientRect();
   const cx = ((e.clientX - rect.left) / rect.width) * CANVAS_W;
   const cy = ((e.clientY - rect.top) / rect.height) * CANVAS_H;
@@ -1466,10 +1470,7 @@ canvas.addEventListener('mousedown', (e) => {
   }
 });
 
-el.btnReelClick.addEventListener('click', (e) => {
-  e.stopPropagation();
-  performReelClick();
-});
+// Clicks on btnReelClick bubble to document mousedown during reeling (no duplicate fire)
 
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') {

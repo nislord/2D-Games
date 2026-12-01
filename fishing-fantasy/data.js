@@ -37,8 +37,8 @@ const CREATURES = [
     biteMin: 1.4,
     biteMax: 3.0,
     xp: 22,
-    catchBonus: 5,
-    sellPrice: 28,
+    catchBonus: 2,
+    sellPrice: 14,
     desc: 'Tiny glowing fish with shimmering magical wings.',
     swimSpeed: 38
   },
@@ -51,8 +51,8 @@ const CREATURES = [
     biteMin: 1.6,
     biteMax: 3.3,
     xp: 26,
-    catchBonus: 6,
-    sellPrice: 34,
+    catchBonus: 2,
+    sellPrice: 18,
     desc: 'Spotted mushroom-shaped underwater creature that puffs glowing spores.',
     swimSpeed: 28
   },
@@ -65,8 +65,8 @@ const CREATURES = [
     biteMin: 1.8,
     biteMax: 3.8,
     xp: 55,
-    catchBonus: 12,
-    sellPrice: 78,
+    catchBonus: 5,
+    sellPrice: 44,
     desc: 'Floating translucent jelly-like magical spirit.',
     swimSpeed: 24
   },
@@ -79,8 +79,8 @@ const CREATURES = [
     biteMin: 1.3,
     biteMax: 2.8,
     xp: 32,
-    catchBonus: 8,
-    sellPrice: 45,
+    catchBonus: 3,
+    sellPrice: 24,
     desc: 'Yellow and black striped fish with tiny buzzing wings.',
     swimSpeed: 48
   },
@@ -93,8 +93,8 @@ const CREATURES = [
     biteMin: 1.5,
     biteMax: 3.1,
     xp: 36,
-    catchBonus: 9,
-    sellPrice: 52,
+    catchBonus: 3,
+    sellPrice: 28,
     desc: 'Colourful peppermint-swirl fish that smells like sugar.',
     swimSpeed: 42
   },
@@ -107,8 +107,8 @@ const CREATURES = [
     biteMin: 1.7,
     biteMax: 3.6,
     xp: 68,
-    catchBonus: 16,
-    sellPrice: 98,
+    catchBonus: 7,
+    sellPrice: 56,
     desc: 'Long serpentine swimmer that weaves rapidly through currents.',
     swimSpeed: 56
   },
@@ -121,8 +121,8 @@ const CREATURES = [
     biteMin: 1.6,
     biteMax: 3.5,
     xp: 48,
-    catchBonus: 12,
-    sellPrice: 70,
+    catchBonus: 4,
+    sellPrice: 38,
     desc: 'Transparent spectral fish that phases in and out of sight.',
     swimSpeed: 34
   },
@@ -135,8 +135,8 @@ const CREATURES = [
     biteMin: 1.9,
     biteMax: 3.9,
     xp: 85,
-    catchBonus: 20,
-    sellPrice: 135,
+    catchBonus: 9,
+    sellPrice: 76,
     desc: 'Dark armored creature with an eerie bone-white skull head.',
     swimSpeed: 44
   },
@@ -149,8 +149,8 @@ const CREATURES = [
     biteMin: 2.2,
     biteMax: 4.4,
     xp: 175,
-    catchBonus: 42,
-    sellPrice: 290,
+    catchBonus: 18,
+    sellPrice: 170,
     desc: 'Rare dark underwater serpent wreathed in violet mist.',
     swimSpeed: 64
   },
@@ -163,8 +163,8 @@ const CREATURES = [
     biteMin: 1.8,
     biteMax: 3.8,
     xp: 110,
-    catchBonus: 26,
-    sellPrice: 175,
+    catchBonus: 11,
+    sellPrice: 98,
     desc: 'Transparent icy body housing refracting glowing crystals.',
     swimSpeed: 40
   },
@@ -177,8 +177,8 @@ const CREATURES = [
     biteMin: 2.0,
     biteMax: 4.2,
     xp: 125,
-    catchBonus: 30,
-    sellPrice: 195,
+    catchBonus: 12,
+    sellPrice: 112,
     desc: 'Luminous crescent-finned creature that glows brightest under starlight.',
     swimSpeed: 36
   },
@@ -191,8 +191,8 @@ const CREATURES = [
     biteMin: 2.1,
     biteMax: 4.3,
     xp: 210,
-    catchBonus: 50,
-    sellPrice: 340,
+    catchBonus: 22,
+    sellPrice: 205,
     desc: 'Fierce abyssal eel crackling with arcs of golden lightning.',
     swimSpeed: 68
   },
@@ -205,8 +205,8 @@ const CREATURES = [
     biteMin: 2.0,
     biteMax: 4.0,
     xp: 155,
-    catchBonus: 38,
-    sellPrice: 245,
+    catchBonus: 15,
+    sellPrice: 140,
     desc: 'Molten-scaled creature radiating heat from glowing magma cracks.',
     swimSpeed: 50
   },
@@ -219,8 +219,8 @@ const CREATURES = [
     biteMin: 2.3,
     biteMax: 4.6,
     xp: 280,
-    catchBonus: 70,
-    sellPrice: 460,
+    catchBonus: 30,
+    sellPrice: 280,
     desc: 'Fierce miniature underwater dragon with horned crest and whiskers.',
     swimSpeed: 62
   },
@@ -233,8 +233,8 @@ const CREATURES = [
     biteMin: 2.6,
     biteMax: 5.0,
     xp: 650,
-    catchBonus: 180,
-    sellPrice: 1200,
+    catchBonus: 75,
+    sellPrice: 750,
     desc: 'Mythical golden-winged legend trailing solar embers beneath the waves.',
     swimSpeed: 76
   }
@@ -268,10 +268,10 @@ const LOCATIONS = [
   {
     id: 'honey_valley',
     name: 'Honey Valley',
-    cost: 250,
+    cost: 450,
     minLevel: 2,
     difficultyMult: 1.08,
-    rewardMult: 1.15,
+    rewardMult: 1.12,
     description: 'Golden sunlit waters, cascading honey waterfalls, and buzzing bee creatures.',
     creatures: ['bee_fish', 'candy_fish', 'snake_fish', 'fairy_fish'],
     returningId: 'fairy_fish',
@@ -290,10 +290,10 @@ const LOCATIONS = [
   {
     id: 'shadow_swamp',
     name: 'Shadow Swamp',
-    cost: 800,
+    cost: 1400,
     minLevel: 4,
     difficultyMult: 1.16,
-    rewardMult: 1.3,
+    rewardMult: 1.24,
     description: 'Dark purple bog with bubbling toxins, twisted trees, and mysterious creatures.',
     creatures: ['ghost_fish', 'skull_fish', 'shadow_serpent', 'snake_fish'],
     returningId: 'snake_fish',
@@ -312,10 +312,10 @@ const LOCATIONS = [
   {
     id: 'frozen_lake',
     name: 'Frozen Dream Lake',
-    cost: 2000,
+    cost: 3500,
     minLevel: 7,
     difficultyMult: 1.24,
-    rewardMult: 1.5,
+    rewardMult: 1.4,
     description: 'Crystalline glacial lake under aurora skies with snow and crystal creatures.',
     creatures: ['crystal_fish', 'moon_fish', 'electric_eel_monster', 'jelly_spirit'],
     returningId: 'jelly_spirit',
@@ -334,10 +334,10 @@ const LOCATIONS = [
   {
     id: 'dragons_abyss',
     name: "Dragon's Abyss",
-    cost: 5000,
+    cost: 8500,
     minLevel: 10,
     difficultyMult: 1.32,
-    rewardMult: 1.75,
+    rewardMult: 1.6,
     description: 'Volcanic fantasy chasm with ember-lit waters and legendary dragonkin.',
     creatures: ['lava_fish', 'dragon_fish', 'golden_phoenix_fish', 'electric_eel_monster'],
     returningId: 'electric_eel_monster',
@@ -373,7 +373,7 @@ const RODS = [
   {
     id: 'glowwood_rod',
     name: 'Glowwood Rod',
-    cost: 160,
+    cost: 280,
     minLevel: 2,
     biteSpeedMult: 1.2,
     catchZoneBonus: 8,
@@ -385,7 +385,7 @@ const RODS = [
   {
     id: 'amber_rod',
     name: 'Honeycomb Rod',
-    cost: 550,
+    cost: 900,
     minLevel: 4,
     biteSpeedMult: 1.4,
     catchZoneBonus: 16,
@@ -397,7 +397,7 @@ const RODS = [
   {
     id: 'frost_rod',
     name: 'Crystal Frost Rod',
-    cost: 1600,
+    cost: 2600,
     minLevel: 6,
     biteSpeedMult: 1.65,
     catchZoneBonus: 24,
@@ -409,7 +409,7 @@ const RODS = [
   {
     id: 'phoenix_rod',
     name: 'Dragonfire Rod',
-    cost: 4200,
+    cost: 6800,
     minLevel: 9,
     biteSpeedMult: 1.95,
     catchZoneBonus: 34,
@@ -435,7 +435,7 @@ const BAITS = [
   {
     id: 'glow_worm',
     name: 'Glowberry Bait (x10)',
-    cost: 45,
+    cost: 65,
     packSize: 10,
     biteSpeedMult: 1.25,
     luckBonus: 0.15,
@@ -444,7 +444,7 @@ const BAITS = [
   {
     id: 'starlight_lure',
     name: 'Starlight Lure (x10)',
-    cost: 140,
+    cost: 210,
     packSize: 10,
     biteSpeedMult: 1.45,
     luckBonus: 0.35,
@@ -453,7 +453,7 @@ const BAITS = [
   {
     id: 'phoenix_nectar',
     name: 'Phoenix Nectar (x8)',
-    cost: 360,
+    cost: 520,
     packSize: 8,
     biteSpeedMult: 1.75,
     luckBonus: 0.75,
@@ -469,7 +469,7 @@ const UPGRADES = [
     name: 'Click Strength',
     desc: 'Increases catch progress earned per click.',
     levels: [1, 2, 3, 5, 8, 12],
-    prices: [60, 150, 350, 800, 1800],
+    prices: [110, 280, 680, 1500, 3400],
     formatEffect: (val) => `${val} pts / click`
   },
   {
@@ -477,7 +477,7 @@ const UPGRADES = [
     name: 'Multi-Click',
     desc: 'Each physical click registers multiple catch hits.',
     levels: [1, 2, 3, 5, 10],
-    prices: [120, 350, 900, 2400],
+    prices: [240, 650, 1650, 4200],
     formatEffect: (val) => `${val}x hits`
   },
   {
@@ -485,7 +485,7 @@ const UPGRADES = [
     name: 'Advanced Fishing Reel',
     desc: 'Reduces delay between registered clicks for rapid reeling.',
     levels: [65, 50, 38, 25, 14, 0],
-    prices: [90, 220, 500, 1100, 2200],
+    prices: [160, 400, 920, 2000, 4200],
     formatEffect: (val) => (val === 0 ? 'Instant (0ms)' : `${val}ms delay`)
   },
   {
@@ -499,7 +499,7 @@ const UPGRADES = [
       { chance: 0.26, mult: 3.0 },
       { chance: 0.35, mult: 4.0 }
     ],
-    prices: [100, 260, 620, 1450],
+    prices: [180, 460, 1100, 2600],
     formatEffect: (val) => `${Math.round(val.chance * 100)}% (${val.mult}x)`
   },
   {
@@ -507,7 +507,7 @@ const UPGRADES = [
     name: 'Auto Reel',
     desc: 'Automatically generates catch progress every second.',
     levels: [0, 2, 5, 10, 18, 30],
-    prices: [400, 1000, 2200, 4500, 9000],
+    prices: [750, 1800, 3800, 7500, 14000],
     formatEffect: (val) => `${val} pts / sec`
   }
 ];

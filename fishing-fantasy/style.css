@@ -291,7 +291,9 @@ body {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
+  background: rgba(6, 9, 18, 0.22);
   z-index: 8;
 }
 
