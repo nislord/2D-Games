@@ -173,6 +173,31 @@ body {
   margin-bottom: 8px;
 }
 
+.fish-lv-bar-wrap {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.fish-lv-track {
+  flex: 1;
+  height: 8px;
+  background: #0a0f1d;
+  border: 1px solid #354570;
+  border-radius: 999px;
+  overflow: hidden;
+  min-width: 110px;
+}
+
+.fish-lv-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #43b572, #66f7ff);
+  transition: width 0.2s ease;
+}
+
 .coin-icon {
   display: inline-flex;
   align-items: center;

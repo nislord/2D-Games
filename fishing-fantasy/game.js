@@ -1812,14 +1812,28 @@ function openLevelsModal() {
     cctx.imageSmoothingEnabled = false;
     cctx.drawImage(getCreatureSprite(c.id, 0, !discovered), 2, 2, 36, 36);
 
+    const progressInLv = count % 2;
+    const barPct = Math.round((progressInLv / 2) * 100);
     const info = document.createElement('div');
     info.className = 'row-info';
+    info.style.flex = '1';
     info.innerHTML = discovered
       ? `<h3>${c.name} <span class="catch-rarity-tag tag-${c.rarity}">${c.rarity}</span></h3>
-         <div class="row-stats">Fish Lv. <strong>${fishLv}</strong> (${count} caught • ${nextNeed} to Lv.${fishLv + 1}) • ${pondOddsText} • Ease: <strong>-${discountPct}%</strong> • Value: <strong>+${valueBonusPct}%</strong></div>`
+         <div class="row-stats">${pondOddsText} • Ease: <strong>-${discountPct}%</strong> • Value: <strong>+${valueBonusPct}%</strong></div>
+         <div class="fish-lv-bar-wrap">
+           <strong>Lv.${fishLv}</strong>
+           <div class="fish-lv-track"><div class="fish-lv-fill" style="width:${barPct}%"></div></div>
+           <span>${progressInLv}/2 (${nextNeed} to Lv.${fishLv + 1})</span>
+         </div>`
       : `<h3>??? <span class="catch-rarity-tag tag-${c.rarity}">${c.rarity}</span></h3>
-         <div class="row-stats">Undiscovered • ${pondOddsText} — Catch to level up this fish!</div>`;
+         <div class="row-stats">Undiscovered • ${pondOddsText} — Catch to level up this fish!</div>
+         <div class="fish-lv-bar-wrap">
+           <strong>Lv.1</strong>
+           <div class="fish-lv-track"><div class="fish-lv-fill" style="width:0%"></div></div>
+           <span>0/2 (2 to Lv.2)</span>
+         </div>`;
 
+    leftWrap.style.flex = '1';
     leftWrap.appendChild(cvs);
     leftWrap.appendChild(info);
     row.appendChild(leftWrap);
