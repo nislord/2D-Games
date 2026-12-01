@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FISHING FANTASY — 2D Pixel-Art Fishing Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Top HUD -->
+    <header id="hud-top">
+      <div class="hud-brand">
+        <span class="brand-title">FISHING FANTASY</span>
+        <span id="location-badge" class="location-pill">Fairy Forest Pond</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-box level-box">
+          <div class="stat-row">
+            <span class="stat-label">LV <strong id="hud-level">1</strong></span>
+            <span class="xp-text" id="hud-xp-text">0 / 100 XP</span>
+          </div>
+          <div class="xp-bar-track">
+            <div id="hud-xp-fill" class="xp-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="stat-box coin-box" title="Coins">
+          <span class="coin-icon">●</span>
+          <strong id="hud-coins">0</strong>
+        </div>
+
+        <div class="stat-box rod-box" id="hud-rod-box" title="Equipped Rod & Bait">
+          <div class="rod-name" id="hud-rod-name">Twig Rod</div>
+          <div class="bait-name" id="hud-bait-name">No Bait</div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-basket" class="hud-btn basket-btn" title="Sell Caught Fish">
+          Basket (<span id="hud-basket-count">0</span>)
+        </button>
+        <button id="btn-collection" class="hud-btn">Collection</button>
+        <button id="btn-shop" class="hud-btn">Shop</button>
+        <button id="btn-travel" class="hud-btn">Travel</button>
+        <button id="btn-sound" class="hud-btn icon-btn" title="Toggle Sound">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Game Viewport -->
+    <main id="viewport-wrap">
+      <canvas id="game-canvas" width="320" height="180"></canvas>
+
+      <!-- Floating Prompt / Status Banner -->
+      <div id="status-banner" class="status-banner">
+        Click <strong>CAST</strong> or click anywhere on the water to cast your line!
+      </div>
+
+      <!-- Reel Mini-Game Overlay -->
+      <div id="minigame-overlay" class="minigame-overlay hidden">
+        <div class="minigame-panel">
+          <div class="minigame-header">
+            <span id="minigame-title">REEL IT IN!</span>
+            <span id="minigame-hint">Hold SPACE or CLICK to raise bar</span>
+          </div>
+          <div class="minigame-body">
+            <div class="mg-track-wrap">
+              <div id="mg-catch-zone" class="mg-catch-zone"></div>
+              <div id="mg-fish-marker" class="mg-fish-marker">🐟</div>
+            </div>
+            <div class="mg-progress-wrap">
+              <div id="mg-progress-fill" class="mg-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Location Transition Curtain -->
+      <div id="transition-curtain" class="transition-curtain"></div>
+
+      <!-- Bottom Action Bar -->
+      <div id="bottom-controls">
+        <button id="btn-cast" class="cast-btn">CAST LINE</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Catch Result Modal -->
+  <div id="modal-catch" class="modal-backdrop hidden">
+    <div class="modal-card catch-card" id="catch-card-inner">
+      <div class="catch-glow" id="catch-glow"></div>
+      <div class="catch-rarity-tag" id="catch-rarity">COMMON</div>
+      <h2 id="catch-name">Fairy Fish</h2>
+      <div class="catch-sprite-wrap">
+        <canvas id="catch-sprite-canvas" width="96" height="96"></canvas>
+      </div>
+      <p id="catch-desc" class="catch-desc"></p>
+      <div class="catch-rewards">
+        <div class="reward-pill xp-pill">+<span id="catch-xp">0</span> XP</div>
+        <div class="reward-pill coin-pill">+<span id="catch-bonus-coins">0</span> Catch Bonus</div>
+        <div class="reward-pill sell-pill">Value: <span id="catch-sell-price">0</span> Coins</div>
+      </div>
+      <div class="catch-actions">
+        <button id="btn-catch-sell" class="primary-btn">Sell Immediately (+<span id="catch-sell-btn-val">0</span>)</button>
+        <button id="btn-catch-keep" class="secondary-btn">Keep in Basket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collection Book Modal -->
+  <div id="modal-collection" class="modal-backdrop hidden">
+    <div class="modal-card wide-card">
+      <div class="modal-header">
+        <div>
+          <h2>Fantasy Fish Collection</h2>
+          <p class="modal-sub" id="collection-progress-text">Discovered: 0 / 15</p>
+        </div>
+        <button class="close-btn" data-close="modal-collection">✕</button>
+      </div>
+      <div id="collection-grid" class="collection-grid"></div>
+    </div>
+  </div>
+
+  <!-- Shop Modal -->
+  <div id="modal-shop" class="modal-backdrop hidden">
+    <div class="modal-card wide-card">
+      <div class="modal-header">
+        <div>
+          <h2>Fantasy Tackle Shop</h2>
+          <p class="modal-sub">Coins: <strong id="shop-coins">0</strong> | Level: <strong id="shop-level">1</strong></p>
+        </div>
+        <button class="close-btn" data-close="modal-shop">✕</button>
+      </div>
+      <div class="shop-tabs">
+        <button class="tab-btn active" data-tab="rods">Fishing Rods</button>
+        <button class="tab-btn" data-tab="bait">Magical Bait</button>
+      </div>
+      <div id="shop-list" class="shop-list"></div>
+    </div>
+  </div>
+
+  <!-- Travel Modal -->
+  <div id="modal-travel" class="modal-backdrop hidden">
+    <div class="modal-card wide-card">
+      <div class="modal-header">
+        <div>
+          <h2>World Map — Fishing Locations</h2>
+          <p class="modal-sub">Unlock new realms with coins &amp; level progression</p>
+        </div>
+        <button class="close-btn" data-close="modal-travel">✕</button>
+      </div>
+      <div id="travel-list" class="travel-list"></div>
+    </div>
+  </div>
+
+  <!-- Basket Modal -->
+  <div id="modal-basket" class="modal-backdrop hidden">
+    <div class="modal-card wide-card">
+      <div class="modal-header">
+        <div>
+          <h2>Catch Basket</h2>
+          <p class="modal-sub">Sell your caught creatures for coins</p>
+        </div>
+        <button class="close-btn" data-close="modal-basket">✕</button>
+      </div>
+      <div id="basket-list" class="basket-list"></div>
+      <div class="basket-footer">
+        <span>Total Value: <strong id="basket-total-value">0</strong> Coins</span>
+        <button id="btn-sell-all" class="primary-btn">Sell All</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="sprites.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
