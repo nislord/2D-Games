@@ -534,20 +534,26 @@ function finishCatchSuccess() {
 
   // Update collection & Fish Mastery
   const entry = state.collection[c.id] || { count: 0, highestLevel: 0 };
-  entry.count += (loc.masteryGain || 1);
+  entry.count += 1;
   entry.highestLevel = Math.max(entry.highestLevel, state.level);
   state.collection[c.id] = entry;
+
+  // Roll caught quality using THIS fish's own Fish Level and send straight to Basket!
+  const fishLv = getFishMasteryLevel(entry.count);
+  const quality = rollFishQuality(fishLv);
+  const masteryBonus = 1 + (fishLv - 1) * 0.05;
+  const sellVal = Math.round(c.sellPrice * loc.rewardMult * masteryBonus * QUALITY_SELL_MULT[quality]);
+  state.basket.push({ id: c.id, sellVal, quality });
 
   saveState();
   updateHUD();
   updateCastButton();
 
-  // Show catch modal after jump animation
+  setBanner(`Caught <strong>${c.name}</strong> (${quality} • Fish Lv.${fishLv})! +${xpGain} XP, +${bonusCoins} Coins → Added to Basket!`);
+
   setTimeout(() => {
-    showCatchModal(c, xpGain, bonusCoins, leveledUp);
     runtime.phase = 'idle';
     updateCastButton();
-    setBanner('Click <strong>CAST</strong> or click anywhere on the water to cast your line!');
   }, 850);
 }
 
@@ -1630,9 +1636,10 @@ function openBasketModal() {
       total += item.sellVal;
       const row = document.createElement('div');
       row.className = 'list-row';
+      const q = item.quality || c.rarity;
       row.innerHTML = `
         <div class="row-info">
-          <h3>${c.name} <span class="catch-rarity-tag tag-${c.rarity}">${c.rarity}</span></h3>
+          <h3>${c.name} <span class="catch-rarity-tag tag-${q}">${q}</span></h3>
           <p>Value: ${item.sellVal} Coins</p>
         </div>
       `;
@@ -1798,16 +1805,18 @@ function openLevelsModal() {
     const info = document.createElement('div');
     info.className = 'row-info';
     info.style.flex = '1';
+    const qOdds = getFishQualityOdds(fishLv);
+    const oddsLine = `Common: <strong>${qOdds.Common}%</strong> • Rare: <strong>${qOdds.Rare}%</strong> • Epic: <strong>${qOdds.Epic}%</strong> • Leg: <strong>${qOdds.Legendary}%</strong>`;
     info.innerHTML = discovered
-      ? `<h3>${c.name} <span class="catch-rarity-tag tag-${c.rarity}">${c.rarity}</span></h3>
-         <div class="row-stats">Chance: <strong>${pondOddsPct}%</strong> • Ease: <strong>-${discountPct}%</strong> • Value: <strong>+${valueBonusPct}%</strong></div>
+      ? `<h3>${c.name}</h3>
+         <div class="row-stats">Pond Chance: <strong>${pondOddsPct}%</strong> • ${oddsLine}</div>
          <div class="fish-lv-bar-wrap">
            <strong>Lv.${fishLv}</strong>
            <div class="fish-lv-track"><div class="fish-lv-fill" style="width:${barPct}%"></div></div>
            <span>${progressInLv}/2 (${nextNeed} to Lv.${fishLv + 1})</span>
          </div>`
-      : `<h3>??? <span class="catch-rarity-tag tag-${c.rarity}">${c.rarity}</span></h3>
-         <div class="row-stats">Chance: <strong>${pondOddsPct}%</strong> • Undiscovered in ${loc.name}</div>
+      : `<h3>???</h3>
+         <div class="row-stats">Pond Chance: <strong>${pondOddsPct}%</strong> • ${oddsLine}</div>
          <div class="fish-lv-bar-wrap">
            <strong>Lv.1</strong>
            <div class="fish-lv-track"><div class="fish-lv-fill" style="width:0%"></div></div>

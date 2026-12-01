@@ -553,6 +553,35 @@ function getPassiveIncomePerSec(playerLevel, loc) {
   return Number((playerLevel * mult * 0.25).toFixed(2));
 }
 
+function getFishQualityOdds(fishLv) {
+  // Per-fish quality odds based on THIS fish's own Fish Level (Lv 1: 80/16/3/1 -> Lv 20: 20/40/30/10)
+  const t = Math.min(1, Math.max(0, (fishLv - 1) / 19));
+  return {
+    Common: Math.round(80 - 60 * t),
+    Rare: Math.round(16 + 24 * t),
+    Epic: Math.round(3 + 27 * t),
+    Legendary: Math.round(1 + 9 * t)
+  };
+}
+
+function rollFishQuality(fishLv) {
+  const odds = getFishQualityOdds(fishLv);
+  const total = odds.Common + odds.Rare + odds.Epic + odds.Legendary;
+  let r = Math.random() * total;
+  for (const rar of ['Common', 'Rare', 'Epic', 'Legendary']) {
+    r -= odds[rar];
+    if (r <= 0) return rar;
+  }
+  return 'Common';
+}
+
+const QUALITY_SELL_MULT = {
+  Common: 1.0,
+  Rare: 1.6,
+  Epic: 2.6,
+  Legendary: 5.0
+};
+
 function getFishEncounterWeight(creature, fishLv, luckBonus = 0, loc = null) {
   // Per-fish rarity scaling driven by THIS fish's own Fish Level (1..16+)
   const t = Math.min(1, Math.max(0, (fishLv - 1) / 15));
