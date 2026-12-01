@@ -1,11 +1,10 @@
 :root {
-  --bg: #0d1b14;
-  --panel: #14281d;
-  --panel-border: #254a36;
+  --bg: #08130d;
+  --panel: #102218;
+  --panel-border: #234733;
   --text: #ecf6ee;
   --muted: #9dc2aa;
   --accent: #5cd67d;
-  --accent-strong: #39b55d;
   --warn: #f4b942;
   --danger: #e8685a;
 }
@@ -18,33 +17,33 @@
 
 body {
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-  background: radial-gradient(circle at top, #173524 0%, var(--bg) 70%);
+  background: radial-gradient(circle at top, #153121 0%, var(--bg) 72%);
   color: var(--text);
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 16px;
+  padding: 14px;
 }
 
 .app-shell {
   width: 100%;
-  max-width: 820px;
+  max-width: 920px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .hud-bar {
   background: var(--panel);
   border: 1px solid var(--panel-border);
   border-radius: 14px;
-  padding: 12px 16px;
+  padding: 10px 14px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 }
 
@@ -55,13 +54,12 @@ body {
 }
 
 .brand-icon {
-  font-size: 26px;
+  font-size: 24px;
 }
 
 .brand h1 {
   font-size: 18px;
   line-height: 1.1;
-  color: var(--text);
 }
 
 .subtitle {
@@ -76,10 +74,10 @@ body {
 }
 
 .stat-pill {
-  background: rgba(9, 20, 14, 0.7);
+  background: rgba(8, 18, 12, 0.75);
   border: 1px solid var(--panel-border);
   border-radius: 10px;
-  padding: 5px 10px;
+  padding: 4px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -115,7 +113,7 @@ body {
 .btn {
   border: none;
   border-radius: 9px;
-  padding: 8px 14px;
+  padding: 8px 13px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -159,7 +157,7 @@ body {
 .stage-wrap {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .level-strip {
@@ -170,7 +168,7 @@ body {
 
 .lvl-btn {
   flex: 1;
-  min-width: 110px;
+  min-width: 115px;
   background: var(--panel);
   color: var(--muted);
   border: 1px solid var(--panel-border);
@@ -200,11 +198,11 @@ body {
 
 .canvas-frame {
   position: relative;
-  background: #0b1710;
+  background: #08120c;
   border: 2px solid var(--panel-border);
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
 }
 
 #game-canvas {
@@ -217,7 +215,7 @@ body {
 .overlay {
   position: absolute;
   inset: 0;
-  background: rgba(7, 16, 11, 0.82);
+  background: rgba(6, 14, 9, 0.84);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -294,8 +292,36 @@ body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 13px;
+  font-size: 12.5px;
 }
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-s { background: #78f09a; }
+.dot-h { background: #f4b942; }
+.dot-w { background: #63c5ff; }
+.dot-g { background: #ffd166; }
+.dot-p { background: #d48cff; }
+.dot-m { background: #ff5c7a; }
 
 .tip-box {
   color: var(--text);
@@ -305,12 +331,4 @@ body {
   color: var(--muted);
   font-style: italic;
   font-size: 12px;
-}
-
-kbd {
-  background: #0a1710;
-  border: 1px solid #35694c;
-  border-radius: 4px;
-  padding: 1px 5px;
-  font-size: 11px;
 }

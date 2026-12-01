@@ -13,7 +13,7 @@
         <span class="brand-icon">🌿</span>
         <div>
           <h1>Forest Puzzle</h1>
-          <p class="subtitle">Nature G0497 Core • Habitat Reconnect</p>
+          <p class="subtitle">Nature G0497 Core • Hardcore Woodland Edition</p>
         </div>
       </div>
 
@@ -24,15 +24,15 @@
         </div>
         <div class="stat-pill">
           <span class="label">Habitats</span>
-          <span id="hud-habitats" class="value">0 / 2</span>
+          <span id="hud-habitats" class="value">0 / 3</span>
         </div>
         <div class="stat-pill">
           <span class="label">Paths Left</span>
-          <span id="hud-paths" class="value">8 / 8</span>
+          <span id="hud-paths" class="value">0 / 0</span>
         </div>
         <div class="stat-pill">
           <span class="label">Time</span>
-          <span id="hud-timer" class="value">60s</span>
+          <span id="hud-timer" class="value">75s</span>
         </div>
         <div class="stat-pill">
           <span class="label">Score</span>
@@ -48,15 +48,15 @@
 
     <main class="stage-wrap">
       <div class="level-strip" id="level-strip">
-        <button class="lvl-btn active" data-level="0">1. Clearing</button>
-        <button class="lvl-btn" data-level="1">2. Brook</button>
-        <button class="lvl-btn" data-level="2">3. Bramble</button>
-        <button class="lvl-btn" data-level="3">4. Canopies</button>
+        <button class="lvl-btn active" data-level="0">1. Labyrinth</button>
+        <button class="lvl-btn" data-level="1">2. Twin Brooks</button>
+        <button class="lvl-btn" data-level="2">3. Thorn Citadel</button>
+        <button class="lvl-btn" data-level="3">4. Archipelago</button>
         <button class="lvl-btn" data-level="4">5. Heartwood</button>
       </div>
 
       <div class="canvas-frame">
-        <canvas id="game-canvas" width="768" height="512"></canvas>
+        <canvas id="game-canvas" width="864" height="576"></canvas>
 
         <div id="overlay" class="overlay hidden">
           <div class="overlay-card">
@@ -73,12 +73,16 @@
       </div>
 
       <footer class="info-bar">
-        <div id="level-tip" class="tip-box">
-          <strong>Objective:</strong> Click grass tiles to place/remove mossy paths (limited cap), then move the Forest Spirit with <kbd>WASD</kbd> / <kbd>Arrows</kbd> to step on switches and connect all habitats!
+        <div class="legend-row">
+          <span class="legend-item"><i class="dot dot-s"></i> S Heart Tree</span>
+          <span class="legend-item"><i class="dot dot-h"></i> H Habitat</span>
+          <span class="legend-item"><i class="dot dot-w"></i> W Bridge Rune</span>
+          <span class="legend-item"><i class="dot dot-g"></i> G Sunstone Gate</span>
+          <span class="legend-item"><i class="dot dot-p"></i> P Fairy Ring</span>
+          <span class="legend-item"><i class="dot dot-m"></i> Shadow Wisp (-5s)</span>
         </div>
-        <div id="phrase-banner" class="phrase-banner">
-          "Every connected trail breathes new life into the woodland."
-        </div>
+        <div id="level-tip" class="tip-box"></div>
+        <div id="phrase-banner" class="phrase-banner"></div>
       </footer>
     </main>
   </div>
