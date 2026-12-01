@@ -80,6 +80,7 @@ const el = {
   basketCount: document.getElementById('hud-basket-count'),
   statusBanner: document.getElementById('status-banner'),
   btnCast: document.getElementById('btn-cast'),
+  btnView: document.getElementById('btn-view'),
   btnSound: document.getElementById('btn-sound'),
   curtain: document.getElementById('transition-curtain'),
   // Minigame (Click-based catching)
@@ -132,9 +133,11 @@ const el = {
 const runtime = {
   time: 0,
   phase: 'idle', // idle | casting | waiting | bite | reeling | jumping
+  viewMode: 'top', // 'top' | 'side'
   castStartX: 82,
   castStartY: 54,
   targetX: 205,
+  targetY: 90,
   bobberX: 205,
   bobberY: WATER_Y,
   castProgress: 0,
@@ -171,12 +174,16 @@ function initSwimmers() {
     const cid = loc.creatures[i % loc.creatures.length];
     const c = CREATURE_BY_ID[cid];
     const dir = Math.random() < 0.5 ? 1 : -1;
+    const baseY = runtime.viewMode === 'top'
+      ? 34 + Math.random() * 114
+      : WATER_Y + 14 + Math.random() * 54;
     runtime.swimmers.push({
       id: cid,
-      x: 90 + Math.random() * 210,
-      baseY: WATER_Y + 14 + Math.random() * 54,
-      y: WATER_Y + 25,
+      x: 90 + Math.random() * 200,
+      baseY,
+      y: baseY,
       dir,
+      vy: (Math.random() - 0.5) * 14,
       speed: (c.swimSpeed * 0.35) * (0.8 + Math.random() * 0.4),
       phase: Math.random() * Math.PI * 2
     });
@@ -259,15 +266,10 @@ function pickCreatureForLocation() {
     : 'none';
   const bait = BAIT_BY_ID[baitId];
 
-  const luckFactor = 1 + (state.level - 1) * 0.12 + rod.luckBonus + bait.luckBonus;
-
+  const rarityWeights = getRarityOdds(state.level, rod.luckBonus + bait.luckBonus, loc);
   const pool = loc.creatures.map((cid) => {
     const c = CREATURE_BY_ID[cid];
-    let w = RARITY_CONFIG[c.rarity].weight;
-    if (c.rarity === 'Rare') w *= 1 + (luckFactor - 1) * 0.55;
-    if (c.rarity === 'Epic') w *= 1 + (luckFactor - 1) * 0.85;
-    if (c.rarity === 'Legendary') w *= 1 + (luckFactor - 1) * 1.15;
-    return { creature: c, weight: w };
+    return { creature: c, weight: rarityWeights[c.rarity] || 10 };
   });
 
   const total = pool.reduce((sum, item) => sum + item.weight, 0);
@@ -277,6 +279,14 @@ function pickCreatureForLocation() {
     if (r <= 0) return item.creature;
   }
   return pool[0].creature;
+}
+
+function getEffectiveCatchPoints(c, loc) {
+  const entry = state.collection[c.id];
+  const masteryLv = getFishMasteryLevel(entry ? entry.count : 0);
+  const masteryDiscount = Math.min(0.36, (masteryLv - 1) * 0.04);
+  const locDiscount = (loc.easyRarities && loc.easyRarities.includes(c.rarity)) ? (loc.easyDiscount || 0) : 0;
+  return Math.max(8, Math.round(c.catchPoints * (1 - masteryDiscount) * (1 - locDiscount)));
 }
 
 function consumeBaitIfEquipped() {
@@ -295,13 +305,17 @@ function consumeBaitIfEquipped() {
   }
 }
 
-function startCast(targetX = null) {
+function startCast(targetX = null, targetY = null) {
   if (runtime.phase !== 'idle') return;
   const x = targetX !== null
-    ? Math.max(92, Math.min(304, targetX))
-    : Math.max(115, Math.min(285, 175 + (Math.random() - 0.5) * 90));
+    ? Math.max(84, Math.min(296, targetX))
+    : Math.max(115, Math.min(280, 175 + (Math.random() - 0.5) * 90));
+  const y = runtime.viewMode === 'top'
+    ? (targetY !== null ? Math.max(28, Math.min(154, targetY)) : 50 + Math.random() * 80)
+    : WATER_Y;
 
   runtime.targetX = x;
+  runtime.targetY = y;
   runtime.phase = 'casting';
   runtime.castProgress = 0;
   runtime.hookedCreature = pickCreatureForLocation();
@@ -313,9 +327,9 @@ function startCast(targetX = null) {
 function beginWaiting() {
   runtime.phase = 'waiting';
   runtime.bobberX = runtime.targetX;
-  runtime.bobberY = WATER_Y;
-  spawnSplash(runtime.bobberX, WATER_Y, 10);
-  spawnRipple(runtime.bobberX, WATER_Y);
+  runtime.bobberY = runtime.viewMode === 'top' ? runtime.targetY : WATER_Y;
+  spawnSplash(runtime.bobberX, runtime.bobberY, 10);
+  spawnRipple(runtime.bobberX, runtime.bobberY);
   SFX.playSplash();
 
   const rod = ROD_BY_ID[state.equippedRod] || RODS[0];
@@ -336,8 +350,9 @@ function beginWaiting() {
 function triggerBite() {
   runtime.phase = 'bite';
   runtime.biteTimer = 2.8;
-  spawnSplash(runtime.bobberX, WATER_Y, 14);
-  spawnRipple(runtime.bobberX, WATER_Y);
+  const by = runtime.viewMode === 'top' ? runtime.targetY : WATER_Y;
+  spawnSplash(runtime.bobberX, by, 14);
+  spawnRipple(runtime.bobberX, by);
   SFX.playBite();
   setBanner('<strong>BITE!</strong> Click <strong>REEL IN!</strong> or press <strong>SPACE</strong>!');
   updateCastButton();
@@ -427,9 +442,14 @@ function startReeling() {
   consumeBaitIfEquipped();
 
   const c = runtime.hookedCreature;
+  const loc = LOCATION_BY_ID[state.currentLocation];
+  const pts = getEffectiveCatchPoints(c, loc);
+  const entry = state.collection[c.id];
+  const masteryLv = getFishMasteryLevel(entry ? entry.count : 0);
+
   runtime.phase = 'reeling';
-  runtime.catchMaxPoints = c.catchPoints;
-  runtime.catchRemaining = c.catchPoints;
+  runtime.catchMaxPoints = pts;
+  runtime.catchRemaining = pts;
   runtime.catchTimer = CATCH_TIME_LIMIT;
   runtime.lastClickMs = 0;
   runtime.autoTickAccum = 0;
@@ -440,7 +460,7 @@ function startReeling() {
 
   el.mgPopups.innerHTML = '';
   el.mgFishRarity.className = `catch-rarity-tag tag-${c.rarity}`;
-  el.mgFishRarity.textContent = c.rarity.toUpperCase();
+  el.mgFishRarity.textContent = `${c.rarity.toUpperCase()} • FISH LV.${masteryLv}`;
   el.mgFishName.textContent = c.name;
 
   const fctx = el.mgFishCanvas.getContext('2d');
@@ -503,9 +523,9 @@ function finishCatchSuccess() {
     SFX.playLevelUp();
   }
 
-  // Update collection
+  // Update collection & Fish Mastery
   const entry = state.collection[c.id] || { count: 0, highestLevel: 0 };
-  entry.count += 1;
+  entry.count += (loc.masteryGain || 1);
   entry.highestLevel = Math.max(entry.highestLevel, state.level);
   state.collection[c.id] = entry;
 
@@ -586,12 +606,19 @@ function updateWorld(dt) {
   for (const s of runtime.swimmers) {
     s.x += s.dir * s.speed * dt;
     s.phase += dt * 3;
-    s.y = s.baseY + Math.sin(s.phase) * 3;
+    if (runtime.viewMode === 'top') {
+      s.baseY += (s.vy || 0) * dt;
+      if (s.baseY < 28) { s.baseY = 28; s.vy = Math.abs(s.vy || 8); }
+      if (s.baseY > 152) { s.baseY = 152; s.vy = -Math.abs(s.vy || 8); }
+      s.y = s.baseY + Math.sin(s.phase) * 2;
+    } else {
+      s.y = s.baseY + Math.sin(s.phase) * 3;
+    }
     if (s.x < 78) {
       s.x = 78;
       s.dir = 1;
-    } else if (s.x > CANVAS_W - 18) {
-      s.x = CANVAS_W - 18;
+    } else if (s.x > CANVAS_W - 22) {
+      s.x = CANVAS_W - 22;
       s.dir = -1;
     }
   }
@@ -622,9 +649,11 @@ function updateWorld(dt) {
   if (!runtime.treasureBubble) {
     runtime.treasureSpawnTimer -= dt;
     if (runtime.treasureSpawnTimer <= 0) {
+      const ty = runtime.viewMode === 'top' ? 35 + Math.random() * 110 : WATER_Y - 2;
       runtime.treasureBubble = {
-        x: 110 + Math.random() * 185,
-        y: WATER_Y - 2,
+        x: 110 + Math.random() * 175,
+        baseY: ty,
+        y: ty,
         phase: Math.random() * Math.PI * 2,
         life: 8.5
       };
@@ -633,7 +662,7 @@ function updateWorld(dt) {
   } else {
     runtime.treasureBubble.phase += dt * 4;
     runtime.treasureBubble.x += Math.sin(runtime.treasureBubble.phase * 0.5) * 6 * dt;
-    runtime.treasureBubble.y = WATER_Y - 3 + Math.sin(runtime.treasureBubble.phase) * 2;
+    runtime.treasureBubble.y = runtime.treasureBubble.baseY + Math.sin(runtime.treasureBubble.phase) * 2;
     runtime.treasureBubble.life -= dt;
     if (runtime.treasureBubble.life <= 0) {
       runtime.treasureBubble = null;
@@ -641,6 +670,7 @@ function updateWorld(dt) {
   }
 
   // Fishing State Machine
+  const waterTargetY = runtime.viewMode === 'top' ? runtime.targetY : WATER_Y;
   if (runtime.phase === 'casting') {
     runtime.castProgress += dt * 2.6;
     if (runtime.castProgress >= 1) {
@@ -648,20 +678,20 @@ function updateWorld(dt) {
     } else {
       const t = runtime.castProgress;
       runtime.bobberX = runtime.castStartX + (runtime.targetX - runtime.castStartX) * t;
-      const arc = Math.sin(t * Math.PI) * 38;
-      runtime.bobberY = runtime.castStartY + (WATER_Y - runtime.castStartY) * t - arc;
+      const arc = Math.sin(t * Math.PI) * 34;
+      runtime.bobberY = runtime.castStartY + (waterTargetY - runtime.castStartY) * t - arc;
     }
   } else if (runtime.phase === 'waiting') {
-    runtime.bobberY = WATER_Y + Math.sin(runtime.time * 4.2) * 1.5;
+    runtime.bobberY = waterTargetY + Math.sin(runtime.time * 4.2) * 1.5;
     if (Math.random() < dt * 1.1) {
-      spawnRipple(runtime.bobberX, WATER_Y);
+      spawnRipple(runtime.bobberX, waterTargetY);
     }
     runtime.waitTimer -= dt;
     if (runtime.waitTimer <= 0) {
       triggerBite();
     }
   } else if (runtime.phase === 'bite') {
-    runtime.bobberY = WATER_Y + 4 + Math.sin(runtime.time * 22) * 1.5;
+    runtime.bobberY = waterTargetY + 3 + Math.sin(runtime.time * 22) * 1.5;
     runtime.biteTimer -= dt;
     if (runtime.biteTimer <= 0) {
       failCatch('Too slow! The fish slipped away.');
@@ -707,6 +737,10 @@ function updateMinigame(dt) {
 
 // --- Pixel-Art Scene Renderer ---
 function renderScene() {
+  if (runtime.viewMode === 'top') {
+    renderTopDownScene();
+    return;
+  }
   const loc = LOCATION_BY_ID[state.currentLocation];
   const th = loc.theme;
 
@@ -803,6 +837,183 @@ function renderScene() {
   }
 
   // Screen flash for Rare/Epic/Legendary
+  if (runtime.screenFlash > 0) {
+    ctx.save();
+    ctx.globalAlpha = runtime.screenFlash * 0.45;
+    ctx.fillStyle = runtime.screenFlashColor;
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.restore();
+  }
+}
+
+function renderTopDownScene() {
+  const loc = LOCATION_BY_ID[state.currentLocation];
+  const th = loc.theme;
+  const animFrame = Math.floor(runtime.time * 4) % 2;
+
+  // Surrounding terrain / grass / snow / rock seen from above
+  ctx.fillStyle = th.bankColor;
+  ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+  ctx.fillStyle = th.bankTop;
+  ctx.fillRect(6, 6, CANVAS_W - 12, CANVAS_H - 12);
+
+  // Top-down pond water basin (rounded pixel-art pond)
+  ctx.fillStyle = th.waterSurface;
+  ctx.fillRect(54, 14, 252, 152);
+  const pondGrad = ctx.createRadialGradient(180, 90, 20, 180, 90, 145);
+  pondGrad.addColorStop(0, th.waterTop);
+  pondGrad.addColorStop(1, th.waterBottom);
+  ctx.fillStyle = pondGrad;
+  ctx.fillRect(58, 18, 244, 144);
+
+  // Subtle animated shimmer lines across the pond surface
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+  for (let row = 0; row < 5; row++) {
+    const sy = 32 + row * 28;
+    const sx = 76 + ((Math.floor(runtime.time * 12) + row * 41) % 185);
+    ctx.fillRect(sx, sy, 14, 1);
+  }
+
+  // Location-specific overhead pond props (lily pads / honeycombs / ice / magma rocks)
+  const propColor = loc.id === 'honey_valley' ? '#ffbe2e' :
+    loc.id === 'shadow_swamp' ? '#6a3093' :
+    loc.id === 'frozen_lake' ? '#d7f3ff' :
+    loc.id === 'dragons_abyss' ? '#ff5c33' : '#45b864';
+  [[95, 36], [265, 42], [250, 136], [115, 142]].forEach(([pxX, pxY]) => {
+    ctx.fillStyle = propColor;
+    ctx.fillRect(pxX, pxY, 10, 8);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.fillRect(pxX + 2, pxY + 2, 4, 2);
+  });
+
+  // Overhead trees on the shore
+  [[18, 20], [16, 134], [298, 12], [296, 148]].forEach(([tx, ty]) => {
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillRect(tx + 2, ty + 2, 16, 16);
+    ctx.fillStyle = th.bankColor;
+    ctx.fillRect(tx, ty, 16, 16);
+    ctx.fillStyle = th.waterSurface;
+    ctx.fillRect(tx + 4, ty + 4, 8, 8);
+  });
+
+  // Swimming creatures seen from above inside the pond
+  for (const s of runtime.swimmers) {
+    const sprite = getCreatureSprite(s.id, animFrame, false);
+    ctx.save();
+    ctx.globalAlpha = 0.88;
+    ctx.translate(Math.round(s.x), Math.round(s.y));
+    if (s.dir < 0) ctx.scale(-1, 1);
+    ctx.drawImage(sprite, -10, -10);
+    ctx.restore();
+  }
+
+  // Concentric circular ripples in Top-Down view
+  for (const r of runtime.ripples) {
+    ctx.save();
+    ctx.strokeStyle = `rgba(255,255,255,${Math.max(0, r.alpha).toFixed(2)})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(Math.round(r.x), Math.round(r.y), Math.round(r.r), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Wooden Dock jutting into left side of pond
+  ctx.fillStyle = '#5c3b24';
+  ctx.fillRect(14, 78, 54, 24);
+  ctx.fillStyle = '#875736';
+  for (let pxX = 16; pxX < 66; pxX += 6) {
+    ctx.fillRect(pxX, 80, 4, 20);
+  }
+  // Glowing Dock Lantern
+  const lanternPulse = 0.28 + 0.14 * Math.sin(runtime.time * 5);
+  ctx.fillStyle = `rgba(255, 210, 90, ${lanternPulse.toFixed(2)})`;
+  ctx.fillRect(58, 74, 10, 10);
+  ctx.fillStyle = '#ffe066';
+  ctx.fillRect(61, 77, 4, 4);
+
+  // Top-Down Angler Character & Rod
+  const rod = ROD_BY_ID[state.equippedRod] || RODS[0];
+  let swing = 0;
+  if (runtime.phase === 'casting') swing = -Math.sin(runtime.castProgress * Math.PI) * 10;
+  else if (runtime.phase === 'bite' || runtime.phase === 'reeling') swing = 3 + Math.sin(runtime.time * 24) * 2;
+
+  const ax = 48 + Math.round(swing * 0.15);
+  const ay = 90;
+  // Shoulders & hat from above
+  ctx.fillStyle = '#2d5b88';
+  ctx.fillRect(ax - 5, ay - 6, 10, 12);
+  ctx.fillStyle = '#8c4b27';
+  ctx.fillRect(ax - 4, ay - 4, 9, 9);
+  ctx.fillStyle = '#b56538';
+  ctx.fillRect(ax - 2, ay - 2, 5, 5);
+
+  const tipX = 78 + swing * 0.4;
+  const tipY = 86 + swing * 0.25;
+  runtime.castStartX = tipX;
+  runtime.castStartY = tipY;
+
+  ctx.strokeStyle = rod.color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(ax + 3, ay);
+  ctx.lineTo(tipX, tipY);
+  ctx.stroke();
+  ctx.fillStyle = rod.tipColor;
+  ctx.fillRect(Math.round(tipX - 1), Math.round(tipY - 1), 3, 3);
+
+  // Line + Bobber
+  if (['casting', 'waiting', 'bite', 'reeling'].includes(runtime.phase)) {
+    const bx = Math.round(runtime.bobberX);
+    const by = Math.round(runtime.bobberY);
+    ctx.strokeStyle = 'rgba(235, 248, 255, 0.8)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(bx - 2, by - 2, 4, 2);
+    ctx.fillStyle = '#ff3852';
+    ctx.fillRect(bx - 2, by, 4, 2);
+
+    if (runtime.phase === 'bite') {
+      ctx.fillStyle = '#ffe135';
+      ctx.fillRect(bx - 1, by - 14, 3, 6);
+      ctx.fillRect(bx - 1, by - 6, 3, 2);
+    }
+  }
+
+  // Treasure Bubble
+  if (runtime.treasureBubble) {
+    const tb = runtime.treasureBubble;
+    const tx = Math.round(tb.x);
+    const ty = Math.round(tb.y);
+    ctx.fillStyle = 'rgba(255, 220, 80, 0.35)';
+    ctx.fillRect(tx - 4, ty - 4, 9, 9);
+    ctx.fillStyle = '#ffd447';
+    ctx.fillRect(tx - 3, ty - 3, 7, 7);
+    ctx.fillStyle = '#fff9cc';
+    ctx.fillRect(tx - 2, ty - 2, 2, 2);
+  }
+
+  // Splashes & Ambient particles
+  ctx.fillStyle = '#e8fbff';
+  for (const sp of runtime.splashes) {
+    ctx.fillRect(Math.round(sp.x), Math.round(sp.y), 2, 2);
+  }
+  drawAmbientParticles(th.ambientType);
+
+  // Jumping caught creature
+  if (runtime.phase === 'jumping' && runtime.lastCaughtCreature) {
+    const t = Math.min(1, runtime.jumpTimer / runtime.jumpDuration);
+    const jx = runtime.bobberX + (60 - runtime.bobberX) * t * 0.4;
+    const jy = runtime.bobberY - Math.sin(t * Math.PI) * 42;
+    const sprite = getCreatureSprite(runtime.lastCaughtCreature.id, animFrame, false);
+    ctx.drawImage(sprite, Math.round(jx - 12), Math.round(jy - 12), 24, 24);
+  }
+
   if (runtime.screenFlash > 0) {
     ctx.save();
     ctx.globalAlpha = runtime.screenFlash * 0.45;
@@ -1077,11 +1288,16 @@ function lerpColor(hex1, hex2, t) {
 // --- Modals & Menus ---
 function showCatchModal(c, xpGain, bonusCoins, leveledUp) {
   const loc = LOCATION_BY_ID[state.currentLocation];
-  const sellVal = Math.round(c.sellPrice * loc.rewardMult);
+  const entry = state.collection[c.id];
+  const masteryLv = getFishMasteryLevel(entry ? entry.count : 0);
+  const masteryBonus = 1 + (masteryLv - 1) * 0.05;
+  const sellVal = Math.round(c.sellPrice * loc.rewardMult * masteryBonus);
 
   el.catchCardInner.className = `modal-card catch-card rarity-${c.rarity}`;
   el.catchRarity.className = `catch-rarity-tag tag-${c.rarity}`;
-  el.catchRarity.textContent = leveledUp ? `${c.rarity.toUpperCase()} • LEVEL UP!` : c.rarity.toUpperCase();
+  el.catchRarity.textContent = leveledUp
+    ? `${c.rarity.toUpperCase()} • LEVEL UP!`
+    : `${c.rarity.toUpperCase()} • FISH LV.${masteryLv}`;
   el.catchName.textContent = c.name;
   el.catchDesc.textContent = c.desc;
   el.catchXp.textContent = xpGain;
@@ -1139,11 +1355,12 @@ function openCollectionModal() {
     tagEl.className = `catch-rarity-tag tag-${c.rarity}`;
     tagEl.textContent = c.rarity;
 
+    const masteryLv = discovered ? getFishMasteryLevel(entry.count) : 0;
     const meta = document.createElement('div');
     meta.className = 'col-meta';
     meta.innerHTML = discovered
-      ? `Caught: <strong>${entry.count}</strong><br>Best Lv: <strong>${entry.highestLevel}</strong><br>Value: <strong>${c.sellPrice}</strong> Coins`
-      : `Caught: 0<br>Best Lv: —<br>Value: ???`;
+      ? `Fish Lv: <strong>${masteryLv}</strong> • Caught: <strong>${entry.count}</strong><br>Best Player Lv: <strong>${entry.highestLevel}</strong><br>Value: <strong>${c.sellPrice}</strong> Coins`
+      : `Fish Lv: — • Caught: 0<br>Best Player Lv: —<br>Value: ???`;
 
     card.appendChild(cvs);
     card.appendChild(nameEl);
@@ -1327,6 +1544,7 @@ function openTravelModal() {
     info.innerHTML = `
       <h3>${loc.name}</h3>
       <p>${loc.description}</p>
+      <div class="row-stats">Specialty: <strong>${loc.specialtyLabel}</strong></div>
       <div class="row-stats">Native: ${nativeNames.join(', ')} • Returning: ${returnName} • Reward: ${loc.rewardMult}x • Req Lv.${loc.minLevel}</div>
     `;
 
@@ -1464,8 +1682,12 @@ canvas.addEventListener('mousedown', (e) => {
     return;
   }
   if (runtime.phase === 'idle') {
-    if (cx >= 80 && cy >= WATER_Y - 14) {
-      startCast(cx);
+    if (runtime.viewMode === 'top') {
+      if (cx >= 68 && cx <= 300 && cy >= 18 && cy <= 162) {
+        startCast(cx, cy);
+      }
+    } else if (cx >= 80 && cy >= WATER_Y - 14) {
+      startCast(cx, WATER_Y);
     }
   }
 });
@@ -1503,6 +1725,12 @@ document.getElementById('btn-collection').addEventListener('click', openCollecti
 document.getElementById('btn-shop').addEventListener('click', openShopModal);
 document.getElementById('btn-travel').addEventListener('click', openTravelModal);
 document.getElementById('btn-basket').addEventListener('click', openBasketModal);
+
+el.btnView.addEventListener('click', () => {
+  runtime.viewMode = runtime.viewMode === 'top' ? 'side' : 'top';
+  el.btnView.textContent = runtime.viewMode === 'top' ? '👁️ Top View' : '👁️ Side View';
+  initSwimmers();
+});
 
 el.btnSound.addEventListener('click', () => {
   SFX.enabled = !SFX.enabled;

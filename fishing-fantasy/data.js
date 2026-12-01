@@ -250,6 +250,11 @@ const LOCATIONS = [
     minLevel: 1,
     difficultyMult: 1.0,
     rewardMult: 1.0,
+    easyRarities: ['Common'],
+    easyDiscount: 0.20,
+    masteryGain: 1,
+    rarityBonus: { Common: 1.1 },
+    specialtyLabel: 'Easy Commons (-20% catch pts)',
     description: 'Magical forest with glowing plants, fireflies, and gentle fairy creatures.',
     creatures: ['fairy_fish', 'mushroom_fish', 'jelly_spirit', 'moon_fish'],
     returningId: 'moon_fish',
@@ -272,6 +277,11 @@ const LOCATIONS = [
     minLevel: 2,
     difficultyMult: 1.08,
     rewardMult: 1.12,
+    easyRarities: ['Rare'],
+    easyDiscount: 0.20,
+    masteryGain: 1,
+    rarityBonus: { Rare: 1.35 },
+    specialtyLabel: 'Rare Haven (-20% Rare pts & +Rare odds)',
     description: 'Golden sunlit waters, cascading honey waterfalls, and buzzing bee creatures.',
     creatures: ['bee_fish', 'candy_fish', 'snake_fish', 'fairy_fish'],
     returningId: 'fairy_fish',
@@ -294,6 +304,11 @@ const LOCATIONS = [
     minLevel: 4,
     difficultyMult: 1.16,
     rewardMult: 1.24,
+    easyRarities: ['Epic'],
+    easyDiscount: 0.20,
+    masteryGain: 1,
+    rarityBonus: { Epic: 1.4 },
+    specialtyLabel: 'Epic Bog (-20% Epic pts & +Epic odds)',
     description: 'Dark purple bog with bubbling toxins, twisted trees, and mysterious creatures.',
     creatures: ['ghost_fish', 'skull_fish', 'shadow_serpent', 'snake_fish'],
     returningId: 'snake_fish',
@@ -316,6 +331,11 @@ const LOCATIONS = [
     minLevel: 7,
     difficultyMult: 1.24,
     rewardMult: 1.4,
+    easyRarities: ['Rare'],
+    easyDiscount: 0.15,
+    masteryGain: 2,
+    rarityBonus: { Rare: 1.25 },
+    specialtyLabel: '2x Fish Mastery & -15% Rare pts',
     description: 'Crystalline glacial lake under aurora skies with snow and crystal creatures.',
     creatures: ['crystal_fish', 'moon_fish', 'electric_eel_monster', 'jelly_spirit'],
     returningId: 'jelly_spirit',
@@ -338,6 +358,11 @@ const LOCATIONS = [
     minLevel: 10,
     difficultyMult: 1.32,
     rewardMult: 1.6,
+    easyRarities: ['Epic', 'Legendary'],
+    easyDiscount: 0.15,
+    masteryGain: 1,
+    rarityBonus: { Epic: 1.3, Legendary: 1.8 },
+    specialtyLabel: 'Legendary Surge (-15% Epic/Leg pts & +Leg odds)',
     description: 'Volcanic fantasy chasm with ember-lit waters and legendary dragonkin.',
     creatures: ['lava_fish', 'dragon_fish', 'golden_phoenix_fish', 'electric_eel_monster'],
     returningId: 'electric_eel_monster',
@@ -516,4 +541,25 @@ const UPGRADE_BY_ID = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 
 function xpForLevel(level) {
   return Math.floor(80 * Math.pow(1.28, level - 1));
+}
+
+function getFishMasteryLevel(catchCount = 0) {
+  return 1 + Math.floor(catchCount / 3);
+}
+
+function getRarityOdds(playerLevel, luckBonus = 0, loc = null) {
+  // Smoothly shifts from Lv1 (82/14/3/1) to Lv20+ (20/40/30/10)
+  const t = Math.min(1, Math.max(0, (playerLevel - 1) / 19));
+  const weights = {
+    Common: Math.max(12, 82 - 62 * t - luckBonus * 18),
+    Rare: 14 + 26 * t + luckBonus * 14,
+    Epic: 3 + 27 * t + luckBonus * 12,
+    Legendary: 1 + 9 * t + luckBonus * 6
+  };
+  if (loc && loc.rarityBonus) {
+    for (const [rar, mult] of Object.entries(loc.rarityBonus)) {
+      if (weights[rar] !== undefined) weights[rar] *= mult;
+    }
+  }
+  return weights;
 }
