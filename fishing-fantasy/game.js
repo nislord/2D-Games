@@ -314,9 +314,9 @@ function updateCastButton() {
 // --- Creature Selection & Fishing Logic ---
 function pickCreatureForLocation() {
   const loc = LOCATION_BY_ID[state.currentLocation];
-  // 1% chance per cast for this pond's unique Hidden/Secret fish!
+  // 0.5% chance per cast for this pond's unique Hidden/Secret fish!
   const hiddenFish = HIDDEN_BY_POND[state.currentLocation];
-  if (hiddenFish && Math.random() < 0.01) {
+  if (hiddenFish && Math.random() < 0.005) {
     return hiddenFish;
   }
 
@@ -640,14 +640,14 @@ function finishCatchSuccess() {
   updateHUD();
   updateCastButton();
 
-  // 20% chance on any catch to fish up a free 5-Minute Booster!
+  // 0.5% chance on any catch to fish up a rare 5-Minute Booster!
   let foundBuff = null;
-  if (Math.random() < 0.20) {
+  if (Math.random() < 0.005) {
     foundBuff = grantRandomFishingBuff();
   }
 
   if (isSecret) {
-    showDiscoveryToast(c, '1% HIDDEN POND SPIRIT!', true);
+    showDiscoveryToast(c, '0.5% HIDDEN POND SPIRIT!', true);
   } else if (c.rarity === 'Legendary' || quality === 'Legendary') {
     showDiscoveryToast(c, 'LEGENDARY CATCH!', false);
   } else if (isNewDiscovery) {
@@ -1827,7 +1827,7 @@ canvas.addEventListener('mousedown', (e) => {
       spawnSplash(tb.x, tb.y, 12);
       SFX.playCoin();
       runtime.treasureBubble = null;
-      const buff = Math.random() < 0.5 ? grantRandomFishingBuff() : null;
+      const buff = Math.random() < 0.005 ? grantRandomFishingBuff() : null;
       saveState();
       updateHUD();
       setBanner(buff
@@ -1987,10 +1987,10 @@ function openLevelsModal() {
     hInfo.style.flex = '1';
     hInfo.innerHTML = hDisc
       ? `<h3>${hiddenFish.name}</h3>
-         <div class="row-stats">Hidden Pond Spirit • Pond Chance: <strong>1.0%</strong></div>
+         <div class="row-stats">Hidden Pond Spirit • Pond Chance: <strong>0.5%</strong></div>
          <div class="fish-lv-bar-wrap"><strong>Lv.${hLv}</strong><div class="fish-lv-track"><div class="fish-lv-fill" style="width:${(hCount % 2) * 50}%"></div></div><span>${hCount % 2}/2</span></div>`
       : `<h3>??? (Hidden Spirit)</h3>
-         <div class="row-stats">Secret 1% creature unique to ${loc.name}</div>
+         <div class="row-stats">Secret 0.5% creature unique to ${loc.name}</div>
          <div class="fish-lv-bar-wrap"><strong>Lv.1</strong><div class="fish-lv-track"><div class="fish-lv-fill" style="width:0%"></div></div><span>0/2</span></div>`;
     hLeft.appendChild(hCvs);
     hLeft.appendChild(hInfo);
