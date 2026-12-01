@@ -274,11 +274,13 @@ function pickCreatureForLocation() {
     ? state.equippedBait
     : 'none';
   const bait = BAIT_BY_ID[baitId];
+  const luck = rod.luckBonus + bait.luckBonus;
 
-  const rarityWeights = getRarityOdds(state.level, rod.luckBonus + bait.luckBonus, loc);
   const pool = loc.creatures.map((cid) => {
     const c = CREATURE_BY_ID[cid];
-    return { creature: c, weight: rarityWeights[c.rarity] || 10 };
+    const entry = state.collection[cid];
+    const fishLv = getFishMasteryLevel(entry ? entry.count : 0);
+    return { creature: c, weight: getFishEncounterWeight(c, fishLv, luck, loc) };
   });
 
   const total = pool.reduce((sum, item) => sum + item.weight, 0);
@@ -1747,20 +1749,35 @@ function openLevelsModal() {
     ? state.equippedBait
     : 'none';
   const bait = BAIT_BY_ID[baitId];
+  const luck = rod.luckBonus + bait.luckBonus;
   const passiveRate = getPassiveIncomePerSec(state.level, loc);
 
-  el.levelsSummarySub.textContent = `Player LV ${state.level} • ${loc.name} Passive Income: +${passiveRate} Coins/sec`;
+  el.levelsSummarySub.textContent = `${loc.name} • Passive Income: +${passiveRate} Coins/sec (LV ${state.level})`;
 
-  const weights = getRarityOdds(state.level, rod.luckBonus + bait.luckBonus, loc);
-  const sum = Object.values(weights).reduce((a, b) => a + b, 0);
+  // Per-fish encounter odds in the current pond (driven by each fish's own Fish Level!)
+  const pondWeights = {};
+  let totalPondWeight = 0;
+  for (const cid of loc.creatures) {
+    const c = CREATURE_BY_ID[cid];
+    const entry = state.collection[cid];
+    const fishLv = getFishMasteryLevel(entry ? entry.count : 0);
+    const w = getFishEncounterWeight(c, fishLv, luck, loc);
+    pondWeights[cid] = w;
+    totalPondWeight += w;
+  }
+
   el.levelsOddsStrip.innerHTML = '';
-  for (const rar of ['Common', 'Rare', 'Epic', 'Legendary']) {
-    const pct = ((weights[rar] / sum) * 100).toFixed(1);
+  for (const cid of loc.creatures) {
+    const c = CREATURE_BY_ID[cid];
+    const entry = state.collection[cid];
+    const fishLv = getFishMasteryLevel(entry ? entry.count : 0);
+    const pct = ((pondWeights[cid] / totalPondWeight) * 100).toFixed(1);
     const box = document.createElement('div');
     box.className = 'odd-card';
     box.innerHTML = `
-      <span class="catch-rarity-tag tag-${rar}">${rar}</span>
-      <strong style="color:${RARITY_CONFIG[rar].color}">${pct}%</strong>
+      <span class="catch-rarity-tag tag-${c.rarity}">${entry ? c.name : '???'}</span>
+      <strong style="color:${RARITY_CONFIG[c.rarity].color}">${pct}%</strong>
+      <div class="row-stats">Fish Lv.${fishLv}</div>
     `;
     el.levelsOddsStrip.appendChild(box);
   }
@@ -1774,6 +1791,10 @@ function openLevelsModal() {
     const discountPct = Math.min(45, (fishLv - 1) * 5);
     const valueBonusPct = (fishLv - 1) * 5;
     const nextNeed = 2 - (count % 2);
+    const inPond = loc.creatures.includes(c.id);
+    const pondOddsText = inPond
+      ? `Pond Odds: <strong>${((pondWeights[c.id] / totalPondWeight) * 100).toFixed(1)}%</strong>`
+      : `Pond Odds: <em>Other Pond</em>`;
 
     const row = document.createElement('div');
     row.className = `list-row ${discovered ? 'active-row' : ''}`;
@@ -1795,9 +1816,9 @@ function openLevelsModal() {
     info.className = 'row-info';
     info.innerHTML = discovered
       ? `<h3>${c.name} <span class="catch-rarity-tag tag-${c.rarity}">${c.rarity}</span></h3>
-         <div class="row-stats">Fish Lv. <strong>${fishLv}</strong> (${count} caught • ${nextNeed} more to Lv.${fishLv + 1}) • Catch Ease: <strong>-${discountPct}% pts</strong> • Value: <strong>+${valueBonusPct}%</strong></div>`
+         <div class="row-stats">Fish Lv. <strong>${fishLv}</strong> (${count} caught • ${nextNeed} to Lv.${fishLv + 1}) • ${pondOddsText} • Ease: <strong>-${discountPct}%</strong> • Value: <strong>+${valueBonusPct}%</strong></div>`
       : `<h3>??? <span class="catch-rarity-tag tag-${c.rarity}">${c.rarity}</span></h3>
-         <div class="row-stats">Undiscovered — Catch this creature to unlock its Fish Level!</div>`;
+         <div class="row-stats">Undiscovered • ${pondOddsText} — Catch to level up this fish!</div>`;
 
     leftWrap.appendChild(cvs);
     leftWrap.appendChild(info);

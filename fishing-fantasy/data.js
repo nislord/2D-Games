@@ -553,19 +553,21 @@ function getPassiveIncomePerSec(playerLevel, loc) {
   return Number((playerLevel * mult * 0.25).toFixed(2));
 }
 
-function getRarityOdds(playerLevel, luckBonus = 0, loc = null) {
-  // Smoothly shifts from Lv1 (82/14/3/1) to Lv20+ (20/40/30/10)
-  const t = Math.min(1, Math.max(0, (playerLevel - 1) / 19));
-  const weights = {
-    Common: Math.max(12, 82 - 62 * t - luckBonus * 18),
-    Rare: 14 + 26 * t + luckBonus * 14,
-    Epic: 3 + 27 * t + luckBonus * 12,
-    Legendary: 1 + 9 * t + luckBonus * 6
-  };
-  if (loc && loc.rarityBonus) {
-    for (const [rar, mult] of Object.entries(loc.rarityBonus)) {
-      if (weights[rar] !== undefined) weights[rar] *= mult;
-    }
+function getFishEncounterWeight(creature, fishLv, luckBonus = 0, loc = null) {
+  // Per-fish rarity scaling driven by THIS fish's own Fish Level (1..16+)
+  const t = Math.min(1, Math.max(0, (fishLv - 1) / 15));
+  let w;
+  if (creature.rarity === 'Common') {
+    w = Math.max(15, 80 - 60 * t - luckBonus * 14);
+  } else if (creature.rarity === 'Rare') {
+    w = 16 + 28 * t + luckBonus * 12;
+  } else if (creature.rarity === 'Epic') {
+    w = 4 + 26 * t + luckBonus * 10;
+  } else {
+    w = 1 + 12 * t + luckBonus * 6;
   }
-  return weights;
+  if (loc && loc.rarityBonus && loc.rarityBonus[creature.rarity]) {
+    w *= loc.rarityBonus[creature.rarity];
+  }
+  return w;
 }
