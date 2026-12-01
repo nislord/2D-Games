@@ -21,6 +21,12 @@ const PHRASES = [
   "Beneath the canopy, every living grove shares one heartbeat."
 ];
 
+const CHARACTERS = {
+  spirit: { name: "Sylvan Spirit", speed: 200, bonusPaths: 2, bonusTime: 0, wispShield: 0 },
+  fox: { name: "Swift Fox", speed: 260, bonusPaths: 0, bonusTime: 10, wispShield: 0 },
+  owl: { name: "Mossy Owl", speed: 215, bonusPaths: 0, bonusTime: 0, wispShield: 1 }
+};
+
 const LEVELS = [
   {
     name: "1. Mossy Labyrinth",
@@ -58,7 +64,7 @@ const LEVELS = [
       "T.....~.....~..A.T",
       "T...H.~...P.~....T",
       "T.RRR.~.RRR.~..H.T",
-      "T.....~.....~....T",
+      "T..V..~.....~....T",
       "T.S...B.....~....T",
       "T.....~..T..~..T.T",
       "T.TTT.~..T..~..T.T",
@@ -83,7 +89,7 @@ const LEVELS = [
       "T....~..G..R..A..T",
       "T....~.....R...H.T",
       "TS...B..T..R.....T",
-      "T....~..T..R.TTT.T",
+      "T.V..~..T..R.TTT.T",
       "T.RR.~..T..R.....T",
       "T....~.....D.....T",
       "T....~..T..R.TTT.T",
@@ -110,7 +116,7 @@ const LEVELS = [
       "T.H.~..P...~.....T",
       "T...~......~..R..T",
       "T...B......B.....T",
-      "TS..~..RR..~.....T",
+      "TS.V~..RR..~.....T",
       "T...~......~..P..T",
       "T...~..H...~.....T",
       "T.W.~......~..R..T",
@@ -135,7 +141,7 @@ const LEVELS = [
       "T...~..G...R...H.T",
       "T.H.~......R.....T",
       "T...~..TT..R..P..T",
-      "TS..B......R.....T",
+      "TS.VB......R.....T",
       "T...~..RR..D.....T",
       "T...~......R..T..T",
       "T.W.~..P...R..T..T",
@@ -167,13 +173,16 @@ const overlayPrimary = document.getElementById("overlay-primary");
 const overlaySecondary = document.getElementById("overlay-secondary");
 
 const levelButtons = Array.from(document.querySelectorAll(".lvl-btn"));
+const charButtons = Array.from(document.querySelectorAll(".char-btn"));
 
+let currentCharId = "spirit";
 let currentLevelIdx = 0;
 let totalScore = 0;
 let completedLevels = new Set();
 
 let grid = [];
 let placedPaths = new Set();
+let undoStack = [];
 let bridgeActive = false;
 let gateActive = false;
 let connectedHabitats = new Set();
@@ -189,14 +198,19 @@ let animClock = 0;
 let portalCooldown = 0;
 let hitCooldown = 0;
 let hintTimer = 0;
+let speedBoostTimer = 0;
+let shieldLeft = 0;
+let soundEnabled = true;
+let audioCtx = null;
 let hoverTile = { c: -1, r: -1 };
 let collectedAcorns = new Set();
+let usedWindShrines = new Set();
 
 const player = {
   x: 0,
   y: 0,
   radius: 13,
-  speed: 195
+  speed: 200
 };
 
 const wisps = [];
@@ -213,13 +227,39 @@ function tileKey(c, r) {
   return `${c},${r}`;
 }
 
+function playSfx(freq, duration = 0.08, type = "sine", vol = 0.08) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch {
+    // Ignore audio errors when blocked
+  }
+}
+
+function getEffectivePathCap() {
+  return LEVELS[currentLevelIdx].pathCap + CHARACTERS[currentCharId].bonusPaths;
+}
+
 function parseLevel(idx) {
   const lvl = LEVELS[idx];
+  const charDef = CHARACTERS[currentCharId];
   grid = lvl.map.map((row) => row.split(""));
   placedPaths.clear();
+  undoStack = [];
   connectedHabitats.clear();
   poweredTiles.clear();
   collectedAcorns.clear();
+  usedWindShrines.clear();
   portalPairs = [];
   wisps.length = 0;
 
@@ -229,6 +269,9 @@ function parseLevel(idx) {
   portalCooldown = 0;
   hitCooldown = 0;
   hintTimer = 0;
+  speedBoostTimer = 0;
+  shieldLeft = charDef.wispShield;
+  player.speed = charDef.speed;
 
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
@@ -253,7 +296,7 @@ function parseLevel(idx) {
   player.x = startPos.c * TILE + TILE / 2;
   player.y = startPos.r * TILE + TILE / 2;
 
-  timeLeft = lvl.timeLimit;
+  timeLeft = lvl.timeLimit + charDef.bonusTime;
   gameState = "playing";
   overlay.classList.add("hidden");
 
@@ -265,6 +308,9 @@ function parseLevel(idx) {
     btn.classList.toggle("active", i === idx);
     btn.classList.toggle("completed", completedLevels.has(i));
   });
+  charButtons.forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.char === currentCharId);
+  });
 
   recomputeNetwork();
   updateHUD();
@@ -273,7 +319,7 @@ function parseLevel(idx) {
 function isConductive(c, r) {
   if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return false;
   const ch = grid[r][c];
-  if (ch === "S" || ch === "H" || ch === "W" || ch === "G" || ch === "P" || ch === "A") return true;
+  if (ch === "S" || ch === "H" || ch === "W" || ch === "G" || ch === "P" || ch === "A" || ch === "V") return true;
   if (ch === "B" && bridgeActive) return true;
   if (ch === "D" && gateActive) return true;
   if (ch === "." && placedPaths.has(tileKey(c, r))) return true;
@@ -353,10 +399,13 @@ function winLevel() {
   completedLevels.add(currentLevelIdx);
 
   const lvl = LEVELS[currentLevelIdx];
-  const unusedPaths = Math.max(0, lvl.pathCap - placedPaths.size);
+  const unusedPaths = Math.max(0, getEffectivePathCap() - placedPaths.size);
   const levelBonus = Math.ceil(timeLeft) * 12 + unusedPaths * 30 + 200;
   totalScore += levelBonus;
 
+  playSfx(523, 0.12);
+  setTimeout(() => playSfx(659, 0.14), 90);
+  setTimeout(() => playSfx(784, 0.2), 180);
   spawnBurst(player.x, player.y, "#5cd67d", 26);
   updateHUD();
 
@@ -386,12 +435,12 @@ function loseLevel() {
 }
 
 function updateHUD() {
-  const lvl = LEVELS[currentLevelIdx];
-  const pathsRemaining = lvl.pathCap - placedPaths.size;
+  const cap = getEffectivePathCap();
+  const pathsRemaining = cap - placedPaths.size;
 
   hudLevel.textContent = `${currentLevelIdx + 1} / ${LEVELS.length}`;
   hudHabitats.textContent = `${connectedHabitats.size} / ${totalHabitats}`;
-  hudPaths.textContent = `${pathsRemaining} / ${lvl.pathCap}`;
+  hudPaths.textContent = `${pathsRemaining} / ${cap}`;
   hudTimer.textContent = `${Math.max(0, Math.ceil(timeLeft))}s`;
   hudScore.textContent = `${totalScore}`;
 
@@ -405,18 +454,33 @@ function togglePathAt(c, r) {
   if (grid[r][c] !== ".") return;
 
   const k = tileKey(c, r);
-  const lvl = LEVELS[currentLevelIdx];
+  const cap = getEffectivePathCap();
 
   if (placedPaths.has(k)) {
     placedPaths.delete(k);
+    undoStack.push({ action: "remove", key: k });
+    playSfx(320, 0.06, "triangle", 0.05);
     spawnBurst(c * TILE + TILE / 2, r * TILE + TILE / 2, "#8fd6a4", 6);
-  } else if (placedPaths.size < lvl.pathCap) {
+  } else if (placedPaths.size < cap) {
     placedPaths.add(k);
+    undoStack.push({ action: "add", key: k });
+    playSfx(440, 0.07, "sine", 0.06);
     spawnBurst(c * TILE + TILE / 2, r * TILE + TILE / 2, "#5cd67d", 8);
   } else {
+    playSfx(190, 0.09, "sawtooth", 0.04);
     spawnBurst(c * TILE + TILE / 2, r * TILE + TILE / 2, "#f4b942", 6);
   }
 
+  recomputeNetwork();
+  updateHUD();
+}
+
+function undoLastPath() {
+  if (gameState !== "playing" || undoStack.length === 0) return;
+  const last = undoStack.pop();
+  if (last.action === "add") placedPaths.delete(last.key);
+  else placedPaths.add(last.key);
+  playSfx(360, 0.06, "triangle", 0.05);
   recomputeNetwork();
   updateHUD();
 }
@@ -447,6 +511,7 @@ function getWispPos(w) {
 function updatePlayer(dt) {
   if (portalCooldown > 0) portalCooldown -= dt;
   if (hitCooldown > 0) hitCooldown -= dt;
+  if (speedBoostTimer > 0) speedBoostTimer -= dt;
 
   let dx = 0;
   let dy = 0;
@@ -460,10 +525,11 @@ function updatePlayer(dt) {
     dx /= len;
     dy /= len;
 
-    const nextX = player.x + dx * player.speed * dt;
+    const curSpeed = player.speed * (speedBoostTimer > 0 ? 1.45 : 1);
+    const nextX = player.x + dx * curSpeed * dt;
     if (!checkSpriteCollision(nextX, player.y)) player.x = nextX;
 
-    const nextY = player.y + dy * player.speed * dt;
+    const nextY = player.y + dy * curSpeed * dt;
     if (!checkSpriteCollision(player.x, nextY)) player.y = nextY;
   }
 
@@ -473,22 +539,31 @@ function updatePlayer(dt) {
     const tile = grid[row][col];
     if (tile === "W" && !bridgeActive) {
       bridgeActive = true;
+      playSfx(587, 0.14);
       spawnBurst(col * TILE + TILE / 2, row * TILE + TILE / 2, "#63c5ff", 18);
       recomputeNetwork();
       updateHUD();
     }
     if (tile === "G" && !gateActive) {
       gateActive = true;
+      playSfx(659, 0.14);
       spawnBurst(col * TILE + TILE / 2, row * TILE + TILE / 2, "#ffd166", 18);
       recomputeNetwork();
       updateHUD();
     }
     if (tile === "A" && !collectedAcorns.has(tileKey(col, row))) {
       collectedAcorns.add(tileKey(col, row));
-      timeLeft += 5;
+      timeLeft += currentCharId === "fox" ? 6.5 : 5;
       totalScore += 100;
+      playSfx(880, 0.12);
       spawnBurst(col * TILE + TILE / 2, row * TILE + TILE / 2, "#f7b84b", 16);
       updateHUD();
+    }
+    if (tile === "V" && !usedWindShrines.has(tileKey(col, row))) {
+      usedWindShrines.add(tileKey(col, row));
+      speedBoostTimer = 6.0;
+      playSfx(740, 0.15, "triangle");
+      spawnBurst(col * TILE + TILE / 2, row * TILE + TILE / 2, "#5eead4", 18);
     }
     if (tile === "P" && portalCooldown <= 0 && portalPairs.length === 2) {
       const dest = portalPairs.find((p) => p.c !== col || p.r !== row);
@@ -496,6 +571,7 @@ function updatePlayer(dt) {
         player.x = dest.c * TILE + TILE / 2;
         player.y = dest.r * TILE + TILE / 2;
         portalCooldown = 0.9;
+        playSfx(520, 0.14, "sine");
         spawnBurst(player.x, player.y, "#d48cff", 18);
       }
     }
@@ -505,11 +581,18 @@ function updatePlayer(dt) {
     w.t += (dt * w.speed) / 6;
     const wp = getWispPos(w);
     if (hitCooldown <= 0 && Math.hypot(player.x - wp.x, player.y - wp.y) < player.radius + 13) {
-      hitCooldown = 1.1;
-      timeLeft = Math.max(0, timeLeft - 5);
-      spawnBurst(player.x, player.y, "#ff5c7a", 20);
-      player.x = startPos.c * TILE + TILE / 2;
-      player.y = startPos.r * TILE + TILE / 2;
+      hitCooldown = 1.2;
+      if (shieldLeft > 0) {
+        shieldLeft--;
+        playSfx(420, 0.15, "triangle");
+        spawnBurst(player.x, player.y, "#d48cff", 20);
+      } else {
+        timeLeft = Math.max(0, timeLeft - 5);
+        playSfx(160, 0.22, "sawtooth", 0.08);
+        spawnBurst(player.x, player.y, "#ff5c7a", 20);
+        player.x = startPos.c * TILE + TILE / 2;
+        player.y = startPos.r * TILE + TILE / 2;
+      }
     }
   }
 }
@@ -747,6 +830,22 @@ function drawTile(c, r, ch) {
     ctx.arc(cx, cy - 4 + bobA, 7.5, Math.PI, 0);
     ctx.fill();
   }
+
+  if (ch === "V") {
+    const used = usedWindShrines.has(tileKey(c, r));
+    ctx.strokeStyle = used ? "rgba(94, 234, 212, 0.35)" : "#5eead4";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = used ? "rgba(94, 234, 212, 0.1)" : "rgba(94, 234, 212, 0.28)";
+    ctx.fill();
+    ctx.fillStyle = "#ccfbf1";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("V", cx, cy + 1);
+  }
 }
 
 function draw() {
@@ -777,7 +876,7 @@ function draw() {
   if (gameState === "playing" && hoverTile.c >= 0 && hoverTile.r >= 0) {
     const hch = grid[hoverTile.r]?.[hoverTile.c];
     if (hch === ".") {
-      const canPlace = placedPaths.has(tileKey(hoverTile.c, hoverTile.r)) || placedPaths.size < LEVELS[currentLevelIdx].pathCap;
+      const canPlace = placedPaths.has(tileKey(hoverTile.c, hoverTile.r)) || placedPaths.size < getEffectivePathCap();
       ctx.strokeStyle = canPlace ? "rgba(92, 214, 125, 0.65)" : "rgba(244, 185, 66, 0.65)";
       ctx.lineWidth = 2;
       ctx.strokeRect(hoverTile.c * TILE + 3, hoverTile.r * TILE + 3, TILE - 6, TILE - 6);
@@ -829,22 +928,81 @@ function draw() {
   }
   ctx.globalAlpha = 1;
 
-  // Forest Spirit sprite
+  // Active character sprite
   const bob = Math.sin(animClock * 5) * 2;
   ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
   ctx.beginPath();
   ctx.ellipse(player.x, player.y + 12, 10, 5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = hitCooldown > 0 ? "#ffb3c1" : "#a8ffbe";
-  ctx.beginPath();
-  ctx.arc(player.x, player.y + bob, player.radius, 0, Math.PI * 2);
-  ctx.fill();
+  if (speedBoostTimer > 0) {
+    ctx.strokeStyle = "rgba(94, 234, 212, 0.7)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y + bob, player.radius + 5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (shieldLeft > 0) {
+    ctx.strokeStyle = "rgba(212, 140, 255, 0.75)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y + bob, player.radius + 4, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  if (currentCharId === "fox") {
+    // Swift Fox sprite
+    ctx.fillStyle = hitCooldown > 0 ? "#ffb3c1" : "#ff8c42";
+    ctx.beginPath();
+    ctx.arc(player.x, player.y + bob, player.radius, 0, Math.PI * 2);
+    ctx.fill();
+    // Fox ears
+    ctx.beginPath();
+    ctx.moveTo(player.x - 10, player.y - 6 + bob);
+    ctx.lineTo(player.x - 13, player.y - 18 + bob);
+    ctx.lineTo(player.x - 3, player.y - 11 + bob);
+    ctx.moveTo(player.x + 10, player.y - 6 + bob);
+    ctx.lineTo(player.x + 13, player.y - 18 + bob);
+    ctx.lineTo(player.x + 3, player.y - 11 + bob);
+    ctx.fill();
+    // White snout
+    ctx.fillStyle = "#fff1e6";
+    ctx.beginPath();
+    ctx.arc(player.x, player.y + 5 + bob, 5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (currentCharId === "owl") {
+    // Mossy Owl sprite
+    ctx.fillStyle = hitCooldown > 0 ? "#ffb3c1" : "#b388eb";
+    ctx.beginPath();
+    ctx.arc(player.x, player.y + bob, player.radius, 0, Math.PI * 2);
+    ctx.fill();
+    // Owl tufts
+    ctx.beginPath();
+    ctx.moveTo(player.x - 11, player.y - 6 + bob);
+    ctx.lineTo(player.x - 14, player.y - 16 + bob);
+    ctx.lineTo(player.x - 4, player.y - 10 + bob);
+    ctx.moveTo(player.x + 11, player.y - 6 + bob);
+    ctx.lineTo(player.x + 14, player.y - 16 + bob);
+    ctx.lineTo(player.x + 4, player.y - 10 + bob);
+    ctx.fill();
+    // Golden owl eyes
+    ctx.fillStyle = "#ffd166";
+    ctx.beginPath();
+    ctx.arc(player.x - 4.5, player.y - 1 + bob, 3.6, 0, Math.PI * 2);
+    ctx.arc(player.x + 4.5, player.y - 1 + bob, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Sylvan Spirit sprite
+    ctx.fillStyle = hitCooldown > 0 ? "#ffb3c1" : "#a8ffbe";
+    ctx.beginPath();
+    ctx.arc(player.x, player.y + bob, player.radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   ctx.fillStyle = "#102819";
   ctx.beginPath();
-  ctx.arc(player.x - 4, player.y - 1 + bob, 2.2, 0, Math.PI * 2);
-  ctx.arc(player.x + 4, player.y - 1 + bob, 2.2, 0, Math.PI * 2);
+  ctx.arc(player.x - 4, player.y - 1 + bob, 2, 0, Math.PI * 2);
+  ctx.arc(player.x + 4, player.y - 1 + bob, 2, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -930,13 +1088,24 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyH") {
     showHint();
   }
+  if (e.code === "KeyZ") {
+    undoLastPath();
+  }
+  if (e.code === "KeyM") {
+    document.getElementById("btn-sound").click();
+  }
 });
 
 window.addEventListener("keyup", (e) => {
   keys.delete(e.code);
 });
 
+document.getElementById("btn-undo").addEventListener("click", undoLastPath);
 document.getElementById("btn-hint").addEventListener("click", showHint);
+document.getElementById("btn-sound").addEventListener("click", (e) => {
+  soundEnabled = !soundEnabled;
+  e.target.textContent = soundEnabled ? "🔊 Sound" : "🔇 Muted";
+});
 
 document.getElementById("btn-restart").addEventListener("click", () => {
   parseLevel(currentLevelIdx);
@@ -952,6 +1121,13 @@ document.getElementById("btn-clear-paths").addEventListener("click", () => {
 levelButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     currentLevelIdx = Number(btn.dataset.level);
+    parseLevel(currentLevelIdx);
+  });
+});
+
+charButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    currentCharId = btn.dataset.char;
     parseLevel(currentLevelIdx);
   });
 });

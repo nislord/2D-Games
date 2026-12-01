@@ -176,6 +176,49 @@ body {
   flex-wrap: wrap;
 }
 
+.char-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.char-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.char-btn {
+  flex: 1;
+  min-width: 150px;
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.char-btn small {
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.char-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.char-btn.active {
+  background: #1b3f2b;
+  border-color: #78f09a;
+  color: var(--text);
+}
+
 .lvl-btn {
   flex: 1;
   min-width: 115px;
@@ -332,6 +375,7 @@ body {
 .dot-g { background: #ffd166; }
 .dot-p { background: #d48cff; }
 .dot-a { background: #f7b84b; }
+.dot-v { background: #5eead4; }
 .dot-m { background: #ff5c7a; }
 
 .tip-box {

@@ -41,13 +41,22 @@
       </div>
 
       <div class="hud-actions">
+        <button id="btn-undo" class="btn btn-ghost" title="Undo last path (Z)">↩ Undo</button>
         <button id="btn-hint" class="btn btn-hint" title="Show level hint (H)">💡 Hint</button>
+        <button id="btn-sound" class="btn btn-ghost" title="Toggle sound effects (M)">🔊 Sound</button>
         <button id="btn-restart" class="btn btn-secondary" title="Restart current level (R)">Restart</button>
-        <button id="btn-clear-paths" class="btn btn-ghost" title="Remove all placed paths">Clear Paths</button>
+        <button id="btn-clear-paths" class="btn btn-ghost" title="Remove all placed paths">Clear</button>
       </div>
     </header>
 
     <main class="stage-wrap">
+      <div class="char-strip" id="char-strip">
+        <span class="char-label">Character:</span>
+        <button class="char-btn active" data-char="spirit">🌿 Sylvan Spirit <small>(+2 Paths)</small></button>
+        <button class="char-btn" data-char="fox">🦊 Swift Fox <small>(Fast & +10s)</small></button>
+        <button class="char-btn" data-char="owl">🦉 Mossy Owl <small>(1 Wisp Shield)</small></button>
+      </div>
+
       <div class="level-strip" id="level-strip">
         <button class="lvl-btn active" data-level="0">1. Labyrinth</button>
         <button class="lvl-btn" data-level="1">2. Twin Brooks</button>
@@ -81,6 +90,7 @@
           <span class="legend-item"><i class="dot dot-g"></i> G Sunstone Gate</span>
           <span class="legend-item"><i class="dot dot-p"></i> P Fairy Ring</span>
           <span class="legend-item"><i class="dot dot-a"></i> Acorn (+5s)</span>
+          <span class="legend-item"><i class="dot dot-v"></i> V Wind Shrine (Speed)</span>
           <span class="legend-item"><i class="dot dot-m"></i> Shadow Wisp (-5s)</span>
         </div>
         <div id="level-tip" class="tip-box"></div>
