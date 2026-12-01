@@ -25,7 +25,8 @@ function createDefaultState() {
       crit_click: 0,
       auto_reel: 0
     },
-    basket: [], // array of creature IDs
+    buffs: {}, // { [buffId]: expiresAtMs }
+    basket: [], // array of { id, sellVal, quality }
     collection: {} // { [creatureId]: { count: number, highestLevel: number } }
   };
 }
@@ -43,6 +44,7 @@ function loadState() {
       ...parsed,
       baitCounts: { ...def.baitCounts, ...(parsed.baitCounts || {}) },
       upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
+      buffs: parsed.buffs || {},
       collection: parsed.collection || {},
       basket: Array.isArray(parsed.basket) ? parsed.basket : []
     };
@@ -79,8 +81,8 @@ const el = {
   rodName: document.getElementById('hud-rod-name'),
   baitName: document.getElementById('hud-bait-name'),
   basketCount: document.getElementById('hud-basket-count'),
-  btnHudSellAll: document.getElementById('btn-hud-sell-all'),
-  hudSellAllVal: document.getElementById('hud-sell-all-val'),
+  buffsBox: document.getElementById('hud-buffs-box'),
+  buffsText: document.getElementById('hud-buffs-text'),
   discoveryToast: document.getElementById('discovery-toast'),
   toastSprite: document.getElementById('toast-sprite'),
   toastBadge: document.getElementById('toast-badge'),
@@ -201,21 +203,6 @@ function initSwimmers() {
       isSecret: false
     });
   }
-  const hiddenFish = HIDDEN_BY_POND[state.currentLocation];
-  if (hiddenFish) {
-    const baseY = runtime.viewMode === 'top' ? 40 + Math.random() * 100 : WATER_Y + 38;
-    runtime.swimmers.push({
-      id: hiddenFish.id,
-      x: 140,
-      baseY,
-      y: baseY,
-      dir: 1,
-      vy: 6,
-      speed: hiddenFish.swimSpeed * 0.42,
-      phase: 0,
-      isSecret: true
-    });
-  }
 }
 
 function initAmbient() {
@@ -232,6 +219,40 @@ function initAmbient() {
   }
 }
 
+function isBuffActive(id) {
+  return (state.buffs[id] || 0) > Date.now();
+}
+
+function getBuffRemainingSec(id) {
+  return Math.max(0, Math.ceil(((state.buffs[id] || 0) - Date.now()) / 1000));
+}
+
+function formatMMSS(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${s < 10 ? '0' : ''}${s}`;
+}
+
+function updateBuffHUD() {
+  const icons = {
+    buff_luck: '🍀',
+    buff_strength: '💪',
+    buff_multi: '⚡',
+    buff_coins: '🪙'
+  };
+  const parts = [];
+  for (const b of BUFF_ITEMS) {
+    const rem = getBuffRemainingSec(b.id);
+    if (rem > 0) parts.push(`${icons[b.id]}${formatMMSS(rem)}`);
+  }
+  if (parts.length > 0) {
+    el.buffsBox.classList.remove('hidden');
+    el.buffsText.textContent = parts.join(' ');
+  } else {
+    el.buffsBox.classList.add('hidden');
+  }
+}
+
 // --- HUD & UI Updates ---
 function updateHUD() {
   const loc = LOCATION_BY_ID[state.currentLocation];
@@ -245,7 +266,8 @@ function updateHUD() {
   el.xpText.textContent = `${state.xp} / ${needed} XP`;
   el.xpFill.style.width = `${pct}%`;
   el.coins.textContent = state.coins.toLocaleString();
-  const passiveRate = getPassiveIncomePerSec(state.level, loc);
+  const coinMult = isBuffActive('buff_coins') ? 2 : 1;
+  const passiveRate = getPassiveIncomePerSec(state.level, loc) * coinMult;
   el.hudPassiveRate.textContent = `+${passiveRate}/s`;
   if (runtime.streak >= 2) {
     el.streakBox.classList.remove('hidden');
@@ -260,9 +282,7 @@ function updateHUD() {
     el.baitName.textContent = 'No Bait';
   }
   el.basketCount.textContent = state.basket.length;
-  const basketTotal = state.basket.reduce((s, item) => s + item.sellVal, 0);
-  el.hudSellAllVal.textContent = basketTotal.toLocaleString();
-  el.btnHudSellAll.disabled = state.basket.length === 0;
+  updateBuffHUD();
 }
 
 function setBanner(html) {
@@ -304,7 +324,7 @@ function pickCreatureForLocation() {
     ? state.equippedBait
     : 'none';
   const bait = BAIT_BY_ID[baitId];
-  const luck = rod.luckBonus + bait.luckBonus;
+  const luck = rod.luckBonus + bait.luckBonus + (isBuffActive('buff_luck') ? 0.5 : 0);
 
   const pool = loc.creatures.map((cid) => {
     const c = CREATURE_BY_ID[cid];
@@ -325,8 +345,8 @@ function pickCreatureForLocation() {
 function getEffectiveCatchPoints(c, loc) {
   const entry = state.collection[c.id];
   const fishLv = getFishMasteryLevel(entry ? entry.count : 0);
-  const fishDiscount = Math.min(0.45, (fishLv - 1) * 0.05);
-  return Math.max(8, Math.round(c.catchPoints * (1 - fishDiscount)));
+  const fishDiscount = Math.min(0.25, (fishLv - 1) * 0.025);
+  return Math.max(12, Math.round(c.catchPoints * (1 - fishDiscount)));
 }
 
 function consumeBaitIfEquipped() {
@@ -460,8 +480,8 @@ function performReelClick() {
   if (now - runtime.lastClickMs < cooldownMs) return;
   runtime.lastClickMs = now;
 
-  const strength = getUpgradeValue('click_strength');
-  const multi = getUpgradeValue('multi_click');
+  const strength = getUpgradeValue('click_strength') + (isBuffActive('buff_strength') ? 4 : 0);
+  const multi = getUpgradeValue('multi_click') + (isBuffActive('buff_multi') ? 1 : 0);
   const crit = getUpgradeValue('crit_click');
   const isCrit = Math.random() < crit.chance;
   const totalDamage = Math.round(strength * multi * (isCrit ? crit.mult : 1));
@@ -576,8 +596,9 @@ function finishCatchSuccess() {
   // Rewards (with Catch Streak bonus up to +50%)
   runtime.streak += 1;
   const streakBonus = 1 + Math.min(0.5, (runtime.streak - 1) * 0.1);
+  const coinBuffMult = isBuffActive('buff_coins') ? 2 : 1;
   const xpGain = Math.round(c.xp * loc.rewardMult * streakBonus);
-  const bonusCoins = Math.round(c.catchBonus * loc.rewardMult * streakBonus);
+  const bonusCoins = Math.round(c.catchBonus * loc.rewardMult * streakBonus * coinBuffMult);
   state.xp += xpGain;
   state.coins += bonusCoins;
 
@@ -601,7 +622,7 @@ function finishCatchSuccess() {
   const fishLv = getFishMasteryLevel(entry.count);
   const quality = isSecret ? 'Secret' : rollFishQuality(fishLv);
   const masteryBonus = 1 + (fishLv - 1) * 0.05;
-  const sellVal = Math.round(c.sellPrice * loc.rewardMult * masteryBonus * QUALITY_SELL_MULT[quality]);
+  const sellVal = Math.round(c.sellPrice * loc.rewardMult * masteryBonus * QUALITY_SELL_MULT[quality] * coinBuffMult);
   state.basket.push({ id: c.id, sellVal, quality });
 
   saveState();
@@ -671,7 +692,8 @@ function tick(now) {
 function updateWorld(dt) {
   // Passive Pond Income based on Player Level & Current Pond/Map
   const curLoc = LOCATION_BY_ID[state.currentLocation];
-  runtime.passiveAccum += getPassiveIncomePerSec(state.level, curLoc) * dt;
+  const passiveMult = isBuffActive('buff_coins') ? 2 : 1;
+  runtime.passiveAccum += getPassiveIncomePerSec(state.level, curLoc) * passiveMult * dt;
   if (runtime.passiveAccum >= 1) {
     const whole = Math.floor(runtime.passiveAccum);
     runtime.passiveAccum -= whole;
@@ -679,6 +701,7 @@ function updateWorld(dt) {
     el.coins.textContent = state.coins.toLocaleString();
     saveState();
   }
+  updateBuffHUD();
 
   // Ambient particles
   for (const p of runtime.ambientParticles) {
@@ -1441,10 +1464,11 @@ function showCatchModal(c, xpGain, bonusCoins, leveledUp) {
 
 function openCollectionModal() {
   el.collectionGrid.innerHTML = '';
-  const discoveredCount = Object.keys(state.collection).length;
-  el.collectionProgress.textContent = `Discovered: ${discoveredCount} / ${CREATURES.length}`;
+  const allCreatures = [...CREATURES, ...HIDDEN_CREATURES];
+  const discoveredCount = allCreatures.filter((c) => Boolean(state.collection[c.id])).length;
+  el.collectionProgress.textContent = `Discovered: ${discoveredCount} / ${allCreatures.length}`;
 
-  for (const c of CREATURES) {
+  for (const c of allCreatures) {
     const entry = state.collection[c.id];
     const discovered = Boolean(entry);
     const card = document.createElement('div');
@@ -1629,6 +1653,41 @@ function renderShopList() {
           }
         };
       }
+
+      row.appendChild(info);
+      row.appendChild(btn);
+      el.shopList.appendChild(row);
+    }
+  } else if (runtime.shopTab === 'buffs') {
+    for (const b of BUFF_ITEMS) {
+      const rem = getBuffRemainingSec(b.id);
+      const active = rem > 0;
+      const row = document.createElement('div');
+      row.className = `list-row ${active ? 'active-row' : ''}`;
+
+      const info = document.createElement('div');
+      info.className = 'row-info';
+      info.innerHTML = `
+        <h3>${b.name} ${active ? `<span class="catch-rarity-tag tag-Secret">ACTIVE ${formatMMSS(rem)}</span>` : ''}</h3>
+        <p>${b.desc}</p>
+        <div class="row-stats">Effect: <strong>${b.effectLabel}</strong> • Duration: 5 Minutes</div>
+      `;
+
+      const btn = document.createElement('button');
+      btn.className = 'primary-btn';
+      btn.textContent = active ? `Extend (${b.cost} Coins)` : `Buy (${b.cost} Coins)`;
+      btn.disabled = state.coins < b.cost;
+      btn.onclick = () => {
+        if (state.coins >= b.cost) {
+          state.coins -= b.cost;
+          const baseTime = Math.max(Date.now(), state.buffs[b.id] || 0);
+          state.buffs[b.id] = baseTime + b.durationSec * 1000;
+          SFX.playCoin();
+          saveState();
+          updateHUD();
+          openShopModal();
+        }
+      };
 
       row.appendChild(info);
       row.appendChild(btn);
@@ -1821,18 +1880,6 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-el.btnHudSellAll.addEventListener('click', () => {
-  const total = state.basket.reduce((s, item) => s + item.sellVal, 0);
-  if (total > 0) {
-    state.coins += total;
-    state.basket = [];
-    SFX.playCoin();
-    saveState();
-    updateHUD();
-    setBanner(`Sold entire Basket for <strong>+${total.toLocaleString()} Coins</strong>!`);
-  }
-});
-
 el.btnSellAll.addEventListener('click', () => {
   const total = state.basket.reduce((s, item) => s + item.sellVal, 0);
   if (total > 0) {
@@ -1852,7 +1899,7 @@ function openLevelsModal() {
     ? state.equippedBait
     : 'none';
   const bait = BAIT_BY_ID[baitId];
-  const luck = rod.luckBonus + bait.luckBonus;
+  const luck = rod.luckBonus + bait.luckBonus + (isBuffActive('buff_luck') ? 0.5 : 0);
   const passiveRate = getPassiveIncomePerSec(state.level, loc);
 
   el.levelsSummarySub.textContent = `${loc.name} • Passive Income: +${passiveRate} Coins/sec (LV ${state.level})`;

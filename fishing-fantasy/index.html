@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FISHING FANTASY — 2D Pixel-Art Fishing Game</title>
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body>
   <div id="game-shell">
@@ -42,6 +42,10 @@
           ⏱️ <strong id="hud-timer">5.0s</strong>
         </div>
 
+        <div class="stat-box buffs-box hidden" id="hud-buffs-box" title="Active Timed Boosters">
+          <span id="hud-buffs-text"></span>
+        </div>
+
         <div class="stat-box rod-box" id="hud-rod-box" title="Equipped Rod & Bait">
           <div class="rod-name" id="hud-rod-name">Twig Rod</div>
           <div class="bait-name" id="hud-bait-name">No Bait</div>
@@ -49,10 +53,7 @@
       </div>
 
       <div class="hud-actions">
-        <button id="btn-hud-sell-all" class="hud-btn sell-all-top-btn" title="Sell all fish in Basket">
-          Sell All (+<span id="hud-sell-all-val">0</span>)
-        </button>
-        <button id="btn-basket" class="hud-btn basket-btn" title="Open Basket">
+        <button id="btn-basket" class="hud-btn basket-btn" title="Open Basket &amp; Sell Fish">
           Basket (<span id="hud-basket-count">0</span>)
         </button>
         <button id="btn-collection" class="hud-btn">Collection</button>
@@ -177,6 +178,7 @@
         <button class="tab-btn active" data-tab="rods">Fishing Rods</button>
         <button class="tab-btn" data-tab="bait">Magical Bait</button>
         <button class="tab-btn" data-tab="upgrades">Upgrades</button>
+        <button class="tab-btn" data-tab="buffs">5-Min Boosters</button>
       </div>
       <div id="shop-list" class="shop-list"></div>
     </div>
@@ -228,9 +230,9 @@
     </div>
   </div>
 
-  <script src="data.js?v=13"></script>
-  <script src="sprites.js?v=13"></script>
-  <script src="audio.js?v=13"></script>
-  <script src="game.js?v=13"></script>
+  <script src="data.js?v=14"></script>
+  <script src="sprites.js?v=14"></script>
+  <script src="audio.js?v=14"></script>
+  <script src="game.js?v=14"></script>
 </body>
 </html>

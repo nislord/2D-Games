@@ -261,6 +261,13 @@ body {
   background: #3d634f;
 }
 
+.buffs-box {
+  color: #7df9ff;
+  font-size: 0.78rem;
+  border-color: #36788a;
+  font-weight: 700;
+}
+
 .sell-all-top-btn {
   background: linear-gradient(180deg, #43b572, #2a854f);
   border-color: #7fe6aa;
