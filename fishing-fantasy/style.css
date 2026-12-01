@@ -289,114 +289,168 @@ body {
   inset: 0;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  padding-right: 48px;
+  justify-content: center;
+  padding: 16px;
   pointer-events: none;
   z-index: 8;
 }
 
 .minigame-panel {
-  background: rgba(15, 20, 36, 0.92);
+  background: rgba(15, 20, 36, 0.94);
   border: 3px solid #5972b5;
-  border-radius: 12px;
-  padding: 14px;
-  width: 184px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+  border-radius: 14px;
+  padding: 16px 20px;
+  width: min(300px, 90%);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.78);
   pointer-events: auto;
+  text-align: center;
+  transition: transform 0.06s ease;
 }
 
-.mg-controls {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
+.minigame-panel.hit-shake {
+  transform: scale(1.02);
 }
 
-.mg-dir-btn {
-  flex: 1;
-  background: #28365c;
-  color: #ffffff;
-  border: 2px solid #5f79bd;
-  border-radius: 7px;
-  padding: 7px 4px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.mg-dir-btn:active {
-  background: #435ba0;
-  transform: translateY(1px);
+.minigame-panel.crit-flash {
+  border-color: #ffd447;
+  box-shadow: 0 0 28px rgba(255, 212, 71, 0.65);
 }
 
 .minigame-header {
   text-align: center;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
-#minigame-title {
-  display: block;
+.mg-fish-name {
+  font-size: 1.15rem;
   font-weight: 900;
-  font-size: 0.95rem;
-  color: var(--gold);
-}
-
-#minigame-hint {
-  display: block;
-  font-size: 0.7rem;
-  color: var(--text-muted);
+  color: #ffffff;
   margin-top: 2px;
 }
 
-.minigame-body {
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-  height: 230px;
-}
-
-.mg-track-wrap {
+.mg-sprite-stage {
   position: relative;
-  width: 38px;
-  height: 100%;
-  background: #0a0f1d;
-  border: 2px solid #3c4d7a;
-  border-radius: 8px;
-  overflow: hidden;
+  width: 96px;
+  height: 84px;
+  margin: 6px auto 10px;
+  background: #0b1020;
+  border: 2px solid #354570;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
 }
 
-.mg-catch-zone {
+#mg-fish-canvas {
+  image-rendering: pixelated;
+  transition: transform 0.06s ease;
+}
+
+.mg-popups {
   position: absolute;
-  left: 2px;
-  right: 2px;
-  background: rgba(92, 232, 134, 0.35);
-  border: 2px solid #6bf795;
-  border-radius: 5px;
+  inset: 0;
+  pointer-events: none;
 }
 
-.mg-fish-marker {
+.mg-float-num {
   position: absolute;
   left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 1.25rem;
-  filter: drop-shadow(0 2px 4px #000);
+  top: 25%;
+  transform: translate(-50%, 0);
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: #7df5ff;
+  text-shadow: 0 2px 4px #000;
+  animation: floatUpFade 0.65s ease-out forwards;
+  white-space: nowrap;
 }
 
-.mg-progress-wrap {
-  width: 18px;
-  height: 100%;
+.mg-float-num.is-crit {
+  color: #ffd447;
+  font-size: 1.15rem;
+}
+
+.mg-float-num.is-auto {
+  color: #6bf795;
+  font-size: 0.8rem;
+}
+
+@keyframes floatUpFade {
+  from { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -32px) scale(1.12); }
+}
+
+.mg-points-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.mg-points-row strong {
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+.mg-bar-track {
+  width: 100%;
+  height: 16px;
   background: #0a0f1d;
   border: 2px solid #3c4d7a;
-  border-radius: 8px;
-  display: flex;
-  align-items: flex-end;
+  border-radius: 999px;
   overflow: hidden;
+  margin-bottom: 10px;
 }
 
-.mg-progress-fill {
+.mg-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #3ee074, #ffdd55);
+  transition: width 0.08s ease-out;
+}
+
+.mg-auto-badge {
+  font-size: 0.76rem;
+  color: #84f7ac;
+  background: rgba(62, 224, 116, 0.12);
+  border: 1px solid rgba(62, 224, 116, 0.4);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-bottom: 10px;
+  display: inline-block;
+}
+
+.reel-click-btn {
   width: 100%;
-  height: 35%;
-  background: linear-gradient(180deg, #ffdd55, #3ee074);
-  transition: height 0.05s linear;
+  background: linear-gradient(180deg, #ff596e 0%, #c9223a 100%);
+  color: #ffffff;
+  border: 3px solid #ffd1d7;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #6e0f1d;
+  transition: transform 0.05s, filter 0.1s;
+}
+
+.reel-click-btn:hover {
+  filter: brightness(1.08);
+}
+
+.reel-click-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #6e0f1d;
+}
+
+.mg-sub-hint {
+  margin-top: 7px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
 }
 
 /* Transition Curtain */

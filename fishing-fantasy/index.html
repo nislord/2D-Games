@@ -57,26 +57,31 @@
         Click <strong>CAST</strong> or click anywhere on the water to cast your line!
       </div>
 
-      <!-- Reel Mini-Game Overlay -->
+      <!-- Click-Based Catching Overlay -->
       <div id="minigame-overlay" class="minigame-overlay hidden">
-        <div class="minigame-panel">
+        <div class="minigame-panel click-catch-panel" id="click-catch-panel">
           <div class="minigame-header">
-            <span id="minigame-title">REEL IT IN!</span>
-            <span id="minigame-hint">Hold ▲ / ▼ or ↑ / ↓ keys</span>
+            <span id="mg-fish-rarity" class="catch-rarity-tag tag-Common">COMMON</span>
+            <h3 id="mg-fish-name" class="mg-fish-name">Fairy Fish</h3>
           </div>
-          <div class="minigame-body">
-            <div class="mg-track-wrap">
-              <div id="mg-catch-zone" class="mg-catch-zone"></div>
-              <div id="mg-fish-marker" class="mg-fish-marker">🐟</div>
-            </div>
-            <div class="mg-progress-wrap">
-              <div id="mg-progress-fill" class="mg-progress-fill"></div>
-            </div>
+          <div class="mg-sprite-stage">
+            <canvas id="mg-fish-canvas" width="64" height="64"></canvas>
+            <div id="mg-popups" class="mg-popups"></div>
           </div>
-          <div class="mg-controls">
-            <button id="btn-mg-up" class="mg-dir-btn" type="button">▲ UP</button>
-            <button id="btn-mg-down" class="mg-dir-btn" type="button">▼ DOWN</button>
+          <div class="mg-points-row">
+            <span>Catch Points Left:</span>
+            <strong id="mg-points-text">15 / 15</strong>
           </div>
+          <div class="mg-bar-track">
+            <div id="mg-progress-fill" class="mg-bar-fill" style="width: 0%"></div>
+          </div>
+          <div id="mg-auto-badge" class="mg-auto-badge hidden">
+            Auto-Reel: <strong id="mg-auto-rate">0</strong> pts/sec
+          </div>
+          <button id="btn-reel-click" class="reel-click-btn" type="button">
+            REEL IN!
+          </button>
+          <div class="mg-sub-hint">Click REEL IN or press SPACE</div>
         </div>
       </div>
 
@@ -139,6 +144,7 @@
       <div class="shop-tabs">
         <button class="tab-btn active" data-tab="rods">Fishing Rods</button>
         <button class="tab-btn" data-tab="bait">Magical Bait</button>
+        <button class="tab-btn" data-tab="upgrades">Upgrades</button>
       </div>
       <div id="shop-list" class="shop-list"></div>
     </div>

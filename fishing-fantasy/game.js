@@ -17,6 +17,13 @@ function createDefaultState() {
     equippedRod: 'twig_rod',
     baitCounts: { glow_worm: 0, starlight_lure: 0, phoenix_nectar: 0 },
     equippedBait: 'none',
+    upgrades: {
+      click_strength: 0,
+      multi_click: 0,
+      reel_speed: 0,
+      crit_click: 0,
+      auto_reel: 0
+    },
     basket: [], // array of creature IDs
     collection: {} // { [creatureId]: { count: number, highestLevel: number } }
   };
@@ -34,6 +41,7 @@ function loadState() {
       ...def,
       ...parsed,
       baitCounts: { ...def.baitCounts, ...(parsed.baitCounts || {}) },
+      upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
       collection: parsed.collection || {},
       basket: Array.isArray(parsed.basket) ? parsed.basket : []
     };
@@ -68,12 +76,18 @@ const el = {
   btnCast: document.getElementById('btn-cast'),
   btnSound: document.getElementById('btn-sound'),
   curtain: document.getElementById('transition-curtain'),
-  // Minigame
+  // Minigame (Click-based catching)
   mgOverlay: document.getElementById('minigame-overlay'),
-  mgTitle: document.getElementById('minigame-title'),
-  mgZone: document.getElementById('mg-catch-zone'),
-  mgFish: document.getElementById('mg-fish-marker'),
+  clickCatchPanel: document.getElementById('click-catch-panel'),
+  mgFishRarity: document.getElementById('mg-fish-rarity'),
+  mgFishName: document.getElementById('mg-fish-name'),
+  mgFishCanvas: document.getElementById('mg-fish-canvas'),
+  mgPopups: document.getElementById('mg-popups'),
+  mgPointsText: document.getElementById('mg-points-text'),
   mgProgress: document.getElementById('mg-progress-fill'),
+  mgAutoBadge: document.getElementById('mg-auto-badge'),
+  mgAutoRate: document.getElementById('mg-auto-rate'),
+  btnReelClick: document.getElementById('btn-reel-click'),
   // Modals
   modalCatch: document.getElementById('modal-catch'),
   catchCardInner: document.getElementById('catch-card-inner'),
@@ -120,17 +134,11 @@ const runtime = {
   biteTimer: 0,
   hookedCreature: null,
   lastCaughtCreature: null,
-  // Minigame (0..100 vertical track, 0 = bottom, 100 = top)
-  mgZoneY: 35,
-  mgZoneH: 26,
-  mgZoneVel: 0,
-  mgFishY: 50,
-  mgFishTarget: 50,
-  mgFishTimer: 0,
-  mgProgress: 35,
-  mgHoldInput: false,
-  mgUpHeld: false,
-  mgDownHeld: false,
+  // Click-based catching runtime
+  catchMaxPoints: 15,
+  catchRemaining: 15,
+  lastClickMs: 0,
+  autoTickAccum: 0,
   // Jump animation
   jumpTimer: 0,
   jumpDuration: 0.95,
@@ -317,30 +325,109 @@ function triggerBite() {
   updateCastButton();
 }
 
+function getUpgradeLevel(id) {
+  return state.upgrades[id] || 0;
+}
+
+function getUpgradeValue(id) {
+  const upg = UPGRADE_BY_ID[id];
+  const idx = Math.min(upg.levels.length - 1, Math.max(0, getUpgradeLevel(id)));
+  return upg.levels[idx];
+}
+
+function spawnMgPopup(text, cls = '') {
+  const node = document.createElement('div');
+  node.className = `mg-float-num ${cls}`;
+  node.textContent = text;
+  const jitter = (Math.random() - 0.5) * 34;
+  node.style.left = `calc(50% + ${jitter}px)`;
+  el.mgPopups.appendChild(node);
+  setTimeout(() => node.remove(), 650);
+}
+
+function syncCatchUI() {
+  const rem = Math.max(0, Math.ceil(runtime.catchRemaining));
+  const max = runtime.catchMaxPoints;
+  const pct = Math.min(100, Math.max(0, ((max - runtime.catchRemaining) / max) * 100));
+  el.mgPointsText.textContent = `${rem} / ${max}`;
+  el.mgProgress.style.width = `${pct.toFixed(1)}%`;
+}
+
+function applyCatchDamage(amount, isCrit = false, isAuto = false) {
+  if (runtime.phase !== 'reeling') return;
+  runtime.catchRemaining = Math.max(0, runtime.catchRemaining - amount);
+  syncCatchUI();
+
+  if (isAuto) {
+    spawnMgPopup(`+${amount} AUTO`, 'is-auto');
+  } else if (isCrit) {
+    spawnMgPopup(`CRIT! +${amount}`, 'is-crit');
+    el.clickCatchPanel.classList.add('crit-flash');
+    setTimeout(() => el.clickCatchPanel.classList.remove('crit-flash'), 160);
+  } else {
+    spawnMgPopup(`+${amount}`);
+  }
+
+  if (!isAuto) {
+    el.clickCatchPanel.classList.add('hit-shake');
+    setTimeout(() => el.clickCatchPanel.classList.remove('hit-shake'), 75);
+    spawnSplash(runtime.bobberX, WATER_Y, isCrit ? 10 : 4);
+    SFX.playReelTick();
+  }
+
+  if (runtime.catchRemaining <= 0) {
+    finishCatchSuccess();
+  }
+}
+
+function performReelClick() {
+  if (runtime.phase !== 'reeling') return;
+  const now = performance.now();
+  const cooldownMs = getUpgradeValue('reel_speed');
+  if (now - runtime.lastClickMs < cooldownMs) return;
+  runtime.lastClickMs = now;
+
+  const strength = getUpgradeValue('click_strength');
+  const multi = getUpgradeValue('multi_click');
+  const crit = getUpgradeValue('crit_click');
+  const isCrit = Math.random() < crit.chance;
+  const totalDamage = Math.round(strength * multi * (isCrit ? crit.mult : 1));
+
+  applyCatchDamage(totalDamage, isCrit, false);
+}
+
 function startReeling() {
   if (runtime.phase !== 'bite') return;
   consumeBaitIfEquipped();
 
-  const rod = ROD_BY_ID[state.equippedRod] || RODS[0];
-  const loc = LOCATION_BY_ID[state.currentLocation];
   const c = runtime.hookedCreature;
-
   runtime.phase = 'reeling';
-  runtime.mgZoneH = Math.min(44, 22 + rod.catchZoneBonus * 0.45);
-  runtime.mgZoneY = 35;
-  runtime.mgZoneVel = 0;
-  runtime.mgFishY = 50;
-  runtime.mgFishTarget = 55;
-  runtime.mgFishTimer = 0.35;
-  runtime.mgProgress = 34;
-  runtime.mgHoldInput = false;
-  runtime.mgUpHeld = false;
-  runtime.mgDownHeld = false;
+  runtime.catchMaxPoints = c.catchPoints;
+  runtime.catchRemaining = c.catchPoints;
+  runtime.lastClickMs = 0;
+  runtime.autoTickAccum = 0;
 
-  el.mgTitle.textContent = `${c.rarity.toUpperCase()} BITE!`;
-  el.mgTitle.style.color = RARITY_CONFIG[c.rarity].color;
+  el.mgPopups.innerHTML = '';
+  el.mgFishRarity.className = `catch-rarity-tag tag-${c.rarity}`;
+  el.mgFishRarity.textContent = c.rarity.toUpperCase();
+  el.mgFishName.textContent = c.name;
+
+  const fctx = el.mgFishCanvas.getContext('2d');
+  fctx.imageSmoothingEnabled = false;
+  fctx.clearRect(0, 0, 64, 64);
+  fctx.drawImage(getCreatureSprite(c.id, 0, false), 4, 4, 56, 56);
+
+  const autoRate = getUpgradeValue('auto_reel');
+  if (autoRate > 0) {
+    el.mgAutoRate.textContent = autoRate;
+    el.mgAutoBadge.classList.remove('hidden');
+  } else {
+    el.mgAutoBadge.classList.add('hidden');
+  }
+
+  syncCatchUI();
   el.mgOverlay.classList.remove('hidden');
-  setBanner(`Reeling in a ${c.rarity} creature! Keep it inside the green zone!`);
+  setBanner(`Hooked <strong>${c.name}</strong>! Click <strong>REEL IN!</strong> to catch it!`);
   updateCastButton();
 }
 
@@ -528,65 +615,13 @@ function updateWorld(dt) {
 }
 
 function updateMinigame(dt) {
-  const c = runtime.hookedCreature;
-  const loc = LOCATION_BY_ID[state.currentLocation];
-  const diff = c.difficulty * loc.difficultyMult;
-
-  // Player zone physics (snappy Up/Down response)
-  const moveUp = runtime.mgUpHeld || runtime.mgHoldInput;
-  const moveDown = runtime.mgDownHeld && !moveUp;
-  if (moveUp) {
-    runtime.mgZoneVel = 165;
-  } else if (moveDown) {
-    runtime.mgZoneVel = -165;
-  } else {
-    runtime.mgZoneVel = -55;
-  }
-  runtime.mgZoneY += runtime.mgZoneVel * dt;
-
-  if (runtime.mgZoneY < 0) {
-    runtime.mgZoneY = 0;
-    runtime.mgZoneVel = 0;
-  }
-  const maxY = 100 - runtime.mgZoneH;
-  if (runtime.mgZoneY > maxY) {
-    runtime.mgZoneY = maxY;
-    runtime.mgZoneVel = 0;
-  }
-
-  // Fish AI movement
-  runtime.mgFishTimer -= dt;
-  if (runtime.mgFishTimer <= 0) {
-    runtime.mgFishTarget = 8 + Math.random() * 84;
-    runtime.mgFishTimer = Math.max(0.22, 1.1 - diff * 0.085);
-  }
-  const fishSpeed = 24 + diff * 11.5;
-  const delta = runtime.mgFishTarget - runtime.mgFishY;
-  runtime.mgFishY += Math.sign(delta) * Math.min(Math.abs(delta), fishSpeed * dt);
-
-  // Overlap check
-  const inZone = runtime.mgFishY >= runtime.mgZoneY - 2 &&
-    runtime.mgFishY <= runtime.mgZoneY + runtime.mgZoneH + 2;
-
-  if (inZone) {
-    runtime.mgProgress += (34 - Math.min(10, diff * 0.7)) * dt;
-    if (Math.random() < dt * 7) SFX.playReelTick();
-  } else {
-    runtime.mgProgress -= (14 + diff * 1.2) * dt;
-  }
-
-  runtime.mgProgress = Math.max(0, Math.min(100, runtime.mgProgress));
-
-  // Sync minigame DOM
-  el.mgZone.style.bottom = `${runtime.mgZoneY}%`;
-  el.mgZone.style.height = `${runtime.mgZoneH}%`;
-  el.mgFish.style.bottom = `${runtime.mgFishY}%`;
-  el.mgProgress.style.height = `${runtime.mgProgress}%`;
-
-  if (runtime.mgProgress >= 100) {
-    finishCatchSuccess();
-  } else if (runtime.mgProgress <= 0) {
-    failCatch('The line snapped! The creature got away.');
+  const autoRate = getUpgradeValue('auto_reel');
+  if (autoRate > 0) {
+    runtime.autoTickAccum += dt;
+    if (runtime.autoTickAccum >= 1.0) {
+      runtime.autoTickAccum -= 1.0;
+      applyCatchDamage(autoRate, false, true);
+    }
   }
 }
 
@@ -1037,7 +1072,7 @@ function renderShopList() {
       row.appendChild(btn);
       el.shopList.appendChild(row);
     }
-  } else {
+  } else if (runtime.shopTab === 'bait') {
     for (const b of BAITS) {
       const count = b.id === 'none' ? '∞' : (state.baitCounts[b.id] || 0);
       const equipped = state.equippedBait === b.id;
@@ -1072,6 +1107,51 @@ function renderShopList() {
             state.coins -= b.cost;
             state.baitCounts[b.id] = (state.baitCounts[b.id] || 0) + b.packSize;
             state.equippedBait = b.id;
+            SFX.playCoin();
+            saveState();
+            updateHUD();
+            openShopModal();
+          }
+        };
+      }
+
+      row.appendChild(info);
+      row.appendChild(btn);
+      el.shopList.appendChild(row);
+    }
+  } else if (runtime.shopTab === 'upgrades') {
+    for (const u of UPGRADES) {
+      const lvlIdx = getUpgradeLevel(u.id);
+      const maxIdx = u.levels.length - 1;
+      const isMax = lvlIdx >= maxIdx;
+      const curVal = u.levels[lvlIdx];
+      const nextVal = isMax ? null : u.levels[lvlIdx + 1];
+      const price = isMax ? 0 : u.prices[lvlIdx];
+
+      const row = document.createElement('div');
+      row.className = `list-row ${isMax ? 'active-row' : ''}`;
+
+      const info = document.createElement('div');
+      info.className = 'row-info';
+      info.innerHTML = `
+        <h3>${u.name} <span class="catch-rarity-tag tag-Rare">Lv. ${lvlIdx + 1} / ${u.levels.length}</span></h3>
+        <p>${u.desc}</p>
+        <div class="row-stats">Current: <strong>${u.formatEffect(curVal)}</strong> ${isMax ? '• <strong>MAX LEVEL</strong>' : `• Next: <strong>${u.formatEffect(nextVal)}</strong>`}</div>
+      `;
+
+      const btn = document.createElement('button');
+      if (isMax) {
+        btn.className = 'secondary-btn';
+        btn.textContent = 'Maxed';
+        btn.disabled = true;
+      } else {
+        btn.className = 'primary-btn';
+        btn.textContent = `Upgrade (${price} Coins)`;
+        btn.disabled = state.coins < price;
+        btn.onclick = () => {
+          if (state.coins >= price && !isMax) {
+            state.coins -= price;
+            state.upgrades[u.id] = lvlIdx + 1;
             SFX.playCoin();
             saveState();
             updateHUD();
@@ -1211,7 +1291,7 @@ el.btnCast.addEventListener('click', () => {
 
 canvas.addEventListener('mousedown', (e) => {
   if (runtime.phase === 'reeling') {
-    runtime.mgHoldInput = true;
+    performReelClick();
     return;
   }
   if (runtime.phase === 'bite') {
@@ -1228,71 +1308,23 @@ canvas.addEventListener('mousedown', (e) => {
   }
 });
 
-window.addEventListener('mouseup', () => {
-  runtime.mgHoldInput = false;
-  runtime.mgUpHeld = false;
-  runtime.mgDownHeld = false;
-});
-
-const btnMgUp = document.getElementById('btn-mg-up');
-const btnMgDown = document.getElementById('btn-mg-down');
-
-btnMgUp.addEventListener('mousedown', (e) => {
+el.btnReelClick.addEventListener('click', (e) => {
   e.stopPropagation();
-  runtime.mgUpHeld = true;
-});
-btnMgDown.addEventListener('mousedown', (e) => {
-  e.stopPropagation();
-  runtime.mgDownHeld = true;
-});
-btnMgUp.addEventListener('touchstart', (e) => {
-  e.preventDefault();
-  runtime.mgUpHeld = true;
-});
-btnMgDown.addEventListener('touchstart', (e) => {
-  e.preventDefault();
-  runtime.mgDownHeld = true;
-});
-window.addEventListener('touchend', () => {
-  runtime.mgUpHeld = false;
-  runtime.mgDownHeld = false;
+  performReelClick();
 });
 
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'ArrowUp' || e.code === 'KeyW') {
-    if (runtime.phase === 'reeling') {
-      e.preventDefault();
-      runtime.mgUpHeld = true;
-    }
-    return;
-  }
-  if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-    if (runtime.phase === 'reeling') {
-      e.preventDefault();
-      runtime.mgDownHeld = true;
-    }
-    return;
-  }
   if (e.code === 'Space') {
     if (!el.modalCatch.classList.contains('hidden')) return;
+    if (e.repeat) return;
     e.preventDefault();
     if (runtime.phase === 'reeling') {
-      runtime.mgHoldInput = true;
+      performReelClick();
     } else if (runtime.phase === 'bite') {
       startReeling();
     } else if (runtime.phase === 'idle') {
       startCast(null);
     }
-  }
-});
-
-window.addEventListener('keyup', (e) => {
-  if (e.code === 'Space') {
-    runtime.mgHoldInput = false;
-  } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
-    runtime.mgUpHeld = false;
-  } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-    runtime.mgDownHeld = false;
   }
 });
 

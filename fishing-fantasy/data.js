@@ -33,6 +33,7 @@ const CREATURES = [
     name: 'Fairy Fish',
     rarity: 'Common',
     difficulty: 2,
+    catchPoints: 15,
     biteMin: 1.4,
     biteMax: 3.0,
     xp: 22,
@@ -46,6 +47,7 @@ const CREATURES = [
     name: 'Mushroom Fish',
     rarity: 'Common',
     difficulty: 2.5,
+    catchPoints: 18,
     biteMin: 1.6,
     biteMax: 3.3,
     xp: 26,
@@ -59,6 +61,7 @@ const CREATURES = [
     name: 'Jelly Spirit',
     rarity: 'Rare',
     difficulty: 4.2,
+    catchPoints: 42,
     biteMin: 1.8,
     biteMax: 3.8,
     xp: 55,
@@ -72,6 +75,7 @@ const CREATURES = [
     name: 'Bee Fish',
     rarity: 'Common',
     difficulty: 3.0,
+    catchPoints: 22,
     biteMin: 1.3,
     biteMax: 2.8,
     xp: 32,
@@ -85,6 +89,7 @@ const CREATURES = [
     name: 'Candy Fish',
     rarity: 'Common',
     difficulty: 3.2,
+    catchPoints: 25,
     biteMin: 1.5,
     biteMax: 3.1,
     xp: 36,
@@ -98,6 +103,7 @@ const CREATURES = [
     name: 'Snake Fish',
     rarity: 'Rare',
     difficulty: 4.8,
+    catchPoints: 50,
     biteMin: 1.7,
     biteMax: 3.6,
     xp: 68,
@@ -111,6 +117,7 @@ const CREATURES = [
     name: 'Ghost Fish',
     rarity: 'Common',
     difficulty: 3.8,
+    catchPoints: 29,
     biteMin: 1.6,
     biteMax: 3.5,
     xp: 48,
@@ -124,6 +131,7 @@ const CREATURES = [
     name: 'Skull Fish',
     rarity: 'Rare',
     difficulty: 5.5,
+    catchPoints: 58,
     biteMin: 1.9,
     biteMax: 3.9,
     xp: 85,
@@ -137,6 +145,7 @@ const CREATURES = [
     name: 'Shadow Serpent',
     rarity: 'Epic',
     difficulty: 7.4,
+    catchPoints: 115,
     biteMin: 2.2,
     biteMax: 4.4,
     xp: 175,
@@ -150,6 +159,7 @@ const CREATURES = [
     name: 'Crystal Fish',
     rarity: 'Rare',
     difficulty: 5.8,
+    catchPoints: 64,
     biteMin: 1.8,
     biteMax: 3.8,
     xp: 110,
@@ -163,6 +173,7 @@ const CREATURES = [
     name: 'Moon Fish',
     rarity: 'Rare',
     difficulty: 6.2,
+    catchPoints: 70,
     biteMin: 2.0,
     biteMax: 4.2,
     xp: 125,
@@ -176,6 +187,7 @@ const CREATURES = [
     name: 'Electric Eel Monster',
     rarity: 'Epic',
     difficulty: 7.8,
+    catchPoints: 140,
     biteMin: 2.1,
     biteMax: 4.3,
     xp: 210,
@@ -189,6 +201,7 @@ const CREATURES = [
     name: 'Lava Fish',
     rarity: 'Rare',
     difficulty: 6.8,
+    catchPoints: 78,
     biteMin: 2.0,
     biteMax: 4.0,
     xp: 155,
@@ -202,6 +215,7 @@ const CREATURES = [
     name: 'Dragon Fish',
     rarity: 'Epic',
     difficulty: 8.5,
+    catchPoints: 175,
     biteMin: 2.3,
     biteMax: 4.6,
     xp: 280,
@@ -215,6 +229,7 @@ const CREATURES = [
     name: 'Golden Phoenix Fish',
     rarity: 'Legendary',
     difficulty: 9.6,
+    catchPoints: 380,
     biteMin: 2.6,
     biteMax: 5.0,
     xp: 650,
@@ -447,6 +462,57 @@ const BAITS = [
 ];
 
 const BAIT_BY_ID = Object.fromEntries(BAITS.map((b) => [b.id, b]));
+
+const UPGRADES = [
+  {
+    id: 'click_strength',
+    name: 'Click Strength',
+    desc: 'Increases catch progress earned per click.',
+    levels: [1, 2, 3, 5, 8, 12],
+    prices: [60, 150, 350, 800, 1800],
+    formatEffect: (val) => `${val} pts / click`
+  },
+  {
+    id: 'multi_click',
+    name: 'Multi-Click',
+    desc: 'Each physical click registers multiple catch hits.',
+    levels: [1, 2, 3, 5, 10],
+    prices: [120, 350, 900, 2400],
+    formatEffect: (val) => `${val}x hits`
+  },
+  {
+    id: 'reel_speed',
+    name: 'Advanced Fishing Reel',
+    desc: 'Reduces delay between registered clicks.',
+    levels: [220, 175, 135, 100, 70, 45],
+    prices: [90, 220, 500, 1100, 2200],
+    formatEffect: (val) => `${val}ms delay`
+  },
+  {
+    id: 'crit_click',
+    name: 'Critical Click',
+    desc: 'Chance for a click to deal bonus critical progress.',
+    levels: [
+      { chance: 0, mult: 1.5 },
+      { chance: 0.10, mult: 2.0 },
+      { chance: 0.18, mult: 2.5 },
+      { chance: 0.26, mult: 3.0 },
+      { chance: 0.35, mult: 4.0 }
+    ],
+    prices: [100, 260, 620, 1450],
+    formatEffect: (val) => `${Math.round(val.chance * 100)}% (${val.mult}x)`
+  },
+  {
+    id: 'auto_reel',
+    name: 'Auto Reel',
+    desc: 'Automatically generates catch progress every second.',
+    levels: [0, 2, 5, 10, 18, 30],
+    prices: [400, 1000, 2200, 4500, 9000],
+    formatEffect: (val) => `${val} pts / sec`
+  }
+];
+
+const UPGRADE_BY_ID = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 
 function xpForLevel(level) {
   return Math.floor(80 * Math.pow(1.28, level - 1));
