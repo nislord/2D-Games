@@ -12,11 +12,11 @@
   const SAVE_KEY = 'power_quest_last_battery_v2';
   const GRAVITY = 1050;
   const DRAIN_RATES = {
-    idle: 1.8,       // Passive suit life-support drain per second
-    walk: 7.5,       // Walking drain per second (fast!)
-    sprint: 14.0,    // Overdrive sprint drain per second
-    jump: 6.0,       // Jump burst cost
-    jetBoost: 8.0,   // Mid-air double-jump jet cost
+    idle: 2.8,       // Passive suit life-support drain per second
+    walk: 11.0,      // Walking drain per second (very fast!)
+    sprint: 19.0,    // Overdrive sprint drain per second
+    jump: 8.5,       // Jump burst cost
+    jetBoost: 11.0,  // Mid-air double-jump jet cost
     shield: 12,      // [Q] Energy Shield cost
     emp: 10          // [F] EMP Blast cost
   };
@@ -179,6 +179,7 @@
   let particles = [];
   let empRings = [];
   let trails = [];
+  let popups = [];
 
   // Level counters
   let batteriesCollected = 0;
@@ -235,7 +236,8 @@
       const card = document.createElement('div');
       card.className = 'level-card' + (unlocked ? '' : ' locked');
       const st = saveData.levelStats[lvl.id];
-      card.innerHTML = `<h3>${lvl.name}</h3><p>${unlocked ? (st ? `Best: ${st.bestTime}s | Score: ${st.bestScore}` : 'Ready to deploy') : 'LOCKED'}</p>`;
+      const rankStr = st && st.bestRank ? ` | Rank: ${st.bestRank}` : '';
+      card.innerHTML = `<h3>${lvl.name}</h3><p>${unlocked ? (st ? `Best: ${st.bestTime}s | Pts: ${st.bestScore}${rankStr}` : `Target S-Rank: ${lvl.rankTargets.S} pts`) : 'LOCKED'}</p>`;
       if (unlocked) card.onclick = () => startLevel(lvl.id);
       grid.appendChild(card);
     });
@@ -334,6 +336,7 @@
     particles = [];
     empRings = [];
     trails = [];
+    popups = [];
 
     camX = 0;
     elapsedSec = 0;
@@ -541,6 +544,19 @@
     }
   }
 
+  function addPopup(x, y, text, color) {
+    popups.push({ x, y, text, color: color || '#ffd166', life: 0.9 });
+  }
+
+  function getRank(pts, targets) {
+    if (!targets) return 'B';
+    if (pts >= targets.S) return 'S';
+    if (pts >= targets.A) return 'A';
+    if (pts >= targets.B) return 'B';
+    if (pts >= targets.C) return 'C';
+    return 'D';
+  }
+
   function damageEnemy(en, dmg) {
     en.hp -= dmg;
     sfx.hit();
@@ -549,8 +565,11 @@
       enemiesDefeated++;
       comboCount++;
       comboTimer = 4.0;
+      const mult = Math.min(5, comboCount);
       const basePts = (en.type === 'miniboss' || en.type === 'finalboss') ? 500 : (en.type === 'strong' ? 150 : 100);
-      score += basePts * Math.min(5, comboCount);
+      const gained = basePts * mult;
+      score += gained;
+      addPopup(en.x + en.w / 2, en.y, mult > 1 ? `+${gained} x${mult}!` : `+${gained}`, '#ffd166');
       spawnParticles(en.x + en.w / 2, en.y + en.h / 2, '#ff0054', 16);
       shakeTime = 0.12;
       sfx.explosion();
@@ -773,6 +792,7 @@
         player.emergencyPending = false;
         batteriesCollected++;
         score += 50;
+        addPopup(b.x + 10, b.y, `+${b.restore}% BAT`, '#00f5d4');
         sfx.battery();
         spawnParticles(b.x + 10, b.y + 12, '#00f5d4', 10);
       }
@@ -782,6 +802,7 @@
         b.collected = true;
         player.overchargeTimer = 8.0;
         score += 100;
+        addPopup(b.x + 10, b.y, 'OVERCHARGE +100', '#f72585');
         sfx.pickup();
         spawnParticles(b.x + 10, b.y + 10, '#f72585', 12);
       }
@@ -791,6 +812,7 @@
         c.collected = true;
         crystalsEarned++;
         score += 75;
+        addPopup(c.x + 8, c.y, '+75 ◆', '#f72585');
         sfx.crystal();
         spawnParticles(c.x + 8, c.y + 10, '#f72585', 8);
       }
@@ -825,6 +847,11 @@
       trails[i].life -= dt;
       if (trails[i].life <= 0) trails.splice(i, 1);
     }
+    for (let i = popups.length - 1; i >= 0; i--) {
+      popups[i].y -= 38 * dt;
+      popups[i].life -= dt;
+      if (popups[i].life <= 0) popups.splice(i, 1);
+    }
 
     // Prompts & Exit Portal
     promptMsg = player.battery <= 0 ? 'BATTERY DEPLETED! EMERGENCY CELL INCOMING...' : '';
@@ -858,21 +885,50 @@
     sfx.portal();
     saveData.crystals += crystalsEarned;
     const t = Math.round(elapsedSec);
-    const lvlScore = score + Math.max(0, 300 - t) * 2;
+    const timeBonus = Math.max(0, 260 - t) * 2;
+    const lvlScore = score + timeBonus;
+    const rank = getRank(lvlScore, level.rankTargets);
     saveData.totalScore += lvlScore;
     saveData.unlockedLevel = Math.max(saveData.unlockedLevel, Math.min(6, level.id + 1));
     saveData.currentLevel = Math.min(6, level.id + 1);
     const prev = saveData.levelStats[level.id];
+    const rankOrder = { D: 0, C: 1, B: 2, A: 3, S: 4 };
     saveData.levelStats[level.id] = {
       bestTime: prev ? Math.min(prev.bestTime, t) : t,
-      bestScore: prev ? Math.max(prev.bestScore, lvlScore) : lvlScore
+      bestScore: prev ? Math.max(prev.bestScore, lvlScore) : lvlScore,
+      bestRank: prev && prev.bestRank && rankOrder[prev.bestRank] > rankOrder[rank] ? prev.bestRank : rank
     };
     writeSave();
 
     screen = 'upgrade';
     const isFinal = level.id >= 6;
     el('upgrade-title').textContent = isFinal ? 'ORBITAL ESCAPE COMPLETE!' : `SECTOR ${level.id} CLEARED!`;
-    el('upgrade-summary').textContent = `Time: ${t}s | Batteries: ${batteriesCollected} | Enemies: ${enemiesDefeated} | Score: ${lvlScore}`;
+    el('upgrade-summary').textContent = `Time: ${t}s | Time Bonus: +${timeBonus} | Total Sector Score: ${lvlScore}`;
+
+    const rt = level.rankTargets || { C: 400, B: 800, A: 1200, S: 1600 };
+    el('points-table').innerHTML = `
+      <thead>
+        <tr>
+          <th>ENEMIES</th>
+          <th>BATTERIES</th>
+          <th>CRYSTALS</th>
+          <th>TIME BONUS</th>
+          <th>RANK TARGETS (C / B / A / S)</th>
+          <th>YOUR RANK</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>${enemiesDefeated}</td>
+          <td>${batteriesCollected}</td>
+          <td>${crystalsEarned}◆</td>
+          <td>+${timeBonus}</td>
+          <td>${rt.C} / ${rt.B} / ${rt.A} / ${rt.S}</td>
+          <td class="rank-badge">${rank}</td>
+        </tr>
+      </tbody>
+    `;
+
     el('btn-next-level').classList.toggle('hidden', isFinal);
     renderUpgrades();
     showOverlay('upgrade-overlay');
@@ -934,14 +990,29 @@
     bEl.classList.toggle('hidden', player.overchargeTimer <= 0);
     bEl.textContent = `OVERCHARGE ${Math.ceil(player.overchargeTimer)}s`;
 
+    const curRank = getRank(score, level.rankTargets);
     el('sector-text').textContent = level.name;
-    el('stats-text').textContent = `◆ ${crystalsEarned} | SCORE: ${score} | TIME: ${Math.floor(elapsedSec)}s`;
+    el('stats-text').textContent = `◆ ${crystalsEarned} | PTS: ${score} | RANK: ${curRank} | ${Math.floor(elapsedSec)}s`;
     el('prompt-msg').textContent = promptMsg;
   }
 
   // =========================================================================
-  // 10. CANVAS RENDERING (Distinct 6-Stage Backgrounds & Detailed Sprites)
+  // 10. CANVAS RENDERING (Smooth Layered Scenery — No Blocky Background Lines)
   // =========================================================================
+  function drawRidge(parallax, baseY, amp, step, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W + step; x += step) {
+      const wx = x + camX * parallax;
+      const y = baseY - Math.abs(Math.sin(wx * 0.0045) * amp + Math.cos(wx * 0.011) * (amp * 0.45));
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+  }
+
   function drawStageBackground() {
     const grad = ctx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, level.skyTop);
@@ -952,105 +1023,86 @@
     const t = elapsedSec;
     const bg = level.bgType || 'biodome';
 
+    // Soft nebula / horizon glow (no blocky lines!)
+    const glow = ctx.createRadialGradient(W * 0.5, H * 0.35, 30, W * 0.5, H * 0.35, 420);
+    glow.addColorStop(0, level.accent + '28');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
     if (bg === 'biodome') {
-      // Glass dome arches + lush cyber trees
-      ctx.strokeStyle = 'rgba(0, 245, 212, 0.14)';
+      // Soft rolling jungle ridges + glass dome silhouette + glowing fireflies
+      drawRidge(0.14, 410, 95, 24, '#082927');
+      drawRidge(0.28, 455, 65, 20, '#0d3b36');
+      ctx.strokeStyle = 'rgba(0, 245, 212, 0.12)';
       ctx.lineWidth = 2;
-      for (let x = -(camX * 0.15) % 240; x < W + 240; x += 240) {
-        ctx.beginPath();
-        ctx.arc(x, H, 200, Math.PI, 0);
-        ctx.stroke();
-      }
-      ctx.fillStyle = '#092e2b';
-      for (let x = -(camX * 0.3) % 180; x < W + 180; x += 180) {
-        ctx.fillRect(x + 30, 260, 18, H - 260);
-        ctx.beginPath();
-        ctx.arc(x + 39, 250, 48, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.beginPath();
+      ctx.arc(W / 2 - (camX * 0.05) % 400, H + 40, 420, Math.PI, 0);
+      ctx.stroke();
     } else if (bg === 'spores') {
-      // Twin violet moons + giant bioluminescent mushrooms
-      ctx.fillStyle = 'rgba(224, 64, 251, 0.22)';
-      ctx.beginPath(); ctx.arc(190 - camX * 0.04, 110, 46, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(168, 85, 247, 0.18)';
-      ctx.beginPath(); ctx.arc(720 - camX * 0.06, 85, 26, 0, Math.PI * 2); ctx.fill();
-
-      for (let x = -(camX * 0.3) % 210; x < W + 210; x += 210) {
-        ctx.fillStyle = '#1d0d38';
-        ctx.fillRect(x + 44, 300, 14, H - 300);
-        ctx.fillStyle = '#4c1d95';
-        ctx.beginPath(); ctx.ellipse(x + 51, 300, 52, 24, 0, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = '#e040fb';
-        ctx.fillRect(x + 32, 286, 8, 6);
-        ctx.fillRect(x + 62, 288, 6, 6);
-      }
+      // Twin alien moons + smooth violet alien hills + bioluminescent spore caps
+      ctx.fillStyle = 'rgba(224, 64, 251, 0.25)';
+      ctx.beginPath(); ctx.arc(210 - camX * 0.03, 105, 44, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(168, 85, 247, 0.2)';
+      ctx.beginPath(); ctx.arc(740 - camX * 0.05, 82, 24, 0, Math.PI * 2); ctx.fill();
+      drawRidge(0.15, 405, 100, 24, '#1a0b33');
+      drawRidge(0.3, 455, 60, 20, '#27114a');
     } else if (bg === 'cryo') {
-      // Icy aurora bands + jagged crystal stalactites
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
-      ctx.fillRect(0, 70 + Math.sin(t) * 12, W, 38);
-      ctx.fillStyle = 'rgba(125, 211, 252, 0.08)';
-      ctx.fillRect(0, 125 + Math.cos(t * 0.8) * 10, W, 24);
-
-      for (let x = -(camX * 0.25) % 140; x < W + 140; x += 140) {
-        ctx.fillStyle = '#0d2b52';
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 35, 130); ctx.lineTo(x + 70, 0); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(x + 40, H); ctx.lineTo(x + 80, 290); ctx.lineTo(x + 120, H); ctx.fill();
+      // Soft northern aurora wave + jagged icy peaks
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.10)';
+      ctx.beginPath();
+      ctx.moveTo(0, 120);
+      for (let x = 0; x <= W; x += 40) {
+        ctx.lineTo(x, 105 + Math.sin(x * 0.012 + t * 1.4) * 22);
       }
+      ctx.lineTo(W, 170);
+      ctx.lineTo(0, 170);
+      ctx.closePath();
+      ctx.fill();
+      drawRidge(0.16, 395, 120, 32, '#071d3b');
+      drawRidge(0.32, 450, 75, 24, '#0c2c57');
     } else if (bg === 'foundry') {
-      // Industrial smokestacks, cranes & molten furnace glow
-      const glow = ctx.createLinearGradient(0, H - 140, 0, H);
-      glow.addColorStop(0, 'rgba(255, 159, 28, 0)');
-      glow.addColorStop(1, 'rgba(255, 90, 0, 0.28)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, H - 140, W, 140);
-
-      for (let x = -(camX * 0.3) % 200; x < W + 200; x += 200) {
-        ctx.fillStyle = '#241711';
-        ctx.fillRect(x + 20, 150, 44, H - 150);
-        ctx.fillRect(x + 90, 230, 70, H - 230);
-        ctx.fillStyle = '#ff9f1c';
-        ctx.fillRect(x + 28, 170, 8, 8);
-        ctx.fillRect(x + 104, 250, 42, 6);
-      }
+      // Warm molten horizon + layered industrial skyline ridges
+      const lava = ctx.createLinearGradient(0, H - 150, 0, H);
+      lava.addColorStop(0, 'rgba(255, 140, 0, 0)');
+      lava.addColorStop(1, 'rgba(255, 90, 0, 0.26)');
+      ctx.fillStyle = lava;
+      ctx.fillRect(0, H - 150, W, 150);
+      drawRidge(0.15, 400, 85, 36, '#1f140f');
+      drawRidge(0.3, 450, 55, 28, '#2d1c14');
     } else if (bg === 'meltdown') {
-      // Crimson reactor core + pulsing hazard beams
-      const pulse = 0.12 + Math.abs(Math.sin(t * 2.5)) * 0.14;
+      // Pulsing crimson reactor atmosphere + volcanic crags
+      const pulse = 0.08 + Math.abs(Math.sin(t * 2.4)) * 0.12;
       ctx.fillStyle = `rgba(255, 42, 84, ${pulse})`;
       ctx.fillRect(0, 0, W, H);
-      for (let x = -(camX * 0.25) % 220; x < W + 220; x += 220) {
-        ctx.fillStyle = '#360814';
-        ctx.fillRect(x + 30, 120, 60, H - 120);
-        ctx.fillStyle = '#ff2a54';
-        ctx.fillRect(x + 56, 130, 8, H - 150);
-      }
+      drawRidge(0.15, 395, 110, 28, '#2b0610');
+      drawRidge(0.32, 450, 68, 22, '#420a18');
     } else if (bg === 'orbital') {
-      // Deep-space starfield + ringed planet + orbital station beams
-      for (let i = 0; i < 45; i++) {
-        const sx = ((i * 97) - camX * 0.08 + W * 3) % W;
-        const sy = (i * 53) % (H - 120);
-        ctx.fillStyle = i % 3 === 0 ? '#00f5d4' : '#ffffff';
+      // Deep-space starfield + ringed planet + distant dark horizon
+      for (let i = 0; i < 55; i++) {
+        const sx = ((i * 97) - camX * 0.06 + W * 3) % W;
+        const sy = (i * 53) % (H - 130);
+        ctx.fillStyle = i % 4 === 0 ? '#00f5d4' : '#ffffff';
+        ctx.globalAlpha = 0.4 + Math.abs(Math.sin(t * 2 + i)) * 0.5;
         ctx.fillRect(sx, sy, 2, 2);
       }
-      const px = 680 - camX * 0.04;
+      ctx.globalAlpha = 1;
+      const px = 690 - camX * 0.03;
       ctx.fillStyle = '#1e3a8a';
-      ctx.beginPath(); ctx.arc(px, 130, 54, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px, 125, 52, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#60a5fa';
       ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.ellipse(px, 130, 92, 18, -0.22, 0, Math.PI * 2); ctx.stroke();
-
-      for (let x = -(camX * 0.3) % 240; x < W + 240; x += 240) {
-        ctx.fillStyle = 'rgba(0, 245, 212, 0.09)';
-        ctx.fillRect(x + 60, 0, 26, H);
-      }
+      ctx.beginPath(); ctx.ellipse(px, 125, 90, 17, -0.22, 0, Math.PI * 2); ctx.stroke();
+      drawRidge(0.2, 450, 48, 30, '#091230');
     }
 
-    // Ambient drifting particles matched to stage accent
+    // Soft drifting ambient particles (spores / snow / embers / starlight)
     ctx.fillStyle = level.accent;
-    for (let i = 0; i < 24; i++) {
-      const mx = ((i * 113 + t * (12 + (i % 4) * 5)) - camX * 0.25 + W * 4) % W;
-      const my = ((i * 71 + Math.sin(t + i) * 24) + H) % (H - 40);
+    for (let i = 0; i < 22; i++) {
+      const mx = ((i * 113 + t * (14 + (i % 4) * 6)) - camX * 0.25 + W * 4) % W;
+      const my = ((i * 71 + Math.sin(t + i) * 22) + H) % (H - 40);
       ctx.globalAlpha = 0.25 + (i % 3) * 0.15;
-      ctx.fillRect(mx, my, 3, 3);
+      ctx.beginPath(); ctx.arc(mx, my, 2, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
@@ -1317,7 +1369,26 @@
       ctx.fillRect(p.x, p.y, 4, 4);
     });
 
+    // Floating score & battery popups
+    ctx.font = 'bold 13px Courier New, monospace';
+    ctx.textAlign = 'center';
+    popups.forEach((p) => {
+      ctx.globalAlpha = Math.min(1, p.life * 1.4);
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, p.x, p.y);
+    });
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'left';
+
     ctx.restore();
+
+    // Low Battery pulsing warning vignette
+    if (player.battery > 0 && player.battery <= 25) {
+      const warnAlpha = 0.14 + Math.abs(Math.sin(elapsedSec * 7)) * 0.18;
+      ctx.strokeStyle = `rgba(255, 42, 84, ${warnAlpha})`;
+      ctx.lineWidth = 14;
+      ctx.strokeRect(0, 0, W, H);
+    }
   }
 
   // =========================================================================
