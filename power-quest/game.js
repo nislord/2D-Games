@@ -12,11 +12,11 @@
   const SAVE_KEY = 'power_quest_last_battery_v2';
   const GRAVITY = 1050;
   const DRAIN_RATES = {
-    idle: 0.9,       // Passive suit life-support drain per second
-    walk: 4.5,       // Walking drain per second (harder!)
-    sprint: 8.5,     // Overdrive sprint drain per second
-    jump: 4.0,       // Jump burst cost
-    jetBoost: 5.5,   // Mid-air double-jump jet cost
+    idle: 1.8,       // Passive suit life-support drain per second
+    walk: 7.5,       // Walking drain per second (fast!)
+    sprint: 14.0,    // Overdrive sprint drain per second
+    jump: 6.0,       // Jump burst cost
+    jetBoost: 8.0,   // Mid-air double-jump jet cost
     shield: 12,      // [Q] Energy Shield cost
     emp: 10          // [F] EMP Blast cost
   };
@@ -940,8 +940,121 @@
   }
 
   // =========================================================================
-  // 10. CANVAS RENDERING
+  // 10. CANVAS RENDERING (Distinct 6-Stage Backgrounds & Detailed Sprites)
   // =========================================================================
+  function drawStageBackground() {
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, level.skyTop);
+    grad.addColorStop(1, level.skyBottom);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    const t = elapsedSec;
+    const bg = level.bgType || 'biodome';
+
+    if (bg === 'biodome') {
+      // Glass dome arches + lush cyber trees
+      ctx.strokeStyle = 'rgba(0, 245, 212, 0.14)';
+      ctx.lineWidth = 2;
+      for (let x = -(camX * 0.15) % 240; x < W + 240; x += 240) {
+        ctx.beginPath();
+        ctx.arc(x, H, 200, Math.PI, 0);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#092e2b';
+      for (let x = -(camX * 0.3) % 180; x < W + 180; x += 180) {
+        ctx.fillRect(x + 30, 260, 18, H - 260);
+        ctx.beginPath();
+        ctx.arc(x + 39, 250, 48, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (bg === 'spores') {
+      // Twin violet moons + giant bioluminescent mushrooms
+      ctx.fillStyle = 'rgba(224, 64, 251, 0.22)';
+      ctx.beginPath(); ctx.arc(190 - camX * 0.04, 110, 46, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(168, 85, 247, 0.18)';
+      ctx.beginPath(); ctx.arc(720 - camX * 0.06, 85, 26, 0, Math.PI * 2); ctx.fill();
+
+      for (let x = -(camX * 0.3) % 210; x < W + 210; x += 210) {
+        ctx.fillStyle = '#1d0d38';
+        ctx.fillRect(x + 44, 300, 14, H - 300);
+        ctx.fillStyle = '#4c1d95';
+        ctx.beginPath(); ctx.ellipse(x + 51, 300, 52, 24, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#e040fb';
+        ctx.fillRect(x + 32, 286, 8, 6);
+        ctx.fillRect(x + 62, 288, 6, 6);
+      }
+    } else if (bg === 'cryo') {
+      // Icy aurora bands + jagged crystal stalactites
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.fillRect(0, 70 + Math.sin(t) * 12, W, 38);
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.08)';
+      ctx.fillRect(0, 125 + Math.cos(t * 0.8) * 10, W, 24);
+
+      for (let x = -(camX * 0.25) % 140; x < W + 140; x += 140) {
+        ctx.fillStyle = '#0d2b52';
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 35, 130); ctx.lineTo(x + 70, 0); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x + 40, H); ctx.lineTo(x + 80, 290); ctx.lineTo(x + 120, H); ctx.fill();
+      }
+    } else if (bg === 'foundry') {
+      // Industrial smokestacks, cranes & molten furnace glow
+      const glow = ctx.createLinearGradient(0, H - 140, 0, H);
+      glow.addColorStop(0, 'rgba(255, 159, 28, 0)');
+      glow.addColorStop(1, 'rgba(255, 90, 0, 0.28)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, H - 140, W, 140);
+
+      for (let x = -(camX * 0.3) % 200; x < W + 200; x += 200) {
+        ctx.fillStyle = '#241711';
+        ctx.fillRect(x + 20, 150, 44, H - 150);
+        ctx.fillRect(x + 90, 230, 70, H - 230);
+        ctx.fillStyle = '#ff9f1c';
+        ctx.fillRect(x + 28, 170, 8, 8);
+        ctx.fillRect(x + 104, 250, 42, 6);
+      }
+    } else if (bg === 'meltdown') {
+      // Crimson reactor core + pulsing hazard beams
+      const pulse = 0.12 + Math.abs(Math.sin(t * 2.5)) * 0.14;
+      ctx.fillStyle = `rgba(255, 42, 84, ${pulse})`;
+      ctx.fillRect(0, 0, W, H);
+      for (let x = -(camX * 0.25) % 220; x < W + 220; x += 220) {
+        ctx.fillStyle = '#360814';
+        ctx.fillRect(x + 30, 120, 60, H - 120);
+        ctx.fillStyle = '#ff2a54';
+        ctx.fillRect(x + 56, 130, 8, H - 150);
+      }
+    } else if (bg === 'orbital') {
+      // Deep-space starfield + ringed planet + orbital station beams
+      for (let i = 0; i < 45; i++) {
+        const sx = ((i * 97) - camX * 0.08 + W * 3) % W;
+        const sy = (i * 53) % (H - 120);
+        ctx.fillStyle = i % 3 === 0 ? '#00f5d4' : '#ffffff';
+        ctx.fillRect(sx, sy, 2, 2);
+      }
+      const px = 680 - camX * 0.04;
+      ctx.fillStyle = '#1e3a8a';
+      ctx.beginPath(); ctx.arc(px, 130, 54, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(px, 130, 92, 18, -0.22, 0, Math.PI * 2); ctx.stroke();
+
+      for (let x = -(camX * 0.3) % 240; x < W + 240; x += 240) {
+        ctx.fillStyle = 'rgba(0, 245, 212, 0.09)';
+        ctx.fillRect(x + 60, 0, 26, H);
+      }
+    }
+
+    // Ambient drifting particles matched to stage accent
+    ctx.fillStyle = level.accent;
+    for (let i = 0; i < 24; i++) {
+      const mx = ((i * 113 + t * (12 + (i % 4) * 5)) - camX * 0.25 + W * 4) % W;
+      const my = ((i * 71 + Math.sin(t + i) * 24) + H) % (H - 40);
+      ctx.globalAlpha = 0.25 + (i % 3) * 0.15;
+      ctx.fillRect(mx, my, 3, 3);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function render() {
     if (!level || screen === 'menu') {
       ctx.fillStyle = '#050816';
@@ -949,51 +1062,34 @@
       return;
     }
 
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, level.skyTop);
-    grad.addColorStop(1, level.skyBottom);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-
-    // Cyber grid parallax
-    ctx.strokeStyle = 'rgba(0, 245, 212, 0.07)';
-    ctx.lineWidth = 1;
-    const gridOff = -(camX * 0.2) % 64;
-    for (let x = gridOff; x < W; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-    for (let y = 0; y < H; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-
-    // Distant reactor spires
-    ctx.fillStyle = level.plate;
-    for (let x = 0; x < level.width; x += 200) {
-      const sx = x - camX * 0.3;
-      if (sx > -120 && sx < W + 120) {
-        const th = 160 + (x % 3) * 50;
-        ctx.fillRect(sx, H - th, 80, th);
-        ctx.fillStyle = level.accent;
-        ctx.fillRect(sx + 10, H - th + 12, 8, th - 30);
-        ctx.fillStyle = level.plate;
-      }
-    }
+    drawStageBackground();
 
     ctx.save();
     const sx = shakeTime > 0 ? (Math.random() - 0.5) * 8 : 0;
     const sy = shakeTime > 0 ? (Math.random() - 0.5) * 8 : 0;
     ctx.translate(-camX + sx, sy);
 
-    // Platforms
+    // Platforms with metallic rivets & neon circuit trim
     platforms.forEach((p) => {
       ctx.fillStyle = level.plate;
       ctx.fillRect(p.x, p.y, p.w, p.h);
       ctx.fillStyle = level.accent;
       ctx.fillRect(p.x, p.y, p.w, 4);
+      ctx.fillStyle = level.trim || level.accent;
+      for (let rx = p.x + 12; rx < p.x + p.w - 8; rx += 32) {
+        ctx.fillRect(rx, p.y + 10, 4, 4);
+      }
     });
 
-    // Moving platforms
+    // Moving platforms with hover thrusters
     movingPlats.forEach((mp) => {
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(mp.x, mp.y, mp.w, mp.h);
       ctx.fillStyle = '#00f5d4';
       ctx.fillRect(mp.x, mp.y, mp.w, 3);
+      ctx.fillStyle = '#ffbe0b';
+      ctx.fillRect(mp.x + 8, mp.y + mp.h, 12, 4);
+      ctx.fillRect(mp.x + mp.w - 20, mp.y + mp.h, 12, 4);
     });
 
     // Spikes & Electric traps
@@ -1043,17 +1139,30 @@
       ctx.globalAlpha = 1;
     });
 
-    // Pickups
+    // Pickups with glowing aura rings
     const bob = Math.sin(elapsedSec * 4) * 3;
     batteries.forEach((b) => {
       if (b.collected) return;
-      ctx.fillStyle = b.isEmergency ? '#ffbe0b' : (b.restore >= 50 ? '#38bdf8' : '#00f5d4');
-      ctx.fillRect(b.x, b.y + bob, b.w, b.h);
+      const col = b.isEmergency ? '#ffbe0b' : (b.restore >= 50 ? '#38bdf8' : '#00f5d4');
+      ctx.fillStyle = col;
+      ctx.globalAlpha = 0.2;
+      ctx.beginPath(); ctx.arc(b.x + 10, b.y + 12 + bob, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(b.x, b.y + 2 + bob, b.w, b.h - 2);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(b.x + 5, b.y - 2 + bob, b.w - 10, 4);
+      ctx.fillStyle = col;
+      ctx.fillRect(b.x + 3, b.y + 5 + bob, b.w - 6, b.h - 8);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(b.x + 5, b.y + 6 + bob, b.w - 10, 6);
+      ctx.fillRect(b.x + 6, b.y + 8 + bob, b.w - 12, 4);
     });
     boosters.forEach((b) => {
       if (b.collected) return;
+      ctx.fillStyle = '#f72585';
+      ctx.globalAlpha = 0.25;
+      ctx.beginPath(); ctx.arc(b.x + 10, b.y + 10 + bob, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
       ctx.fillStyle = '#f72585';
       ctx.fillRect(b.x, b.y + bob, b.w, b.h);
       ctx.fillStyle = '#ffd166';
@@ -1062,12 +1171,19 @@
     crystals.forEach((c) => {
       if (c.collected) return;
       ctx.fillStyle = '#f72585';
-      ctx.fillRect(c.x, c.y + bob, c.w, c.h);
+      ctx.beginPath();
+      ctx.moveTo(c.x + 8, c.y + bob);
+      ctx.lineTo(c.x + 16, c.y + 10 + bob);
+      ctx.lineTo(c.x + 8, c.y + 20 + bob);
+      ctx.lineTo(c.x, c.y + 10 + bob);
+      ctx.fill();
     });
     ammoPacks.forEach((a) => {
       if (a.collected) return;
-      ctx.fillStyle = '#ffb703';
+      ctx.fillStyle = '#1e293b';
       ctx.fillRect(a.x, a.y + bob, a.w, a.h);
+      ctx.fillStyle = '#ffb703';
+      ctx.fillRect(a.x + 2, a.y + 2 + bob, a.w - 4, a.h - 4);
     });
     healthPacks.forEach((h) => {
       if (h.collected) return;
@@ -1078,11 +1194,14 @@
       ctx.fillRect(h.x + 3, h.y + 7 + bob, 12, 4);
     });
 
-    // Warp Portal
-    ctx.fillStyle = '#00f5d4';
-    ctx.fillRect(level.portal.x - 22, level.portal.y - 32, 44, 64);
-    ctx.fillStyle = '#7209b7';
-    ctx.fillRect(level.portal.x - 14, level.portal.y - 24, 28, 48);
+    // Animated Warp Portal
+    ctx.strokeStyle = '#00f5d4';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(level.portal.x, level.portal.y, 24, 34, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(114, 9, 183, 0.75)';
+    ctx.beginPath(); ctx.ellipse(level.portal.x, level.portal.y, 18, 28, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(level.portal.x, level.portal.y, 7 + Math.sin(elapsedSec * 6) * 2, 16, 0, 0, Math.PI * 2); ctx.fill();
 
     // Overdrive trails
     trails.forEach((t) => {
@@ -1093,8 +1212,9 @@
     });
 
     // Laser sight
+    const aimAngle = Math.atan2(mouse.y - (player.y + player.h / 2 - 2), (mouse.x + camX) - (player.x + player.w / 2));
     if (player.battery > 0) {
-      ctx.strokeStyle = player.weapon === 2 ? 'rgba(255, 209, 102, 0.35)' : 'rgba(0, 245, 212, 0.35)';
+      ctx.strokeStyle = player.weapon === 2 ? 'rgba(255, 209, 102, 0.4)' : 'rgba(0, 245, 212, 0.4)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(player.x + player.w / 2, player.y + player.h / 2 - 2);
@@ -1102,14 +1222,39 @@
       ctx.stroke();
     }
 
-    // Player Exo-Suit
+    // Detailed Cyber Exo-Suit Player
     if (player.invulnTimer <= 0 || Math.floor(player.invulnTimer * 15) % 2 === 0) {
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(player.x, player.y, player.w, player.h);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(player.x + 4, player.y + 10, player.w - 8, 10);
+      // Jetpack + thrust flame
+      const jx = player.facing > 0 ? player.x - 4 : player.x + player.w;
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(jx, player.y + 8, 4, 12);
+      if (!player.onGround && player.vy < 0) {
+        ctx.fillStyle = '#ffbe0b';
+        ctx.fillRect(jx, player.y + 20, 4, 7);
+      }
+      // Helmet & Body
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(player.x + 2, player.y, player.w - 4, 11);
       ctx.fillStyle = '#00f5d4';
-      ctx.fillRect(player.facing > 0 ? player.x + 12 : player.x + 2, player.y + 3, 8, 5);
+      ctx.fillRect(player.facing > 0 ? player.x + 11 : player.x + 3, player.y + 3, 8, 4);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(player.x, player.y + 11, player.w, 13);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(player.x + 5, player.y + 13, player.w - 10, 6);
+      // Legs
+      const step = Math.abs(player.vx) > 10 ? Math.sin(elapsedSec * 18) * 3 : 0;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(player.x + 3, player.y + 24, 6, 6 + step);
+      ctx.fillRect(player.x + player.w - 9, player.y + 24, 6, 6 - step);
+      // Aiming Weapon Barrel
+      ctx.save();
+      ctx.translate(player.x + player.w / 2, player.y + 15);
+      ctx.rotate(aimAngle);
+      ctx.fillStyle = player.weapon === 2 ? '#ffd166' : '#64748b';
+      ctx.fillRect(0, -2, 16, 4);
+      ctx.fillStyle = '#00f5d4';
+      ctx.fillRect(14, -2, 3, 4);
+      ctx.restore();
     }
 
     // Energy Shield bubble
@@ -1121,13 +1266,27 @@
       ctx.stroke();
     }
 
-    // Enemies + Enemy Health Bars
+    // Detailed Enemies & Bosses + Enemy Health Bars
     enemies.forEach((en) => {
       if (!en.alive) return;
-      ctx.fillStyle = en.stunTimer > 0 ? '#38bdf8' : (en.type === 'flyer' ? '#a855f7' : (en.type === 'strong' ? '#f97316' : '#ef4444'));
+      const bodyCol = en.stunTimer > 0 ? '#38bdf8' : (en.type === 'flyer' ? '#6b21a8' : (en.type === 'strong' ? '#9a3412' : (en.type === 'miniboss' || en.type === 'finalboss' ? '#7f1d1d' : '#1e293b')));
+      ctx.fillStyle = bodyCol;
       ctx.fillRect(en.x, en.y, en.w, en.h);
-      ctx.fillStyle = '#ffd166';
-      ctx.fillRect(en.x + 6, en.y + 6, en.w - 12, 5);
+      ctx.strokeStyle = en.type === 'finalboss' ? '#00f5d4' : '#ff0054';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(en.x, en.y, en.w, en.h);
+
+      // Visor / Core
+      ctx.fillStyle = en.stunTimer > 0 ? '#ffffff' : '#ff0054';
+      ctx.fillRect(en.x + 5, en.y + 6, en.w - 10, 5);
+      if (en.type === 'flyer') {
+        ctx.fillStyle = '#00f5d4';
+        ctx.fillRect(en.x - 4, en.y + 2, 6, 3);
+        ctx.fillRect(en.x + en.w - 2, en.y + 2, 6, 3);
+      } else if (en.type === 'miniboss' || en.type === 'finalboss') {
+        ctx.fillStyle = '#ffd166';
+        ctx.fillRect(en.x + en.w / 2 - 8, en.y + en.h / 2, 16, 12);
+      }
 
       if (en.hp < en.maxHp) {
         ctx.fillStyle = '#0f172a';
