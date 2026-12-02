@@ -13,26 +13,30 @@ class MenuScene extends Phaser.Scene {
     const W = this.scale.width;
     const H = this.scale.height;
 
-    // Background gradient & stars
+    // Background gradient & cybernetic tech-grid
     const bg = this.add.graphics();
-    bg.fillGradientStyle(0x070b1a, 0x070b1a, 0x16264c, 0x16264c, 1);
+    bg.fillGradientStyle(0x030612, 0x030612, 0x0b1d2e, 0x0b1d2e, 1);
     bg.fillRect(0, 0, W, H);
 
-    for (let i = 0; i < 60; i++) {
+    bg.lineStyle(1, 0x00f5d4, 0.08);
+    for (let gx = 0; gx < W; gx += 48) bg.lineBetween(gx, 0, gx, H);
+    for (let gy = 0; gy < H; gy += 48) bg.lineBetween(0, gy, W, gy);
+
+    for (let i = 0; i < 40; i++) {
       const sx = Phaser.Math.Between(0, W);
       const sy = Phaser.Math.Between(0, H - 120);
-      const star = this.add.rectangle(sx, sy, 2, 2, 0xffffff, Phaser.Math.FloatBetween(0.2, 0.9));
+      const star = this.add.rectangle(sx, sy, 3, 3, 0x00f5d4, Phaser.Math.FloatBetween(0.15, 0.7));
       this.tweens.add({
         targets: star,
-        alpha: 0.15,
+        alpha: 0.08,
         duration: Phaser.Math.Between(900, 2200),
         yoyo: true,
         repeat: -1
       });
     }
 
-    // Distant silhouette hills
-    bg.fillStyle(0x0d1730, 1);
+    // Sci-Fi Reactor Deck floor
+    bg.fillStyle(0x07101d, 1);
     bg.fillRect(0, H - 110, W, 110);
     for (let x = 0; x < W; x += 32) {
       this.add.image(x + 16, H - 48, 'tile_1').setOrigin(0.5);
@@ -123,11 +127,11 @@ class MenuScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     // Controls legend
-    this.add.text(W / 2, H - 96, 'CONTROLS: A/D or Arrows = Move | Space = Jump | Shift = Run | Click = Shoot | R = Reload | E = Interact | Esc = Pause', {
+    this.add.text(W / 2, H - 96, 'A/D = Move | Space x2 = Jet-Boost | Shift = Overdrive | Click = Aim & Shoot | R = Reload | E = Hack | Esc = Pause', {
       fontFamily: 'Courier New, monospace',
       fontSize: '11px',
-      color: '#cbd5e1',
-      backgroundColor: '#0b132b',
+      color: '#00f5d4',
+      backgroundColor: '#050c1a',
       padding: { x: 8, y: 6 }
     }).setOrigin(0.5);
   }

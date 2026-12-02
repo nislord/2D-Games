@@ -24,7 +24,7 @@ class UpgradeScene extends Phaser.Scene {
 
     const isFinal = this.summary.isVictory || this.summary.levelId >= 6;
 
-    this.add.text(W / 2, 46, isFinal ? 'MISSION COMPLETE! YOU ESCAPED!' : `LEVEL ${this.summary.levelId} COMPLETE!`, {
+    this.add.text(W / 2, 46, isFinal ? 'ORBITAL ESCAPE COMPLETE!' : `SECTOR ${this.summary.levelId} CLEARED!`, {
       fontFamily: 'Courier New, monospace',
       fontSize: '34px',
       fontStyle: 'bold',
@@ -69,8 +69,8 @@ class UpgradeScene extends Phaser.Scene {
       return;
     }
 
-    // Upgrade Station
-    this.add.text(W / 2, 198, 'UPGRADE STATION (SPEND CRYSTALS)', {
+    // Exo-Suit Upgrade Bay
+    this.add.text(W / 2, 198, 'EXO-SUIT UPGRADE BAY (SPEND DATA CRYSTALS)', {
       fontFamily: 'Courier New, monospace',
       fontSize: '20px',
       fontStyle: 'bold',

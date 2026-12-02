@@ -2,21 +2,21 @@
 // World height is 600px; ground y=536 (tiles 32x32, so ground top = 536).
 window.PowerLevels = [
   // =========================================================================
-  // LEVEL 1 - GREEN VALLEY
+  // LEVEL 1 - SECTOR 1: BIO-DOME RUINS
   // =========================================================================
   {
     id: 1,
-    name: 'GREEN VALLEY',
-    subtitle: 'Learn the controls, collect batteries, and defeat your first patrol bot.',
+    name: 'BIO-DOME RUINS',
+    subtitle: 'Exo-Suit online. Aim with Mouse, Double-Jump Jet Boost with Space, & reach the Warp Gate.',
     width: 2400,
     height: 600,
     theme: {
-      skyTop: 0x3a86ff,
-      skyBottom: 0x90e0ef,
-      hillFar: 0x40916c,
-      hillNear: 0x2d6a4f,
-      accent: 0x52b788,
-      darkAlpha: 0
+      skyTop: 0x051418,
+      skyBottom: 0x0c2d30,
+      hillFar: 0x103c3e,
+      hillNear: 0x082226,
+      accent: 0x00f5d4,
+      darkAlpha: 0.08
     },
     spawn: { x: 80, y: 470 },
     portal: { x: 2290, y: 472 },
@@ -77,20 +77,20 @@ window.PowerLevels = [
   },
 
   // =========================================================================
-  // LEVEL 2 - DARK FOREST
+  // LEVEL 2 - SECTOR 2: NEON SPORE WASTELAND
   // =========================================================================
   {
     id: 2,
-    name: 'DARK FOREST',
-    subtitle: 'Watch the skies for flying drones, ride hover platforms, and find hidden cells.',
+    name: 'NEON SPORE WASTELAND',
+    subtitle: 'Seeker drones detected. Use Overdrive Thrusters (Shift) & hover-lifts.',
     width: 2700,
     height: 600,
     theme: {
-      skyTop: 0x0f172a,
-      skyBottom: 0x1e3a5f,
-      hillFar: 0x14284b,
-      hillNear: 0x0b1a30,
-      accent: 0x4ea8de,
+      skyTop: 0x09051a,
+      skyBottom: 0x1e1142,
+      hillFar: 0x2a1459,
+      hillNear: 0x140a30,
+      accent: 0xa855f7,
       darkAlpha: 0.12
     },
     spawn: { x: 80, y: 470 },
@@ -162,21 +162,21 @@ window.PowerLevels = [
   },
 
   // =========================================================================
-  // LEVEL 3 - UNDERGROUND CAVE
+  // LEVEL 3 - SECTOR 3: ABYSSAL CRYO-CAVERN
   // =========================================================================
   {
     id: 3,
-    name: 'UNDERGROUND CAVE',
-    subtitle: 'Beware falling rocks, power the battery door (20%), and explore hidden walls.',
+    name: 'ABYSSAL CRYO-CAVERN',
+    subtitle: 'Avoid falling cryo-shards, hack the Energy Blast Door (20%), & breach holo-vents.',
     width: 2850,
     height: 600,
     theme: {
-      skyTop: 0x10081c,
-      skyBottom: 0x241738,
-      hillFar: 0x2e1f47,
-      hillNear: 0x1b112c,
-      accent: 0x9d4edd,
-      darkAlpha: 0.28
+      skyTop: 0x040b18,
+      skyBottom: 0x0d2140,
+      hillFar: 0x132f5c,
+      hillNear: 0x091833,
+      accent: 0x38bdf8,
+      darkAlpha: 0.22
     },
     spawn: { x: 80, y: 470 },
     portal: { x: 2720, y: 472 },
@@ -258,20 +258,20 @@ window.PowerLevels = [
   },
 
   // =========================================================================
-  // LEVEL 4 - ABANDONED FACTORY
+  // LEVEL 4 - SECTOR 4: CYBER FOUNDRY
   // =========================================================================
   {
     id: 4,
-    name: 'ABANDONED FACTORY',
-    subtitle: 'Bypass pulsing electric traps, flip security switches, and battle heavy mechs.',
+    name: 'CYBER FOUNDRY',
+    subtitle: 'Bypass plasma arc grids, hack security terminals [E], & destroy Juggernaut Mechs.',
     width: 3000,
     height: 600,
     theme: {
-      skyTop: 0x161a1d,
-      skyBottom: 0x2b2d42,
-      hillFar: 0x343a40,
-      hillNear: 0x212529,
-      accent: 0xf77f00,
+      skyTop: 0x0d0d11,
+      skyBottom: 0x261d19,
+      hillFar: 0x382820,
+      hillNear: 0x1a1513,
+      accent: 0xf97316,
       darkAlpha: 0.14
     },
     spawn: { x: 80, y: 470 },
@@ -354,20 +354,20 @@ window.PowerLevels = [
   },
 
   // =========================================================================
-  // LEVEL 5 - DANGER ZONE
+  // LEVEL 5 - SECTOR 5: PLASMA MELTDOWN
   // =========================================================================
   {
     id: 5,
-    name: 'DANGER ZONE',
-    subtitle: 'Manage scarce energy, survive the gauntlet, and defeat the Overlord Sentinel!',
+    name: 'PLASMA MELTDOWN',
+    subtitle: 'Critical core heat! Conserve suit power and defeat the Aegis War-Mech.',
     width: 3150,
     height: 600,
     theme: {
-      skyTop: 0x240014,
-      skyBottom: 0x590d22,
-      hillFar: 0x450920,
-      hillNear: 0x2b0912,
-      accent: 0xe63946,
+      skyTop: 0x190208,
+      skyBottom: 0x450918,
+      hillFar: 0x5c0c22,
+      hillNear: 0x29040e,
+      accent: 0xef4444,
       darkAlpha: 0.16
     },
     spawn: { x: 80, y: 470 },
@@ -453,19 +453,19 @@ window.PowerLevels = [
   },
 
   // =========================================================================
-  // LEVEL 6 - FINAL ESCAPE
+  // LEVEL 6 - SECTOR 6: ORBITAL CORE
   // =========================================================================
   {
     id: 6,
-    name: 'FINAL ESCAPE',
-    subtitle: 'Solve the reactor locks, survive the core, and destroy the Omega Core Titan!',
+    name: 'ORBITAL CORE',
+    subtitle: 'Final Sector! Breach the reactor locks & destroy the Omega Core Leviathan!',
     width: 3400,
     height: 600,
     theme: {
-      skyTop: 0x050816,
-      skyBottom: 0x162447,
-      hillFar: 0x1f4068,
-      hillNear: 0x101c36,
+      skyTop: 0x03050f,
+      skyBottom: 0x101c42,
+      hillFar: 0x1a2e66,
+      hillNear: 0x0a132e,
       accent: 0x00f5d4,
       darkAlpha: 0.14
     },

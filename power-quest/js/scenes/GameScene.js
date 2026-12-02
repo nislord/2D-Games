@@ -33,6 +33,8 @@ class GameScene extends Phaser.Scene {
     this.invulnTimer = 0;
     this.coyoteTimer = 0;
     this.jumpBuffer = 0;
+    this.canDoubleJump = false;
+    this.trailTimer = 0;
     this.emergencyPending = false;
     this.emergencyTimer = 0;
     this.lastSafePos = { x: this.levelData.spawn.x, y: this.levelData.spawn.y };
@@ -75,18 +77,52 @@ class GameScene extends Phaser.Scene {
     sky.fillGradientStyle(t.skyTop, t.skyTop, t.skyBottom, t.skyBottom, 1);
     sky.fillRect(0, 0, this.scale.width, this.scale.height);
 
-    // Far hills / structures
-    const far = this.add.graphics().setScrollFactor(0.2);
-    far.fillStyle(t.hillFar, 0.85);
-    for (let x = 0; x < W; x += 220) {
-      far.fillTriangle(x, H, x + 110, 220 + (x % 3) * 40, x + 240, H);
+    // Subtle cybernetic grid overlay
+    const grid = this.add.graphics().setScrollFactor(0.1);
+    grid.lineStyle(1, t.accent, 0.08);
+    for (let gx = 0; gx < W; gx += 64) {
+      grid.lineBetween(gx, 0, gx, H);
+    }
+    for (let gy = 0; gy < H; gy += 64) {
+      grid.lineBetween(0, gy, W, gy);
     }
 
-    // Near silhouettes
+    // Distant megastructure spires & glowing reactor towers
+    const far = this.add.graphics().setScrollFactor(0.22);
+    for (let x = 0; x < W; x += 190) {
+      const towerH = 180 + (x % 3) * 65;
+      far.fillStyle(t.hillFar, 0.85);
+      far.fillRect(x, H - towerH, 96, towerH);
+      far.fillStyle(t.accent, 0.25);
+      far.fillRect(x + 12, H - towerH + 16, 10, towerH - 40);
+      far.fillRect(x + 36, H - towerH + 32, 6, 6);
+    }
+
+    // Midground industrial pipes & bulkhead silhouettes
     const near = this.add.graphics().setScrollFactor(0.45);
-    near.fillStyle(t.hillNear, 0.9);
-    for (let x = -40; x < W; x += 160) {
-      near.fillRect(x, 340 + (x % 5) * 20, 90, H - 340);
+    near.fillStyle(t.hillNear, 0.92);
+    for (let x = -40; x < W; x += 170) {
+      const h = 150 + (x % 4) * 35;
+      near.fillRect(x, H - h, 84, h);
+      near.fillStyle(t.accent, 0.16);
+      near.fillRect(x, H - h, 84, 3);
+      near.fillStyle(t.hillNear, 0.92);
+    }
+
+    // Ambient floating cyber motes
+    for (let i = 0; i < 36; i++) {
+      const mx = Phaser.Math.Between(0, this.scale.width);
+      const my = Phaser.Math.Between(60, this.scale.height - 60);
+      const mote = this.add.rectangle(mx, my, 3, 3, t.accent, Phaser.Math.FloatBetween(0.25, 0.7))
+        .setScrollFactor(0.3);
+      this.tweens.add({
+        targets: mote,
+        y: my - Phaser.Math.Between(20, 50),
+        alpha: 0.1,
+        duration: Phaser.Math.Between(1800, 3600),
+        yoyo: true,
+        repeat: -1
+      });
     }
 
     if (t.darkAlpha > 0) {
@@ -198,9 +234,10 @@ class GameScene extends Phaser.Scene {
     this.player.setDepth(6);
     this.player.facing = 1;
 
-    // Bullets
+    // Bullets & Laser Sight
     this.playerBullets = this.physics.add.group({ allowGravity: false });
     this.enemyBullets = this.physics.add.group({ allowGravity: false });
+    this.laserGraphics = this.add.graphics().setDepth(5);
   }
 
   createEnemies() {
@@ -459,7 +496,7 @@ class GameScene extends Phaser.Scene {
     if (this.activeBoss) {
       this.bossBarBg = this.add.rectangle(480, 574, 420, 18, 0x070d1f, 0.9).setStrokeStyle(2, 0xff0054).setScrollFactor(0).setDepth(21);
       this.bossBar = this.add.rectangle(272, 574, 416, 14, 0xff0054).setOrigin(0, 0.5).setScrollFactor(0).setDepth(22);
-      this.bossLabel = this.add.text(480, 554, this.levelId === 6 ? 'OMEGA CORE TITAN' : 'OVERLORD SENTINEL', {
+      this.bossLabel = this.add.text(480, 554, this.levelId === 6 ? 'OMEGA CORE LEVIATHAN' : 'AEGIS WAR-MECH', {
         fontFamily: 'Courier New', fontSize: '13px', fontStyle: 'bold', color: '#ff4d6d'
       }).setOrigin(0.5).setScrollFactor(0).setDepth(21);
     }
@@ -619,6 +656,7 @@ class GameScene extends Phaser.Scene {
 
     if (enemy.hp <= 0) {
       this.spawnParticles(enemy.x, enemy.y, 'particle_red', 16);
+      this.cameras.main.shake(120, 0.006);
       PowerAudio.sfx.explosion();
       this.enemiesDefeated++;
       const isBoss = enemy.enemyType === 'miniboss' || enemy.enemyType === 'finalboss';
@@ -641,6 +679,7 @@ class GameScene extends Phaser.Scene {
     if (this.invulnTimer > 0 || this.isGameOver || this.isLevelComplete) return;
     this.health = Math.max(0, this.health - amount);
     this.invulnTimer = 900;
+    this.cameras.main.shake(160, 0.01);
     PowerAudio.sfx.hurt();
     this.spawnParticles(this.player.x, this.player.y, 'particle_red', 8);
 
@@ -737,10 +776,27 @@ class GameScene extends Phaser.Scene {
 
     this.updateMovingPlatforms(dt);
     this.updatePlayerMovement(dt, delta);
+    this.updateLaserSight();
     this.updateEnemies(time, delta);
     this.updateHazards(time);
     this.updateInteractPrompt();
     this.updateHUD();
+  }
+
+  updateLaserSight() {
+    this.laserGraphics.clear();
+    if (this.battery <= 0) return;
+    const pointer = this.input.activePointer;
+    const worldPt = pointer.positionToCamera(this.cameras.main);
+    const angle = Phaser.Math.Angle.Between(this.player.x, this.player.y - 2, worldPt.x, worldPt.y);
+    const len = Math.min(260, Phaser.Math.Distance.Between(this.player.x, this.player.y - 2, worldPt.x, worldPt.y));
+    const endX = this.player.x + Math.cos(angle) * len;
+    const endY = (this.player.y - 2) + Math.sin(angle) * len;
+
+    this.laserGraphics.lineStyle(1.5, 0x00f5d4, 0.35);
+    this.laserGraphics.lineBetween(this.player.x, this.player.y - 2, endX, endY);
+    this.laserGraphics.fillStyle(0xff0054, 0.75);
+    this.laserGraphics.fillCircle(worldPt.x, worldPt.y, 4);
   }
 
   updateMovingPlatforms(dt) {
@@ -766,6 +822,7 @@ class GameScene extends Phaser.Scene {
     const onGround = this.player.body.blocked.down || this.player.body.touching.down;
     if (onGround) {
       this.coyoteTimer = 90;
+      this.canDoubleJump = true;
       if (this.player.y < 520) {
         this.lastSafePos = { x: this.player.x, y: this.player.y - 10 };
       }
@@ -822,7 +879,22 @@ class GameScene extends Phaser.Scene {
       this.player.setVelocityX(0);
     }
 
-    if (Phaser.Input.Keyboard.JustDown(this.keys.jump) || Phaser.Input.Keyboard.JustDown(this.keys.up) || Phaser.Input.Keyboard.JustDown(this.keys.arrowUp)) {
+    // Overdrive thruster afterimage when running
+    if (running && Math.abs(this.player.body.velocity.x) > 180) {
+      this.trailTimer += delta;
+      if (this.trailTimer > 70) {
+        this.trailTimer = 0;
+        const ghost = this.add.image(this.player.x, this.player.y, this.player.texture.key)
+          .setFlipX(this.player.flipX)
+          .setTint(0x00f5d4)
+          .setAlpha(0.35)
+          .setDepth(4);
+        this.tweens.add({ targets: ghost, alpha: 0, duration: 180, onComplete: () => ghost.destroy() });
+      }
+    }
+
+    const jumpJustPressed = Phaser.Input.Keyboard.JustDown(this.keys.jump) || Phaser.Input.Keyboard.JustDown(this.keys.up) || Phaser.Input.Keyboard.JustDown(this.keys.arrowUp);
+    if (jumpJustPressed) {
       this.jumpBuffer = 110;
     } else {
       this.jumpBuffer = Math.max(0, this.jumpBuffer - delta);
@@ -833,6 +905,13 @@ class GameScene extends Phaser.Scene {
       this.coyoteTimer = 0;
       this.jumpBuffer = 0;
       this.battery = Math.max(0, this.battery - 2.2);
+      PowerAudio.sfx.jump();
+    } else if (jumpJustPressed && !onGround && this.canDoubleJump && this.battery >= 3) {
+      // Mid-air Cyber Jet-Thruster Double Jump!
+      this.canDoubleJump = false;
+      this.player.setVelocityY(-410);
+      this.battery = Math.max(0, this.battery - 3);
+      this.spawnParticles(this.player.x, this.player.y + 12, 'particle_cyan', 8);
       PowerAudio.sfx.jump();
     }
 
