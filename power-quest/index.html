@@ -4,21 +4,127 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>POWER QUEST: THE LAST BATTERY</title>
-  <link rel="stylesheet" href="./css/style.css" />
-  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div id="game-wrapper">
-    <div id="game-container"></div>
+  <div id="game-shell">
+    <!-- Top Gameplay HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-group">
+        <div class="bar-row">
+          <span class="lbl hp">HP</span>
+          <div class="bar-bg"><div id="hp-fill" class="bar-fill hp-fill"></div></div>
+          <span id="hp-text" class="val">100/100</span>
+        </div>
+        <div class="bar-row">
+          <span class="lbl bat">BAT</span>
+          <div class="bar-bg"><div id="bat-fill" class="bar-fill bat-fill"></div></div>
+          <span id="bat-text" class="val">100%</span>
+        </div>
+      </div>
+
+      <div class="hud-mid">
+        <div id="weapon-text" class="pill gold">GUN: PULSE RIFLE [1/2]</div>
+        <div id="ammo-text" class="pill">AMMO: 12/12 [36]</div>
+        <div id="combo-text" class="pill cyan hidden">COMBO x1</div>
+        <div id="boost-text" class="pill purple hidden">OVERCHARGE!</div>
+      </div>
+
+      <div class="hud-right">
+        <div id="sector-text" class="sector-name">SECTOR 1: BIO-DOME RUINS</div>
+        <div id="stats-text" class="sub-stats">◆ 0 | SCORE: 0 | TIME: 0s</div>
+      </div>
+    </div>
+
+    <!-- Single-Screen 2D HTML5 Canvas -->
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+    <!-- Bottom Ability & Prompt Bar -->
+    <div id="ability-bar" class="hidden">
+      <span>[1/2] Switch Gun (Pulse / Monster Gun)</span>
+      <span>[Q] Energy Shield (-12% BAT)</span>
+      <span>[F] EMP Blast (-10% BAT)</span>
+      <span>[R] Reload</span>
+      <span>[E] Interact</span>
+      <span>[Esc] Pause</span>
+      <span id="prompt-msg" class="prompt-msg"></span>
+    </div>
+
+    <!-- MAIN MENU OVERLAY -->
+    <div id="menu-overlay" class="overlay">
+      <h1 class="title">POWER QUEST</h1>
+      <p class="subtitle">THE LAST BATTERY — CYBER SURVIVAL EDITION</p>
+      <div class="menu-btns">
+        <button id="btn-new" class="btn green">NEW GAME</button>
+        <button id="btn-continue" class="btn blue">CONTINUE</button>
+        <button id="btn-levels" class="btn purple">LEVEL SELECTION</button>
+        <button id="btn-settings" class="btn orange">SETTINGS</button>
+      </div>
+      <p id="save-summary" class="summary-line">Crystals: 0 | Unlocked: 1/6 | Score: 0</p>
+      <p class="controls-note">A/D or Arrows: Move | Space x2: Jump & Jet-Boost | Shift: Overdrive | Click: Shoot | 1/2: Monster Gun | Q: Shield | F: EMP | E: Hack | Esc: Pause</p>
+    </div>
+
+    <!-- LEVEL SELECT OVERLAY -->
+    <div id="levels-overlay" class="overlay hidden">
+      <h2 class="panel-title">SELECT SECTOR</h2>
+      <div id="levels-grid" class="levels-grid"></div>
+      <button id="btn-levels-back" class="btn red">BACK</button>
+    </div>
+
+    <!-- SETTINGS OVERLAY -->
+    <div id="settings-overlay" class="overlay hidden">
+      <h2 class="panel-title">SETTINGS</h2>
+      <div class="setting-row">
+        <span>Music Volume: <strong id="music-val">40%</strong></span>
+        <div>
+          <button id="btn-music-down" class="btn small">-</button>
+          <button id="btn-music-up" class="btn small">+</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span>SFX Volume: <strong id="sfx-val">65%</strong></span>
+        <div>
+          <button id="btn-sfx-down" class="btn small">-</button>
+          <button id="btn-sfx-up" class="btn small">+</button>
+        </div>
+      </div>
+      <button id="btn-reset-save" class="btn red">RESET SAVE DATA</button>
+      <button id="btn-settings-back" class="btn green">CLOSE</button>
+    </div>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="pause-overlay" class="overlay hidden">
+      <h2 class="panel-title">PAUSED</h2>
+      <div class="menu-btns">
+        <button id="btn-resume" class="btn green">RESUME</button>
+        <button id="btn-restart" class="btn blue">RESTART SECTOR</button>
+        <button id="btn-pause-menu" class="btn red">MAIN MENU</button>
+      </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="gameover-overlay" class="overlay hidden">
+      <h2 class="panel-title red-text">EXO-SUIT CRITICAL FAILURE</h2>
+      <div class="menu-btns">
+        <button id="btn-retry" class="btn green">RETRY SECTOR</button>
+        <button id="btn-gameover-menu" class="btn blue">MAIN MENU</button>
+      </div>
+    </div>
+
+    <!-- UPGRADE BAY / LEVEL COMPLETE OVERLAY -->
+    <div id="upgrade-overlay" class="overlay hidden">
+      <h2 id="upgrade-title" class="panel-title">SECTOR CLEARED!</h2>
+      <p id="upgrade-summary" class="summary-line"></p>
+      <p id="upgrade-crystals" class="crystals-line"></p>
+      <div id="upgrade-list" class="upgrade-list"></div>
+      <div class="row-btns">
+        <button id="btn-upgrade-menu" class="btn blue">MAIN MENU</button>
+        <button id="btn-next-level" class="btn green">NEXT SECTOR &gt;</button>
+      </div>
+    </div>
   </div>
 
-  <script src="./js/audio.js"></script>
-  <script src="./js/save.js"></script>
-  <script src="./js/textures.js"></script>
-  <script src="./js/levels.js"></script>
-  <script src="./js/scenes/MenuScene.js"></script>
-  <script src="./js/scenes/GameScene.js"></script>
-  <script src="./js/scenes/UpgradeScene.js"></script>
-  <script src="./js/main.js"></script>
+  <script src="./levels.js"></script>
+  <script src="./game.js"></script>
 </body>
 </html>
