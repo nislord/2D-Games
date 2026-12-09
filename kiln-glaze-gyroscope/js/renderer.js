@@ -1,4 +1,5 @@
 import { CANVAS_HEIGHT, CANVAS_WIDTH, HUD_HEIGHT } from './state.js';
+import { getCrackEndpoints } from './hazards.js';
 
 export function spawnParticles(particles, x, y, color, count = 10) {
   for (let i = 0; i < count; i++) {
@@ -262,6 +263,115 @@ export function drawSeals(ctx, seals, elapsed) {
     ctx.fill();
     ctx.restore();
   }
+}
+
+export function drawThermalCracks(ctx, thermalCracks, elapsed) {
+  if (!thermalCracks || thermalCracks.length === 0) return;
+  ctx.save();
+  for (const c of thermalCracks) {
+    if (!c.active) continue;
+    const { x1, y1, x2, y2 } = getCrackEndpoints(c);
+    const pulse = 0.7 + Math.sin(elapsed * 10 + c.x) * 0.3;
+
+    // Outer heat glow
+    ctx.strokeStyle = `rgba(255, 87, 34, ${0.45 * pulse})`;
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    // Jagged molten core
+    ctx.strokeStyle = '#ffeb99';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    const mx = (x1 + x2) * 0.5 + Math.sin(elapsed * 14) * 4;
+    const my = (y1 + y2) * 0.5 + Math.cos(elapsed * 14) * 4;
+    ctx.lineTo(mx, my);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawTrailingShadow(ctx, shadowHazard, elapsed) {
+  if (!shadowHazard) return;
+  ctx.save();
+
+  // Retrace trail
+  if (shadowHazard.trail && shadowHazard.trail.length > 1) {
+    ctx.strokeStyle = 'rgba(20, 12, 24, 0.55)';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    shadowHazard.trail.forEach((pt, idx) => {
+      const cx = pt.x + shadowHazard.w * 0.5;
+      const cy = pt.y + shadowHazard.h * 0.5;
+      if (idx === 0) ctx.moveTo(cx, cy);
+      else ctx.lineTo(cx, cy);
+    });
+    ctx.stroke();
+  }
+
+  const sx = shadowHazard.x + shadowHazard.w * 0.5;
+  const sy = shadowHazard.y + shadowHazard.h * 0.5;
+  const pulse = 1 + Math.sin(elapsed * 8) * 0.08;
+
+  ctx.translate(sx, sy);
+  ctx.scale(pulse, pulse);
+  ctx.fillStyle = 'rgba(18, 10, 22, 0.9)';
+  ctx.strokeStyle = '#ff4d6d';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(-shadowHazard.w * 0.5, -shadowHazard.h * 0.5, shadowHazard.w, shadowHazard.h, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  // Glowing shadow eyes
+  ctx.fillStyle = '#ff4d6d';
+  ctx.fillRect(-6, -7, 4, 4);
+  ctx.fillRect(2, -7, 4, 4);
+  ctx.restore();
+}
+
+export function drawPlayer(ctx, player) {
+  if (!player) return;
+  ctx.save();
+  if (player.invulnTimer > 0 && Math.floor(player.invulnTimer * 14) % 2 === 0) {
+    ctx.globalAlpha = 0.45;
+  }
+
+  const cx = player.x + player.w * 0.5;
+  const cy = player.y + player.h * 0.5;
+  ctx.translate(cx, cy);
+
+  // Artisan tunic / apron
+  ctx.fillStyle = '#d96b27';
+  ctx.strokeStyle = '#ffe4c4';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(-11, -4, 22, 21, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  // Ceramic kiln mask / head
+  ctx.fillStyle = '#f5ebe0';
+  ctx.strokeStyle = '#5c3424';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, -10, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Visor eyes facing movement direction
+  ctx.fillStyle = '#2b1510';
+  const eyeOffset = player.facing * 3;
+  ctx.fillRect(eyeOffset - 3, -12, 3, 4);
+  ctx.fillRect(eyeOffset + 2, -12, 3, 4);
+
+  ctx.restore();
 }
 
 export function drawParticles(ctx, particles) {
