@@ -1,4 +1,4 @@
-import { THERMAL_OVERWHELM_LIMIT } from './state.js';
+import { SHADOW_DELAY_SECONDS, THERMAL_OVERWHELM_LIMIT } from './state.js';
 
 function distPointToSegment(px, py, x1, y1, x2, y2) {
   const dx = x2 - x1;
@@ -77,4 +77,39 @@ export function updateThermalCracks(state, dt) {
     hitPlayer,
     overwhelmed: state.thermalOverwhelm >= THERMAL_OVERWHELM_LIMIT
   };
+}
+
+export function updateTrailingShadow(state) {
+  const { player, elapsed } = state;
+  if (elapsed < SHADOW_DELAY_SECONDS || player.pathHistory.length === 0) {
+    state.shadowActive = false;
+    state.shadowHazard = null;
+    return false;
+  }
+
+  const targetTime = elapsed - SHADOW_DELAY_SECONDS;
+  let sample = player.pathHistory[0];
+  for (let i = 0; i < player.pathHistory.length; i++) {
+    const entry = player.pathHistory[i];
+    if (entry.t <= targetTime) {
+      sample = entry;
+    } else {
+      break;
+    }
+  }
+
+  state.shadowActive = true;
+  state.shadowHazard = {
+    x: sample.x,
+    y: sample.y,
+    w: player.w,
+    h: player.h,
+    trail: player.pathHistory.filter((p) => p.t <= targetTime).slice(-14)
+  };
+
+  if (player.invulnTimer > 0) return false;
+
+  const dx = (player.x + player.w * 0.5) - (sample.x + player.w * 0.5);
+  const dy = (player.y + player.h * 0.5) - (sample.y + player.h * 0.5);
+  return Math.hypot(dx, dy) < 22;
 }
