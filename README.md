@@ -7,6 +7,7 @@ Play both games directly with separate links (GitHub Pages):
 - **2D Game 2 — Forest Puzzle**: `https://nislord.github.io/2D-Games/forest-puzzle/` ([`forest-puzzle/index.html`](./forest-puzzle/index.html))
 - **2D Game 3 — POWER QUEST: THE LAST BATTERY**: `https://nislord.github.io/2D-Games/power-quest/` ([`power-quest/index.html`](./power-quest/index.html))
 - **2D Game 4 — KILN-GLAZE GYROSCOPE**: `https://nislord.github.io/2D-Games/kiln-glaze-gyroscope/` ([`kiln-glaze-gyroscope/index.html`](./kiln-glaze-gyroscope/index.html))
+- **2D Game 5 — PIGMENT-SHIFT CALIPER**: `https://nislord.github.io/2D-Games/pigment-shift-caliper/` ([`pigment-shift-caliper/index.html`](./pigment-shift-caliper/index.html))
 
 ---
 
@@ -23,3 +24,8 @@ A 5-level 2D HTML5 Canvas/JS puzzle game with 3 playable characters, environment
 A precession-driven 2D HTML5 Canvas/JS puzzle-action game set in pottery kiln chambers:
 - **Level 1**: Introductory kiln chamber with a two-node gyroscope, tilting platforms, external jolts, and no active thermal crack lines.
 - **Level 2**: High-pressure finale combining gyroscope precession with moving thermal crack lines and a 3-second trailing shadow hazard.
+
+## 2D Game 5: PIGMENT-SHIFT CALIPER
+An adjust-driven 2D HTML5 Canvas/JS physics puzzle set in chromatic jungle vines:
+- **Level 1**: Guided starter stage to practice pigment-shift caliper width tolerances across calm chromatic vines.
+- **Level 2**: Dual-target split-lane challenge with reversing ebb/flood tide currents, tighter width tolerances, and active camouflage predator eyes.
