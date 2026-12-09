@@ -333,10 +333,86 @@ export function drawRaysAndSparks(ctx, state) {
   ctx.restore();
 }
 
+export function drawAnodes(ctx, state) {
+  ctx.save();
+  for (const an of state.anodes) {
+    const pulse = 0.5 + 0.5 * Math.sin(state.time * 7);
+    const haloColor = an.thermalState === 'overheating'
+      ? `rgba(255, 59, 92, ${0.38 + 0.25 * pulse})`
+      : an.thermalState === 'warming'
+      ? 'rgba(255, 140, 66, 0.28)'
+      : 'rgba(58, 124, 165, 0.22)';
+
+    const borderColor = an.thermalState === 'overheating'
+      ? COLORS.anodeHot
+      : an.thermalState === 'warming'
+      ? COLORS.anodeWarm
+      : COLORS.anodeCool;
+
+    // Patrol track hint if moving
+    if (an.moveAmp > 0) {
+      ctx.strokeStyle = 'rgba(255, 71, 105, 0.16)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath();
+      if (an.moveAxis === 'x') {
+        ctx.moveTo(an.baseX - an.moveAmp, an.baseY);
+        ctx.lineTo(an.baseX + an.moveAmp, an.baseY);
+      } else {
+        ctx.moveTo(an.baseX, an.baseY - an.moveAmp);
+        ctx.lineTo(an.baseX, an.baseY + an.moveAmp);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Thermal halo
+    const haloR = an.radius + 16 + (an.thermalState === 'overheating' ? pulse * 6 : 0);
+    const grad = ctx.createRadialGradient(an.x, an.y, an.radius * 0.3, an.x, an.y, haloR);
+    grad.addColorStop(0, haloColor);
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(an.x, an.y, haloR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Glass bulb body
+    ctx.fillStyle = 'rgba(14, 22, 36, 0.85)';
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = an.hitRays > 0 ? 4 : 2.8;
+    ctx.beginPath();
+    ctx.arc(an.x, an.y, an.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner anode core plate
+    ctx.fillStyle = borderColor;
+    ctx.beginPath();
+    ctx.roundRect(an.x - 8, an.y - 10, 16, 20, 4);
+    ctx.fill();
+
+    // Glass highlight arc
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(an.x, an.y, an.radius - 5, -Math.PI * 0.8, -Math.PI * 0.35);
+    ctx.stroke();
+
+    // Status label
+    ctx.fillStyle = an.thermalState === 'overheating' ? '#ff99ab' : '#9fb3d6';
+    ctx.font = '800 10px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    const tag = an.thermalState === 'overheating' ? 'OVERHEAT!' : an.thermalState === 'warming' ? 'WARMING' : 'ANODE';
+    ctx.fillText(tag, an.x, an.y - an.radius - 8);
+  }
+  ctx.restore();
+}
+
 export function renderScene(ctx, state) {
   drawLabBackground(ctx, state);
   drawBafflesAndBumpers(ctx, state);
   drawRaysAndSparks(ctx, state);
+  drawAnodes(ctx, state);
   drawApertures(ctx, state);
   drawCollimators(ctx, state);
 }
