@@ -284,9 +284,59 @@ export function drawCollimators(ctx, state) {
   }
 }
 
+export function drawRaysAndSparks(ctx, state) {
+  ctx.save();
+  ctx.lineCap = 'round';
+
+  for (const r of state.rays) {
+    const isIndirect = r.bounces >= 1;
+    const baseColor = isIndirect && r.isParallel
+      ? COLORS.parallelRay
+      : isIndirect
+      ? '#ffd166'
+      : COLORS.wideRay;
+
+    const alpha = isIndirect ? 0.88 : 0.62;
+    ctx.strokeStyle = baseColor;
+    ctx.globalAlpha = alpha * (0.45 + 0.55 * r.parallelism);
+    ctx.lineWidth = r.isParallel ? 2.6 : 2.0;
+    ctx.shadowColor = baseColor;
+    ctx.shadowBlur = r.isParallel ? 12 : 5;
+
+    ctx.beginPath();
+    ctx.moveTo(r.x1, r.y1);
+    ctx.lineTo(r.x2, r.y2);
+    ctx.stroke();
+
+    // Crisp bright inner core for parallel rays
+    if (r.isParallel) {
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 0.75;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(r.x1, r.y1);
+      ctx.lineTo(r.x2, r.y2);
+      ctx.stroke();
+    }
+  }
+
+  // Rebound & anode sparks
+  ctx.shadowBlur = 0;
+  for (const s of state.sparks) {
+    ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
+    ctx.fillStyle = s.color;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export function renderScene(ctx, state) {
   drawLabBackground(ctx, state);
   drawBafflesAndBumpers(ctx, state);
+  drawRaysAndSparks(ctx, state);
   drawApertures(ctx, state);
   drawCollimators(ctx, state);
 }
