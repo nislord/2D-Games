@@ -199,8 +199,94 @@ export function drawApertures(ctx, state) {
   ctx.restore();
 }
 
+export function drawCollimators(ctx, state) {
+  for (let i = 0; i < state.collimators.length; i++) {
+    const c = state.collimators[i];
+    const isSelected = i === state.selectedCollimatorIndex;
+
+    ctx.save();
+    ctx.translate(c.x, c.y);
+
+    // Selection ring & aim handle
+    if (isSelected) {
+      ctx.strokeStyle = 'rgba(92, 225, 230, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 36, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.rotate(c.angle);
+
+    // Tungsten cathode glow
+    const glowGrad = ctx.createRadialGradient(-8, 0, 2, -8, 0, 26);
+    glowGrad.addColorStop(0, `rgba(255, 214, 112, ${0.85 * c.glowIntensity})`);
+    glowGrad.addColorStop(0.5, `rgba(255, 158, 44, ${0.42 * c.glowIntensity})`);
+    glowGrad.addColorStop(1, 'rgba(255, 158, 44, 0)');
+    ctx.fillStyle = glowGrad;
+    ctx.beginPath();
+    ctx.arc(-8, 0, 26, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Vacuum emitter body
+    ctx.fillStyle = '#1b263b';
+    ctx.strokeStyle = isSelected ? '#5ce1e6' : '#4a5f82';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(-22, -16, 26, 32, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing tungsten filament coil
+    ctx.strokeStyle = COLORS.tungstenHot;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-14, -7);
+    ctx.lineTo(-9, 0);
+    ctx.lineTo(-14, 7);
+    ctx.stroke();
+
+    // Adjustable slit jaws (gap = slitWidth)
+    const halfGap = c.slitWidth * 0.5;
+    ctx.fillStyle = '#2d3b55';
+    ctx.strokeStyle = COLORS.tungstenCore;
+    ctx.lineWidth = 2;
+
+    // Top jaw
+    ctx.beginPath();
+    ctx.roundRect(6, -halfGap - 9, 16, 9, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Bottom jaw
+    ctx.beginPath();
+    ctx.roundRect(6, halfGap, 16, 9, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Aim handle dot
+    ctx.fillStyle = isSelected ? '#5ce1e6' : '#8ea0c0';
+    ctx.beginPath();
+    ctx.arc(36, 0, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // Node ID badge
+    ctx.save();
+    ctx.fillStyle = isSelected ? '#5ce1e6' : '#8ea0c0';
+    ctx.font = '800 11px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(c.id, c.x, c.y + 42);
+    ctx.restore();
+  }
+}
+
 export function renderScene(ctx, state) {
   drawLabBackground(ctx, state);
   drawBafflesAndBumpers(ctx, state);
   drawApertures(ctx, state);
+  drawCollimators(ctx, state);
 }
