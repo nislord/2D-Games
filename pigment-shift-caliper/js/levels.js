@@ -46,11 +46,11 @@ export const LEVELS = [
       createCaliper({ id: 1, lane: 1, x: 560, y: 415, width: 54, pigmentIndex: 1, tolerance: 3.8 })
     ],
     createPredators: () => [
-      createPredatorEye({ x: 185, y: 125, closedDuration: 3.6, openingDuration: 1.15, openDuration: 2.1, phaseOffset: 0.4 }),
-      createPredatorEye({ x: 495, y: 118, closedDuration: 4.1, openingDuration: 1.15, openDuration: 2.0, phaseOffset: 2.1 }),
-      createPredatorEye({ x: 805, y: 130, closedDuration: 3.8, openingDuration: 1.15, openDuration: 2.2, phaseOffset: 1.3 }),
-      createPredatorEye({ x: 265, y: 525, closedDuration: 4.3, openingDuration: 1.15, openDuration: 2.0, phaseOffset: 3.0 }),
-      createPredatorEye({ x: 715, y: 520, closedDuration: 3.9, openingDuration: 1.15, openDuration: 2.1, phaseOffset: 0.9 })
+      createPredatorEye({ x: 185, y: 125, closedDuration: 4.2, openingDuration: 1.25, openDuration: 1.9, phaseOffset: 0.3 }),
+      createPredatorEye({ x: 495, y: 118, closedDuration: 4.6, openingDuration: 1.25, openDuration: 1.8, phaseOffset: 2.2 }),
+      createPredatorEye({ x: 805, y: 130, closedDuration: 4.4, openingDuration: 1.25, openDuration: 1.9, phaseOffset: 1.2 }),
+      createPredatorEye({ x: 265, y: 525, closedDuration: 4.8, openingDuration: 1.25, openDuration: 1.8, phaseOffset: 3.1 }),
+      createPredatorEye({ x: 715, y: 520, closedDuration: 4.5, openingDuration: 1.25, openDuration: 1.9, phaseOffset: 0.8 })
     ]
   }
 ];

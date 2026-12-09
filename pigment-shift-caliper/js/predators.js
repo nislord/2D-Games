@@ -61,7 +61,7 @@ export function updatePredators(state, dt) {
   }
 
   if (watchingCount > 0 && state.isAdjustingThisFrame) {
-    const gain = Math.min(48, 26 + watchingCount * 10) * dt;
+    const gain = Math.min(40, 22 + watchingCount * 8) * dt;
     state.overwhelm = Math.min(100, state.overwhelm + gain);
     state.overwhelmAlertFlash = 0.35;
     for (const eye of state.predators) {
