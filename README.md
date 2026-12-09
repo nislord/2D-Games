@@ -9,6 +9,7 @@ Play both games directly with separate links (GitHub Pages):
 - **2D Game 4 — KILN-GLAZE GYROSCOPE**: `https://nislord.github.io/2D-Games/kiln-glaze-gyroscope/` ([`kiln-glaze-gyroscope/index.html`](./kiln-glaze-gyroscope/index.html))
 - **2D Game 5 — PIGMENT-SHIFT CALIPER**: `https://nislord.github.io/2D-Games/pigment-shift-caliper/` ([`pigment-shift-caliper/index.html`](./pigment-shift-caliper/index.html))
 - **2D Game 6 — INK-STROKE CLEPSYDRA**: `https://nislord.github.io/2D-Games/ink-stroke-clepsydra/` ([`ink-stroke-clepsydra/index.html`](./ink-stroke-clepsydra/index.html))
+- **2D Game 7 — TUNGSTEN-GLOW COLLIMATOR**: `https://nislord.github.io/2D-Games/tungsten-glow-collimator/` ([`tungsten-glow-collimator/index.html`](./tungsten-glow-collimator/index.html))
 
 ---
 
@@ -35,3 +36,8 @@ An adjust-driven 2D HTML5 Canvas/JS physics puzzle set in chromatic jungle vines
 A meter-driven 2D HTML5 Canvas/JS adventure set in scroll parchment studios:
 - **Level 1**: Controlled tutorial room to master basic clepsydra alignment and gate timing before blotting ink spills begin cycling.
 - **Level 2**: Complex dual-target split-lane challenge with tighter vessel bands, higher central pressure buildup, and cycling blotting ink spills.
+
+## 2D Game 7: TUNGSTEN-GLOW COLLIMATOR
+A narrow-driven 2D HTML5 Canvas/JS resource management game set inside vacuum tube laboratories:
+- **Level 1**: Guided starter stage to practice narrowing the tungsten-glow collimator and aligning parallel rays via indirect rebounds off angled bumper walls.
+- **Level 2**: Advanced multi-node stage with active overheating glass anodes that force rapid repositioning.
