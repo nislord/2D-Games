@@ -167,6 +167,19 @@ function drawCentralPressureGauge(ctx) {
   const ratio = Math.max(0, Math.min(1, state.pressure / state.pressureCritical));
   const isDanger = ratio >= 0.78;
 
+  // Conduit lines from each clepsydra rig to central pressure gauge
+  ctx.save();
+  ctx.strokeStyle = isDanger ? 'rgba(200, 55, 45, 0.45)' : 'rgba(90, 68, 42, 0.25)';
+  ctx.lineWidth = 2;
+  for (const lane of state.lanes) {
+    ctx.beginPath();
+    ctx.moveTo(VESSEL_X, lane.y - VESSEL_H / 2 - 24);
+    ctx.lineTo(VESSEL_X, gy);
+    ctx.lineTo(gx - radius, gy);
+    ctx.stroke();
+  }
+  ctx.restore();
+
   // Brass housing
   ctx.save();
   ctx.fillStyle = '#f9f1df';
