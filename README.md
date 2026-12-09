@@ -8,6 +8,7 @@ Play both games directly with separate links (GitHub Pages):
 - **2D Game 3 — POWER QUEST: THE LAST BATTERY**: `https://nislord.github.io/2D-Games/power-quest/` ([`power-quest/index.html`](./power-quest/index.html))
 - **2D Game 4 — KILN-GLAZE GYROSCOPE**: `https://nislord.github.io/2D-Games/kiln-glaze-gyroscope/` ([`kiln-glaze-gyroscope/index.html`](./kiln-glaze-gyroscope/index.html))
 - **2D Game 5 — PIGMENT-SHIFT CALIPER**: `https://nislord.github.io/2D-Games/pigment-shift-caliper/` ([`pigment-shift-caliper/index.html`](./pigment-shift-caliper/index.html))
+- **2D Game 6 — INK-STROKE CLEPSYDRA**: `https://nislord.github.io/2D-Games/ink-stroke-clepsydra/` ([`ink-stroke-clepsydra/index.html`](./ink-stroke-clepsydra/index.html))
 
 ---
 
@@ -29,3 +30,8 @@ A precession-driven 2D HTML5 Canvas/JS puzzle-action game set in pottery kiln ch
 An adjust-driven 2D HTML5 Canvas/JS physics puzzle set in chromatic jungle vines:
 - **Level 1**: Guided starter stage to practice pigment-shift caliper width tolerances across calm chromatic vines.
 - **Level 2**: Dual-target split-lane challenge with reversing ebb/flood tide currents, tighter width tolerances, and active camouflage predator eyes.
+
+## 2D Game 6: INK-STROKE CLEPSYDRA
+A meter-driven 2D HTML5 Canvas/JS adventure set in scroll parchment studios:
+- **Level 1**: Controlled tutorial room to master basic clepsydra alignment and gate timing before blotting ink spills begin cycling.
+- **Level 2**: Complex dual-target split-lane challenge with tighter vessel bands, higher central pressure buildup, and cycling blotting ink spills.
