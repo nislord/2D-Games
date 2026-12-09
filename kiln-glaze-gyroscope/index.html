@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiln-Glaze Gyroscope — Precession Puzzle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <a class="back-link" href="../" title="Back to 2D Games Arcade">&larr; Arcade</a>
+        <h1>KILN-GLAZE GYROSCOPE</h1>
+        <span class="tag">PRECESSION PUZZLE</span>
+      </div>
+      <div class="top-controls">
+        <button id="btn-level-1" class="pill-btn active" type="button">Level 1</button>
+        <button id="btn-level-2" class="pill-btn" type="button">Level 2</button>
+        <button id="btn-sound" class="pill-btn" type="button" aria-pressed="true">SFX: ON</button>
+        <button id="btn-restart" class="pill-btn accent" type="button" title="Instant Restart (R)">Restart (R)</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="960" height="600"></canvas>
+
+      <div id="overlay" class="overlay visible">
+        <div class="overlay-card">
+          <p id="overlay-kicker" class="kicker">POTTERY KILN CHAMBER</p>
+          <h2 id="overlay-title">KILN-GLAZE GYROSCOPE</h2>
+          <p id="overlay-desc" class="desc">
+            Precess the gimbal rings inside the kiln-glaze gyroscope assemblies to stabilize tilting platforms against external jolts. Reach the Kiln Exit Arch before thermal crack lines overwhelm the stage.
+          </p>
+          <div class="controls-grid">
+            <div><strong>Move / Jump:</strong> <span>A D / &larr; &rarr; &amp; W / Space</span></div>
+            <div><strong>Precess Gimbal:</strong> <span>Q / E or Mouse Drag on Ring</span></div>
+            <div><strong>Switch Node:</strong> <span>Tab / 1-2 or Click Node</span></div>
+            <div><strong>Instant Restart:</strong> <span>R Key</span></div>
+          </div>
+          <div class="overlay-actions">
+            <button id="btn-start" class="primary-btn" type="button">Enter Chamber</button>
+            <button id="btn-next" class="primary-btn hidden" type="button">Next Level</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bottom-legend">
+      <span><strong>Objective:</strong> Stabilize tilting platforms via gyroscope precession, collect Glaze Seals, and reach the Kiln Exit.</span>
+      <span id="status-hint">Level 1: Two-Node Gyroscope (No active thermal cracks)</span>
+    </footer>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
