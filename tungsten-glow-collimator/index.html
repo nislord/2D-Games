@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tungsten-Glow Collimator — Vacuum Tube Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <a class="back-link" href="../" title="Back to 2D Games Arcade">&larr; Arcade</a>
+        <h1>TUNGSTEN-GLOW COLLIMATOR</h1>
+        <span class="tag">VACUUM TUBE LAB</span>
+      </div>
+      <div class="top-controls">
+        <button id="btn-level-1" class="pill-btn active" type="button">Level 1</button>
+        <button id="btn-level-2" class="pill-btn" type="button">Level 2</button>
+        <button id="btn-sound" class="pill-btn" type="button" aria-pressed="true">SFX: ON</button>
+        <button id="btn-restart" class="pill-btn accent" type="button" title="Instant Restart (R)">Restart (R)</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="960" height="600"></canvas>
+
+      <div id="overlay" class="overlay visible">
+        <div class="overlay-card">
+          <p id="overlay-kicker" class="kicker">VACUUM TUBE LABORATORIES</p>
+          <h2 id="overlay-title">TUNGSTEN-GLOW COLLIMATOR</h2>
+          <p id="overlay-desc" class="desc">
+            Narrow particle beams through tungsten-glow collimator arrays and align parallel rays into target apertures using only indirect rebounds off angled bumper walls while steering clear of overheating glass anodes.
+          </p>
+          <div class="controls-grid">
+            <div><strong>Move Collimator:</strong> <span>W A S D, Arrows, or Drag Node</span></div>
+            <div><strong>Narrow / Widen Slit:</strong> <span>Q / E or Mouse Wheel</span></div>
+            <div><strong>Aim Beam Angle:</strong> <span>Z / C, J / L, or Drag Aim Ring</span></div>
+            <div><strong>Switch Node (Lv2) / Restart:</strong> <span>Tab or 1-2 / R Key</span></div>
+          </div>
+          <div class="overlay-actions">
+            <button id="btn-start" class="primary-btn" type="button">Energize Lab (Enter)</button>
+            <button id="btn-next" class="primary-btn hidden" type="button">Next Level (Enter)</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bottom-legend">
+      <span><strong>Objective:</strong> Narrow rays &amp; bounce off angled bumper walls into apertures; avoid overheating glass anodes.</span>
+      <span id="status-hint">Level 1: Guided starter stage in calm vacuum tube laboratory</span>
+    </footer>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
