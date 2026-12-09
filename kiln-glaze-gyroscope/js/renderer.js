@@ -101,6 +101,169 @@ export function drawExitGate(ctx, gate, elapsed) {
   ctx.restore();
 }
 
+export function drawGyroTethers(ctx, gyroNodes, platforms) {
+  ctx.save();
+  ctx.setLineDash([5, 6]);
+  for (const node of gyroNodes) {
+    ctx.strokeStyle = node.stabilized
+      ? 'rgba(127, 230, 170, 0.45)'
+      : 'rgba(255, 174, 66, 0.28)';
+    ctx.lineWidth = node.stabilized ? 2 : 1.5;
+    for (const p of platforms) {
+      if (p.nodeId !== node.id) continue;
+      ctx.beginPath();
+      ctx.moveTo(node.x, node.y);
+      ctx.lineTo(p.x + p.w * 0.5, p.y);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+export function drawGyroNodes(ctx, gyroNodes, selectedIndex) {
+  for (let i = 0; i < gyroNodes.length; i++) {
+    const node = gyroNodes[i];
+    const isSelected = i === selectedIndex;
+    ctx.save();
+    ctx.translate(node.x, node.y);
+
+    // Selection halo
+    if (isSelected) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, node.radius + 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Target precession notch on outer ring
+    const tx = Math.cos(node.targetAngle) * (node.radius + 3);
+    const ty = Math.sin(node.targetAngle) * (node.radius + 3);
+    ctx.fillStyle = '#7fe6aa';
+    ctx.beginPath();
+    ctx.arc(tx, ty, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer gimbal ring
+    ctx.save();
+    ctx.rotate(node.outerAngle);
+    ctx.strokeStyle = node.stabilized ? '#7fe6aa' : '#8c5a3c';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(0, 0, node.radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#d9b38c';
+    ctx.fillRect(-node.radius - 4, -3, 8, 6);
+    ctx.fillRect(node.radius - 4, -3, 8, 6);
+    ctx.restore();
+
+    // Inner glaze ring
+    ctx.save();
+    ctx.rotate(node.innerAngle);
+    ctx.strokeStyle = node.color;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(0, 0, node.radius * 0.66, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Precession needle
+    ctx.strokeStyle = '#fff5e6';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(node.radius * 0.85, 0);
+    ctx.stroke();
+    ctx.restore();
+
+    // Center ceramic core
+    ctx.fillStyle = node.stabilized ? '#7fe6aa' : '#2a1812';
+    ctx.strokeStyle = node.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#f7ead9';
+    ctx.font = 'bold 11px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      `[${i + 1}] ${node.name} ${Math.round(node.alignment * 100)}%`,
+      0,
+      node.radius + 24
+    );
+    ctx.restore();
+  }
+}
+
+export function drawPlatforms(ctx, platforms) {
+  for (const p of platforms) {
+    ctx.save();
+    const cx = p.x + p.w * 0.5;
+    const cy = p.y + p.h * 0.5;
+    ctx.translate(cx, cy);
+    ctx.rotate(p.tilt);
+
+    if (p.tilting) {
+      ctx.fillStyle = p.stabilized ? '#2b5e4e' : '#5e2f22';
+      ctx.strokeStyle = p.stabilized ? '#7fe6aa' : '#ffae42';
+    } else {
+      ctx.fillStyle = '#4a2b20';
+      ctx.strokeStyle = '#9c6644';
+    }
+
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Ceramic tile seams
+    ctx.strokeStyle = 'rgba(255, 235, 205, 0.2)';
+    ctx.lineWidth = 1;
+    for (let sx = -p.w * 0.5 + 24; sx < p.w * 0.5; sx += 24) {
+      ctx.beginPath();
+      ctx.moveTo(sx, -p.h * 0.5 + 2);
+      ctx.lineTo(sx, p.h * 0.5 - 2);
+      ctx.stroke();
+    }
+
+    // Pivot bolt for tilting platforms
+    if (p.tilting) {
+      ctx.fillStyle = p.stabilized ? '#7fe6aa' : '#ffd166';
+      ctx.beginPath();
+      ctx.arc(0, 0, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+}
+
+export function drawSeals(ctx, seals, elapsed) {
+  for (const s of seals) {
+    if (s.collected) continue;
+    const bob = Math.sin(elapsed * 4 + s.x) * 3;
+    ctx.save();
+    ctx.translate(s.x, s.y + bob);
+    ctx.fillStyle = '#ffd166';
+    ctx.strokeStyle = '#fff5d6';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, s.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#4a2511';
+    ctx.beginPath();
+    ctx.arc(0, 0, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
 export function drawParticles(ctx, particles) {
   ctx.save();
   for (const p of particles) {
