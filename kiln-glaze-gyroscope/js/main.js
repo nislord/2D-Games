@@ -119,6 +119,12 @@ btnStart.addEventListener('click', () => {
   }
 });
 
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Enter' && state.phase !== 'playing') {
+    btnStart.click();
+  }
+});
+
 btnNext.addEventListener('click', () => {
   const nextIdx = Math.min(LEVELS.length - 1, state.levelIndex + 1);
   loadLevel(nextIdx, true);

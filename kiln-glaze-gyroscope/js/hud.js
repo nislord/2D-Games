@@ -110,5 +110,12 @@ export function drawHUD(ctx, state, levelConfig) {
     ctx.fillText('Q/E or Drag Rings to Stabilize', 715, 54);
   }
 
+  if (state.phase === 'playing' && state.exitGate && state.exitGate.unlocked) {
+    ctx.fillStyle = '#7fe6aa';
+    ctx.font = 'bold 12px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('GYROSCOPE STABLE — REACH THE KILN EXIT ARCH!', CANVAS_WIDTH * 0.5, HUD_HEIGHT + 18);
+  }
+
   ctx.restore();
 }
