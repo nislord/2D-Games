@@ -169,6 +169,15 @@ function loop(now) {
     updateEffects(dt);
     checkWinLose();
     state.isAdjustingThisFrame = false;
+
+    const anyWatching = state.predators.some((eye) => eye.state === 'open');
+    if (anyWatching) {
+      statusHint.textContent = 'WARNING: Predator eye OPEN — pause caliper adjustments!';
+    } else if (state.tide.telegraphActive) {
+      statusHint.textContent = `TIDE SHIFTING in ${state.tide.telegraphRemaining.toFixed(1)}s — prepare for reversal!`;
+    } else {
+      statusHint.textContent = currentLevelCfg.hint;
+    }
   }
 
   renderScene(ctx, state, currentLevelCfg);
