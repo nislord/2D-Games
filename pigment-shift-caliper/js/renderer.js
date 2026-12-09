@@ -178,8 +178,78 @@ export function renderCalipers(ctx, state) {
   });
 }
 
+export function renderPartsAndParticles(ctx, state) {
+  for (const part of state.parts) {
+    const pigment = PIGMENTS[part.pigmentIndex];
+    const halfH = part.width * 0.5;
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, part.fade);
+    ctx.translate(part.x, part.y);
+
+    // Part body sized to exact part.width vertically so player can visually gauge tolerance!
+    ctx.fillStyle = pigment.dark;
+    ctx.strokeStyle = pigment.color;
+    ctx.lineWidth = 2.5;
+
+    if (part.shape === 'pod') {
+      ctx.beginPath();
+      ctx.roundRect(-16, -halfH, 32, part.width, 10);
+      ctx.fill();
+      ctx.stroke();
+    } else if (part.shape === 'gear') {
+      ctx.beginPath();
+      ctx.roundRect(-14, -halfH, 28, part.width, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.min(9, halfH * 0.45), 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(0, -halfH);
+      ctx.lineTo(17, 0);
+      ctx.lineTo(0, halfH);
+      ctx.lineTo(-17, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Width tick badge
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 11px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${part.width}`, 0, 0);
+
+    ctx.restore();
+  }
+
+  for (const p of state.particles) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  for (const ft of state.floatingTexts) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+    ctx.fillStyle = ft.color;
+    ctx.font = '800 13px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.restore();
+  }
+}
+
 export function renderScene(ctx, state, levelConfig) {
   renderBackground(ctx, state);
   renderVineTracks(ctx, state, levelConfig);
+  renderPartsAndParticles(ctx, state);
   renderCalipers(ctx, state);
 }
