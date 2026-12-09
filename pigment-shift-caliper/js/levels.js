@@ -25,6 +25,33 @@ export const LEVELS = [
       createPredatorEye({ x: 740, y: 155, closedDuration: 5.4, openingDuration: 1.4, openDuration: 1.8, phaseOffset: 3.4 }),
       createPredatorEye({ x: 480, y: 505, closedDuration: 5.8, openingDuration: 1.4, openDuration: 1.8, phaseOffset: 2.2 })
     ]
+  },
+  {
+    id: 2,
+    name: 'Level 2 — Split-Lane Ebb & Flood',
+    kicker: 'DUAL-TARGET CHALLENGE',
+    hint: 'Level 2: Dual-target split lanes! Ebb/Flood currents reverse every 10.5s — tighter ±3.8px tolerance',
+    targetCount: 16,
+    maxMissed: 5,
+    spawnInterval: 2.05,
+    tideSpeed: 98,
+    reversingEnabled: true,
+    tideInterval: 10.5,
+    lanes: [
+      { id: 0, label: 'UPPER CANOPY LANE', y: 240 },
+      { id: 1, label: 'LOWER ROOT LANE', y: 415 }
+    ],
+    createCalipers: () => [
+      createCaliper({ id: 0, lane: 0, x: 460, y: 240, width: 34, pigmentIndex: 0, tolerance: 3.8 }),
+      createCaliper({ id: 1, lane: 1, x: 560, y: 415, width: 54, pigmentIndex: 1, tolerance: 3.8 })
+    ],
+    createPredators: () => [
+      createPredatorEye({ x: 185, y: 125, closedDuration: 3.6, openingDuration: 1.15, openDuration: 2.1, phaseOffset: 0.4 }),
+      createPredatorEye({ x: 495, y: 118, closedDuration: 4.1, openingDuration: 1.15, openDuration: 2.0, phaseOffset: 2.1 }),
+      createPredatorEye({ x: 805, y: 130, closedDuration: 3.8, openingDuration: 1.15, openDuration: 2.2, phaseOffset: 1.3 }),
+      createPredatorEye({ x: 265, y: 525, closedDuration: 4.3, openingDuration: 1.15, openDuration: 2.0, phaseOffset: 3.0 }),
+      createPredatorEye({ x: 715, y: 520, closedDuration: 3.9, openingDuration: 1.15, openDuration: 2.1, phaseOffset: 0.9 })
+    ]
   }
 ];
 
