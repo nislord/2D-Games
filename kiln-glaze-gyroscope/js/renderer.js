@@ -69,6 +69,14 @@ export function drawKilnBackground(ctx, state) {
   lavaGrad.addColorStop(1, `rgba(255, 95, 25, ${0.55 * pulse})`);
   ctx.fillStyle = lavaGrad;
   ctx.fillRect(18, CANVAS_HEIGHT - 34, CANVAS_WIDTH - 36, 34);
+
+  // Jolt imminent telegraph border
+  if (state.phase === 'playing' && state.joltTimer <= 1.0) {
+    const warnAlpha = 0.22 + Math.abs(Math.sin(state.elapsed * 16)) * 0.35;
+    ctx.strokeStyle = `rgba(255, 77, 109, ${warnAlpha})`;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(21, HUD_HEIGHT + 3, CANVAS_WIDTH - 42, CANVAS_HEIGHT - HUD_HEIGHT - 6);
+  }
   ctx.restore();
 }
 

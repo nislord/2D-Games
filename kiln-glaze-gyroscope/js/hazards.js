@@ -67,7 +67,7 @@ export function updateThermalCracks(state, dt) {
   const unstabilizedRatio = gyroNodes.length
     ? (gyroNodes.length - stabilizedCount) / gyroNodes.length
     : 0;
-  const overwhelmRate = 1.6 + unstabilizedRatio * 3.1;
+  const overwhelmRate = 1.25 + unstabilizedRatio * 2.6;
   state.thermalOverwhelm = Math.min(
     THERMAL_OVERWHELM_LIMIT,
     state.thermalOverwhelm + overwhelmRate * dt
