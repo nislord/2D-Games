@@ -52,9 +52,11 @@ function startLevel(levelId, autoPlay = true) {
 
   if (autoPlay) {
     state.mode = 'playing';
+    btnStart.textContent = 'Enter Studio (Enter)';
     hideOverlay();
   } else {
     state.mode = 'title';
+    btnStart.textContent = 'Enter Studio (Enter)';
     showOverlay(
       'SCROLL PARCHMENT STUDIO',
       'INK-STROKE CLEPSYDRA',
@@ -118,6 +120,10 @@ function step(now) {
     } else if (state.timeLeft <= 0) {
       state.timeLeft = 0;
       handleLose('Time expired before all parchment gate seals could be opened.');
+    }
+
+    if (state.statusMessage) {
+      statusHint.textContent = state.statusMessage;
     }
   }
 
