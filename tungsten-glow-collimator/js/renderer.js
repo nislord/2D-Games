@@ -406,6 +406,15 @@ export function drawAnodes(ctx, state) {
     ctx.fillText(tag, an.x, an.y - an.radius - 8);
   }
   ctx.restore();
+  // Guided starter hint inside Level 1 chamber
+  if (state.level === 1 && state.mode === 'playing' && state.totalAlignedCount === 0) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(142, 247, 255, 0.72)';
+    ctx.font = '600 12px Segoe UI, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('TIP: Narrow slit with Q / Wheel until rays turn cyan, then rebound off angled bumpers into A & B.', PLAY_BOUNDS.left + 18, PLAY_BOUNDS.bottom - 14);
+    ctx.restore();
+  }
 }
 
 export function renderScene(ctx, state) {
