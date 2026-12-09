@@ -120,6 +120,22 @@ attachInput(canvas, state, {
   onNextOrReplay: () => startLevel(state.level === 1 ? 2 : 2),
 });
 
+function updateLiveStatusHint() {
+  if (state.mode !== 'playing') return;
+  const active = state.collimators[state.selectedCollimatorIndex];
+  if (!active) return;
+
+  if (state.overheatWarning) {
+    statusHint.textContent = 'ALERT: Beam hitting overheating glass anode — move or re-aim!';
+  } else if (state.filamentPower < 20) {
+    statusHint.textContent = 'Low filament power! Widen slit (E / Wheel down) to recharge cathode.';
+  } else if (active.slitWidth > 20) {
+    statusHint.textContent = `${active.id} selected — narrow slit (Q / Wheel up) to focus parallel rays`;
+  } else {
+    statusHint.textContent = `${active.id} focused (parallel) — rebound off angled bumpers into apertures`;
+  }
+}
+
 let lastTime = performance.now();
 
 function tick(now) {
@@ -135,6 +151,7 @@ function tick(now) {
     updateAnodes(state, dt);
     updateApertures(state, dt);
     updateSparks(state, dt);
+    updateLiveStatusHint();
 
     if (state.chamberHeat >= CHAMBER_HEAT_MAX) {
       triggerLose('Chamber thermal load hit 100% from striking glass anodes. Reposition sooner or widen slit while moving!');
