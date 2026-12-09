@@ -247,9 +247,84 @@ export function renderPartsAndParticles(ctx, state) {
   }
 }
 
+export function renderPredatorEyes(ctx, state) {
+  for (const eye of state.predators) {
+    ctx.save();
+    ctx.translate(eye.x, eye.y);
+
+    // Subtle gaze cone when open
+    if (eye.state === 'open') {
+      ctx.save();
+      ctx.rotate(eye.pupilAngle);
+      const cone = ctx.createLinearGradient(0, 0, 170, 0);
+      cone.addColorStop(0, eye.alertPulse > 0 ? 'rgba(255, 75, 92, 0.36)' : 'rgba(255, 212, 71, 0.18)');
+      cone.addColorStop(1, 'rgba(255, 75, 92, 0)');
+      ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(170, -42);
+      ctx.lineTo(170, 42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Camouflage leaf-pod socket
+    ctx.fillStyle = '#0d2b22';
+    ctx.strokeStyle = eye.state === 'open'
+      ? (eye.alertPulse > 0 ? '#ff4b5c' : '#ffd447')
+      : eye.state === 'opening' ? '#ffb703' : '#1e5244';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 26, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Eye opening
+    const openH = 12 * eye.openAmount;
+    if (openH > 0.6) {
+      ctx.fillStyle = eye.state === 'open' ? '#ffcf33' : '#d98a1e';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 19, openH, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tracking slit pupil
+      const px = Math.cos(eye.pupilAngle) * 5;
+      const py = Math.sin(eye.pupilAngle) * Math.min(3, openH * 0.4);
+      ctx.fillStyle = '#180508';
+      ctx.beginPath();
+      ctx.ellipse(px, py, 3.5, Math.max(2, openH * 0.85), 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Closed camouflaged slit
+      ctx.strokeStyle = '#2c6e5c';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-14, 0);
+      ctx.lineTo(14, 0);
+      ctx.stroke();
+    }
+
+    if (eye.state === 'opening') {
+      ctx.fillStyle = '#ffd447';
+      ctx.font = '800 10px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('WAKING', 0, -22);
+    } else if (eye.state === 'open') {
+      ctx.fillStyle = eye.alertPulse > 0 ? '#ff4b5c' : '#ffd447';
+      ctx.font = '800 10px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(eye.alertPulse > 0 ? 'SPOTTED!' : 'WATCHING', 0, -22);
+    }
+
+    ctx.restore();
+  }
+}
+
 export function renderScene(ctx, state, levelConfig) {
   renderBackground(ctx, state);
   renderVineTracks(ctx, state, levelConfig);
+  renderPredatorEyes(ctx, state);
   renderPartsAndParticles(ctx, state);
   renderCalipers(ctx, state);
 }
