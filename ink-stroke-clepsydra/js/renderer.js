@@ -214,10 +214,113 @@ function drawCentralPressureGauge(ctx) {
   ctx.restore();
 }
 
+function drawGatesAndSprites(ctx) {
+  for (const lane of state.lanes) {
+    const isActive = lane.index === state.activeLane;
+    const inTarget = isLaneInTargetBand(lane);
+    const gx = GATE_X;
+    const gy = lane.y - GATE_H / 2;
+
+    // Gate wooden/brass frame
+    ctx.fillStyle = lane.gateFlash > 0 ? '#f3b562' : '#3d2e1e';
+    ctx.strokeStyle = isActive ? '#d98a2b' : '#241a10';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(gx, gy, GATE_W, GATE_H, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Gate aperture glow
+    ctx.fillStyle = inTarget ? '#1e8472' : '#7b6852';
+    ctx.beginPath();
+    ctx.roundRect(gx + 10, lane.y - 26, GATE_W - 20, 52, 6);
+    ctx.fill();
+
+    // Target percentage range label on gate
+    const lowPct = Math.round(lane.targetBand[0] * 100);
+    const highPct = Math.round(lane.targetBand[1] * 100);
+    ctx.fillStyle = '#f9f1df';
+    ctx.font = '800 11px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('GATE', gx + GATE_W / 2, gy + 16);
+    ctx.fillStyle = inTarget ? '#a3f7e4' : '#f3d9b1';
+    ctx.fillText(`${lowPct}-${highPct}%`, gx + GATE_W / 2, gy + GATE_H - 9);
+  }
+
+  // Blotting ink spill sprites (Level 2)
+  for (const spill of state.spills) {
+    ctx.save();
+    ctx.translate(spill.x, spill.y);
+    ctx.fillStyle = spill.blocking ? 'rgba(22, 18, 15, 0.94)' : 'rgba(38, 32, 27, 0.72)';
+    ctx.beginPath();
+    const lobes = 10;
+    for (let i = 0; i <= lobes; i++) {
+      const a = (i / lobes) * Math.PI * 2;
+      const r = spill.radius + Math.sin(a * 3 + spill.wobble) * 5;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    if (spill.blocking) {
+      ctx.strokeStyle = '#c8372d';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = '#ffd4cf';
+      ctx.font = '800 10px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('INK SPILL', 0, 4);
+    }
+    ctx.restore();
+  }
+
+  // Seal projectiles
+  for (const proj of state.projectiles) {
+    ctx.save();
+    ctx.fillStyle = '#1e8472';
+    ctx.strokeStyle = '#f9f1df';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(proj.x, proj.y, proj.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Particles
+  for (const p of state.particles) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Seal stamps
+  for (const st of state.sealStamps) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, st.life);
+    ctx.strokeStyle = '#c8372d';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(st.x - 22, st.y - 12, 44, 24);
+    ctx.fillStyle = '#c8372d';
+    ctx.font = '900 11px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('SEALED', st.x, st.y + 4);
+    ctx.restore();
+  }
+}
+
 export function renderScene(ctx, drawHudFn) {
   ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
   drawParchmentStudio(ctx);
   drawClepsydras(ctx);
+  drawGatesAndSprites(ctx);
   drawCentralPressureGauge(ctx);
   if (drawHudFn) {
     drawHudFn(ctx);
