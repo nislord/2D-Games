@@ -91,7 +91,95 @@ export function renderVineTracks(ctx, state, levelConfig) {
   }
 }
 
+export function renderCalipers(ctx, state) {
+  state.calipers.forEach((cal, idx) => {
+    const isActive = idx === state.activeCaliperIndex;
+    const pigment = PIGMENTS[cal.pigmentIndex];
+    const halfW = cal.width * 0.5;
+
+    ctx.save();
+
+    // Active selection halo
+    if (isActive) {
+      ctx.strokeStyle = 'rgba(232, 255, 249, 0.5)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.roundRect(cal.x - 42, cal.y - 68, 84, 136, 14);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Caliper vertical vernier rail
+    ctx.fillStyle = '#183d34';
+    ctx.strokeStyle = isActive ? '#e8fff9' : '#357868';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(cal.x - 10, cal.y - 54, 20, 108, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Tolerance laser band between jaws
+    ctx.fillStyle = pigment.glow;
+    ctx.fillRect(cal.x - 14, cal.y - halfW, 28, cal.width);
+
+    // Exact tolerance brackets
+    ctx.strokeStyle = cal.flashTimer > 0 && cal.flashColor ? cal.flashColor : pigment.color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cal.x - 18, cal.y - halfW);
+    ctx.lineTo(cal.x + 18, cal.y - halfW);
+    ctx.moveTo(cal.x - 18, cal.y + halfW);
+    ctx.lineTo(cal.x + 18, cal.y + halfW);
+    ctx.stroke();
+
+    // Upper & lower vernier jaws
+    const drawJaw = (jawY, sign) => {
+      ctx.fillStyle = pigment.dark;
+      ctx.strokeStyle = pigment.color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cal.x - 20, jawY);
+      ctx.lineTo(cal.x + 20, jawY);
+      ctx.lineTo(cal.x + 12, jawY + sign * 14);
+      ctx.lineTo(cal.x - 12, jawY + sign * 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    };
+    drawJaw(cal.y - halfW, -1);
+    drawJaw(cal.y + halfW, 1);
+
+    // Pigment selector ring above caliper
+    const ringY = cal.y - 78;
+    PIGMENTS.forEach((p, pIdx) => {
+      const px = cal.x + (pIdx - 1) * 20;
+      const selected = pIdx === cal.pigmentIndex;
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = selected ? 1 : 0.35;
+      ctx.beginPath();
+      ctx.arc(px, ringY, selected ? 7 : 5, 0, Math.PI * 2);
+      ctx.fill();
+      if (selected) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    });
+    ctx.globalAlpha = 1;
+
+    // Width numeric readout
+    ctx.fillStyle = '#e8fff9';
+    ctx.font = '800 12px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${Math.round(cal.width)}px`, cal.x, cal.y + 72);
+
+    ctx.restore();
+  });
+}
+
 export function renderScene(ctx, state, levelConfig) {
   renderBackground(ctx, state);
   renderVineTracks(ctx, state, levelConfig);
+  renderCalipers(ctx, state);
 }
