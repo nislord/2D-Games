@@ -70,6 +70,14 @@ export function drawKilnBackground(ctx, state) {
   ctx.fillStyle = lavaGrad;
   ctx.fillRect(18, CANVAS_HEIGHT - 34, CANVAS_WIDTH - 36, 34);
 
+  // Ambient rising kiln sparks
+  for (let i = 0; i < 14; i++) {
+    const sx = 40 + ((i * 73) % (CANVAS_WIDTH - 80)) + Math.sin(state.elapsed * 1.4 + i) * 14;
+    const sy = CANVAS_HEIGHT - 20 - ((state.elapsed * (28 + (i % 5) * 7) + i * 47) % (CANVAS_HEIGHT - HUD_HEIGHT - 30));
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 190, 90, 0.35)' : 'rgba(255, 100, 40, 0.35)';
+    ctx.fillRect(sx, sy, 2.5, 2.5);
+  }
+
   // Jolt imminent telegraph border
   if (state.phase === 'playing' && state.joltTimer <= 1.0) {
     const warnAlpha = 0.22 + Math.abs(Math.sin(state.elapsed * 16)) * 0.35;

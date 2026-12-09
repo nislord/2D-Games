@@ -18,3 +18,8 @@ A complete, playable 2D pixel-art fantasy fishing game featuring:
 
 ## 2D Game 2: Forest Puzzle — Habitat Reconnect
 A 5-level 2D HTML5 Canvas/JS puzzle game with 3 playable characters, environmental switches, limited path budgeting, score/timer HUD, and win/lose states.
+
+## 2D Game 4: KILN-GLAZE GYROSCOPE
+A precession-driven 2D HTML5 Canvas/JS puzzle-action game set in pottery kiln chambers:
+- **Level 1**: Introductory kiln chamber with a two-node gyroscope, tilting platforms, external jolts, and no active thermal crack lines.
+- **Level 2**: High-pressure finale combining gyroscope precession with moving thermal crack lines and a 3-second trailing shadow hazard.
