@@ -78,6 +78,129 @@ export function drawLabBackground(ctx, state) {
   ctx.restore();
 }
 
+export function drawBafflesAndBumpers(ctx, state) {
+  // Opaque direct-ray baffles
+  ctx.save();
+  for (const bf of state.baffles) {
+    ctx.strokeStyle = '#33415c';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bf.x1, bf.y1);
+    ctx.lineTo(bf.x2, bf.y2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#627496';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(bf.x1, bf.y1);
+    ctx.lineTo(bf.x2, bf.y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+
+  // Angled bumper walls (reflective)
+  ctx.save();
+  for (const b of state.bumpers) {
+    const glow = b.flash > 0 ? 1 : 0.35;
+    ctx.shadowColor = COLORS.bumperGlow;
+    ctx.shadowBlur = b.flash > 0 ? 18 : 6;
+    ctx.strokeStyle = b.flash > 0 ? '#ffe599' : COLORS.bumperMetal;
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(b.x1, b.y1);
+    ctx.lineTo(b.x2, b.y2);
+    ctx.stroke();
+
+    // Inner tungsten-mirror edge
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = `rgba(255, 209, 102, ${glow})`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(b.x1, b.y1);
+    ctx.lineTo(b.x2, b.y2);
+    ctx.stroke();
+
+    // End caps
+    ctx.fillStyle = '#dbe7ff';
+    for (const pt of [[b.x1, b.y1], [b.x2, b.y2]]) {
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (b.label) {
+      const mx = (b.x1 + b.x2) * 0.5;
+      const my = (b.y1 + b.y2) * 0.5 - 12;
+      ctx.fillStyle = 'rgba(219, 231, 255, 0.65)';
+      ctx.font = '700 10px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(b.label, mx, my);
+    }
+  }
+  ctx.restore();
+}
+
+export function drawApertures(ctx, state) {
+  ctx.save();
+  for (const ap of state.apertures) {
+    const progress = ap.charge / 100;
+    const ringColor = ap.locked
+      ? COLORS.apertureLocked
+      : ap.indirectRays > 0
+      ? COLORS.apertureCharging
+      : COLORS.apertureIdle;
+
+    // Outer glow when charging or locked
+    if (ap.locked || ap.indirectRays > 0) {
+      ctx.shadowColor = ringColor;
+      ctx.shadowBlur = ap.locked ? 20 : 12;
+    }
+
+    // Outer aperture housing
+    ctx.strokeStyle = ringColor;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(ap.x, ap.y, ap.radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Charge arc
+    if (progress > 0) {
+      ctx.strokeStyle = ap.locked ? '#8effba' : '#8ef7ff';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(ap.x, ap.y, ap.radius + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+      ctx.stroke();
+    }
+
+    // Inner core
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = ap.locked ? 'rgba(72, 229, 141, 0.25)' : 'rgba(18, 28, 46, 0.85)';
+    ctx.beginPath();
+    ctx.arc(ap.x, ap.y, ap.radius - 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Label
+    ctx.fillStyle = ap.locked ? '#c9ffe0' : '#eef4ff';
+    ctx.font = '800 14px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ap.locked ? `${ap.label} ✓` : ap.label, ap.x, ap.y);
+
+    if (ap.directBlocked) {
+      ctx.fillStyle = '#ff6b81';
+      ctx.font = '700 10px Segoe UI, sans-serif';
+      ctx.fillText('BOUNCE ONLY', ap.x, ap.y + ap.radius + 16);
+    }
+  }
+  ctx.restore();
+}
+
 export function renderScene(ctx, state) {
   drawLabBackground(ctx, state);
+  drawBafflesAndBumpers(ctx, state);
+  drawApertures(ctx, state);
 }
