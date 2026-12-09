@@ -6,6 +6,7 @@ Play both games directly with separate links (GitHub Pages):
 - **2D Game 1 — FISHING FANTASY**: `https://nislord.github.io/2D-Games/fishing-fantasy/` ([`fishing-fantasy/index.html`](./fishing-fantasy/index.html))
 - **2D Game 2 — Forest Puzzle**: `https://nislord.github.io/2D-Games/forest-puzzle/` ([`forest-puzzle/index.html`](./forest-puzzle/index.html))
 - **2D Game 3 — POWER QUEST: THE LAST BATTERY**: `https://nislord.github.io/2D-Games/power-quest/` ([`power-quest/index.html`](./power-quest/index.html))
+- **2D Game 4 — KILN-GLAZE GYROSCOPE**: `https://nislord.github.io/2D-Games/kiln-glaze-gyroscope/` ([`kiln-glaze-gyroscope/index.html`](./kiln-glaze-gyroscope/index.html))
 
 ---
 
