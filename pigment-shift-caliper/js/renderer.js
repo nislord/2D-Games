@@ -49,6 +49,49 @@ export function renderBackground(ctx, state) {
   }
 }
 
+export function renderVineTracks(ctx, state, levelConfig) {
+  const dir = state.tide.direction;
+  const phase = state.tide.wavePhase;
+
+  for (const lane of levelConfig.lanes) {
+    // Main vine conduit band
+    ctx.save();
+    ctx.fillStyle = 'rgba(13, 44, 36, 0.72)';
+    ctx.strokeStyle = state.tide.telegraphActive ? '#ffd447' : '#246b5a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(24, lane.y - 44, CANVAS_W - 48, 88, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    // Animated tide current chevrons
+    ctx.strokeStyle = dir > 0 ? 'rgba(0, 245, 212, 0.28)' : 'rgba(255, 79, 216, 0.28)';
+    ctx.lineWidth = 2;
+    const step = 70;
+    const offset = ((phase * 28) % step + step) % step;
+    for (let x = 40 + offset; x < CANVAS_W - 45; x += step) {
+      ctx.beginPath();
+      if (dir > 0) {
+        ctx.moveTo(x - 8, lane.y - 12);
+        ctx.lineTo(x + 4, lane.y);
+        ctx.lineTo(x - 8, lane.y + 12);
+      } else {
+        ctx.moveTo(x + 8, lane.y - 12);
+        ctx.lineTo(x - 4, lane.y);
+        ctx.lineTo(x + 8, lane.y + 12);
+      }
+      ctx.stroke();
+    }
+
+    // Lane label
+    ctx.fillStyle = 'rgba(190, 235, 224, 0.55)';
+    ctx.font = '700 11px Segoe UI, sans-serif';
+    ctx.fillText(lane.label, 38, lane.y - 26);
+    ctx.restore();
+  }
+}
+
 export function renderScene(ctx, state, levelConfig) {
   renderBackground(ctx, state);
+  renderVineTracks(ctx, state, levelConfig);
 }
