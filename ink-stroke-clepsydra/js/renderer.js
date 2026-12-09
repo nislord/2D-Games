@@ -160,10 +160,65 @@ function drawClepsydras(ctx) {
   }
 }
 
+function drawCentralPressureGauge(ctx) {
+  const gx = CANVAS_W / 2;
+  const gy = 114;
+  const radius = 34;
+  const ratio = Math.max(0, Math.min(1, state.pressure / state.pressureCritical));
+  const isDanger = ratio >= 0.78;
+
+  // Brass housing
+  ctx.save();
+  ctx.fillStyle = '#f9f1df';
+  ctx.strokeStyle = isDanger && Math.sin(state.elapsed * 14) > 0 ? '#c8372d' : '#3c2c1e';
+  ctx.lineWidth = isDanger ? 4 : 3;
+  ctx.beginPath();
+  ctx.arc(gx, gy, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Safe arc and critical redline zone
+  const startAng = Math.PI * 0.75;
+  const endAng = Math.PI * 2.25;
+  const redStart = startAng + (endAng - startAng) * 0.78;
+
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#d8c59e';
+  ctx.beginPath();
+  ctx.arc(gx, gy, radius - 7, startAng, redStart);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#c8372d';
+  ctx.beginPath();
+  ctx.arc(gx, gy, radius - 7, redStart, endAng);
+  ctx.stroke();
+
+  // Needle
+  const needleAng = startAng + (endAng - startAng) * ratio;
+  ctx.strokeStyle = isDanger ? '#c8372d' : '#1b1713';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(gx, gy);
+  ctx.lineTo(gx + Math.cos(needleAng) * (radius - 10), gy + Math.sin(needleAng) * (radius - 10));
+  ctx.stroke();
+
+  ctx.fillStyle = '#3c2c1e';
+  ctx.beginPath();
+  ctx.arc(gx, gy, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = isDanger ? '#c8372d' : '#3d2e1e';
+  ctx.font = '800 11px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`PRESSURE ${Math.round(state.pressure)}%`, gx, gy + radius + 15);
+  ctx.restore();
+}
+
 export function renderScene(ctx, drawHudFn) {
   ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
   drawParchmentStudio(ctx);
   drawClepsydras(ctx);
+  drawCentralPressureGauge(ctx);
   if (drawHudFn) {
     drawHudFn(ctx);
   }
