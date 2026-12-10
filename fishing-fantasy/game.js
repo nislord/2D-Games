@@ -210,7 +210,7 @@ function initSwimmers() {
       vy: (Math.random() - 0.5) * 14,
       speed: (c.swimSpeed * 0.35) * (0.8 + Math.random() * 0.4),
       phase: Math.random() * Math.PI * 2,
-      isSecret: Boolean(c.isSpecial)
+      isSecret: false
     });
   }
 }
@@ -592,19 +592,13 @@ function finishCatchSuccess() {
   const loc = LOCATION_BY_ID[state.currentLocation];
   const isNewDiscovery = !state.collection[c.id];
   const isSecret = c.rarity === 'Secret';
-  const isSpecialCatch = Boolean(c.isSpecial);
 
   runtime.phase = 'jumping';
   runtime.jumpTimer = 0;
   runtime.lastCaughtCreature = c;
-  spawnSplash(runtime.bobberX, WATER_Y, isSpecialCatch ? 32 : 20);
+  spawnSplash(runtime.bobberX, WATER_Y, 20);
 
-  if (isSpecialCatch) {
-    SFX.playSecret();
-    runtime.screenFlash = 1.0;
-    runtime.screenFlashColor = '#7df9ff';
-    spawnRipple(runtime.bobberX, runtime.viewMode === 'top' ? runtime.targetY : WATER_Y);
-  } else if (isSecret) {
+  if (isSecret) {
     SFX.playSecret();
     runtime.screenFlash = 1.0;
     runtime.screenFlashColor = '#7df9ff';
@@ -669,9 +663,7 @@ function finishCatchSuccess() {
     foundBuff = grantRandomFishingBuff();
   }
 
-  if (isSpecialCatch) {
-    showDiscoveryToast(c, '🦁 POND 1 SPECIAL WHITE LION!', true);
-  } else if (isSecret) {
+  if (isSecret) {
     showDiscoveryToast(c, '0.5% HIDDEN POND SPIRIT!', true);
   } else if (c.rarity === 'Legendary' || quality === 'Legendary') {
     showDiscoveryToast(c, 'LEGENDARY CATCH!', false);
@@ -1210,19 +1202,11 @@ function renderTopDownScene() {
   }
   drawAmbientParticles(th.ambientType);
 
-  // Jumping caught creature (clean, smooth glow for Sharubhai)
+  // Jumping caught creature
   if (runtime.phase === 'jumping' && runtime.lastCaughtCreature) {
     const t = Math.min(1, runtime.jumpTimer / runtime.jumpDuration);
     const jx = runtime.bobberX + (60 - runtime.bobberX) * t * 0.4;
     const jy = runtime.bobberY - Math.sin(t * Math.PI) * 34;
-    if (runtime.lastCaughtCreature.isSpecial) {
-      ctx.save();
-      ctx.fillStyle = `rgba(125, 249, 255, ${(0.35 * (1 - t)).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(Math.round(jx), Math.round(jy), 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
     const sprite = getCreatureSprite(runtime.lastCaughtCreature.id, animFrame, false);
     ctx.drawImage(sprite, Math.round(jx - 12), Math.round(jy - 12), 24, 24);
   }

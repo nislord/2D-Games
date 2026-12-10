@@ -61,15 +61,14 @@ const CREATURES = [
     id: 'sharubhai_lion',
     name: 'Sharubhai (White Lion)',
     rarity: 'Common',
-    isSpecial: true,
-    difficulty: 1.5,
-    catchPoints: 12,
-    biteMin: 0.9,
-    biteMax: 1.8,
-    xp: 35,
-    catchBonus: 4,
-    sellPrice: 14,
-    desc: 'Pond 1 Special White Lion! Easy to catch with a clean silver-cyan glow!',
+    difficulty: 2.4,
+    catchPoints: 24,
+    biteMin: 1.3,
+    biteMax: 2.7,
+    xp: 26,
+    catchBonus: 1,
+    sellPrice: 8,
+    desc: 'The iconic White Lion of Fairy Forest Pond!',
     swimSpeed: 34
   },
   {
@@ -736,20 +735,6 @@ function getAnyCreature(id) {
 }
 
 function getFishEncounterWeight(creature, fishLv, luckBonus = 0, loc = null) {
-  // Per-fish rarity scaling driven by THIS fish's own Fish Level (1..16+)
-  const t = Math.min(1, Math.max(0, (fishLv - 1) / 15));
-  let w;
-  if (creature.rarity === 'Common') {
-    w = Math.max(15, 80 - 60 * t - luckBonus * 14);
-  } else if (creature.rarity === 'Rare') {
-    w = 16 + 28 * t + luckBonus * 12;
-  } else if (creature.rarity === 'Epic') {
-    w = 4 + 26 * t + luckBonus * 10;
-  } else {
-    w = 1 + 12 * t + luckBonus * 6;
-  }
-  if (loc && loc.rarityBonus && loc.rarityBonus[creature.rarity]) {
-    w *= loc.rarityBonus[creature.rarity];
-  }
-  return w;
+  // Equal encounter chance for every fish in the pond!
+  return 100;
 }
