@@ -58,6 +58,20 @@ const CREATURES = [
     swimSpeed: 30
   },
   {
+    id: 'sharubhai_lion',
+    name: 'Sharubhai (White Lion)',
+    rarity: 'Common',
+    difficulty: 2.6,
+    catchPoints: 26,
+    biteMin: 1.4,
+    biteMax: 2.9,
+    xp: 28,
+    catchBonus: 2,
+    sellPrice: 10,
+    desc: 'The iconic White Lion of Fairy Forest Pond with a roaring silver mane!',
+    swimSpeed: 36
+  },
+  {
     id: 'jelly_spirit',
     name: 'Thaluke Buluke Thakalai',
     rarity: 'Rare',
@@ -261,7 +275,7 @@ const LOCATIONS = [
     rarityBonus: { Common: 1.1 },
     specialtyLabel: 'Easy Commons (-20% catch pts)',
     description: 'Magical forest with glowing plants, fireflies, and gentle fairy creatures.',
-    creatures: ['fairy_fish', 'mushroom_fish', 'jelly_spirit', 'bee_fish'],
+    creatures: ['fairy_fish', 'mushroom_fish', 'sharubhai_lion', 'jelly_spirit', 'bee_fish'],
     returningId: 'bee_fish',
     pondRect: { x: 64, y: 26, w: 220, h: 126 },
     rocks: [[72, 22, 14, 10], [270, 30, 16, 12], [180, 144, 18, 10], [264, 134, 14, 11]],
@@ -607,7 +621,7 @@ const HIDDEN_CREATURES = [
   {
     id: 'hidden_prism_wisp',
     pondId: 'fairy_pond',
-    name: 'Sharubhai (White Lion)',
+    name: 'Bobrito Bandito',
     rarity: 'Secret',
     catchPoints: 65,
     biteMin: 1.2,
@@ -615,7 +629,7 @@ const HIDDEN_CREATURES = [
     xp: 600,
     catchBonus: 80,
     sellPrice: 400,
-    desc: 'The legendary 0.5% White Lion of Fairy Forest Pond with a roaring silver mane!',
+    desc: 'A 0.5% secret beaver gangster wearing a fedora and shades!',
     swimSpeed: 72
   },
   {

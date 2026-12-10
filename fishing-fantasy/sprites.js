@@ -248,22 +248,28 @@ function drawCreaturePixels(ctx, id, frame = 0) {
       px(ctx, 12, 7, '#111111', 1, 2);
       break;
     }
-    case 'hidden_prism_wisp': {
-      // Sharubhai (White Lion with Animated Flowing Silver-White Mane & Tail!)
-      // Flowing white mane (animates size slightly with b)
+    case 'sharubhai_lion': {
+      // Sharubhai (Common White Lion of Lake 1 with Animated Flowing Silver-White Mane & Tail!)
       px(ctx, 9 - b, 3, '#e2eafc', 8 + b, 9);
       px(ctx, 10, 2, '#ffffff', 6, 10);
-      // White lion body & legs
       px(ctx, 4, 8, '#f8f9fa', 7, 5);
       px(ctx, 4, 13 + b, '#edf2fb', 2, 3);
       px(ctx, 9, 13 + (1 - b), '#edf2fb', 2, 3);
-      // Animated tail
       px(ctx, 2, 7 + b, '#dee2e6', 2, 3);
       px(ctx, 1, 6 + b, '#7df9ff', 2, 2);
-      // Fierce glowing cyan/gold eyes & roar mouth
       px(ctx, 12, 6, '#00f5d4', 2, 2);
       px(ctx, 15, 6, '#00f5d4', 2, 2);
       px(ctx, 13, 9 + b, '#ff4d6d', 2, 2);
+      break;
+    }
+    case 'hidden_prism_wisp': {
+      // Bobrito Bandito (Beaver Gangster with Fedora Hat & Shades!)
+      px(ctx, 5, 3 + b, '#212529', 10, 2);
+      px(ctx, 7, 1 + b, '#343a40', 6, 2);
+      px(ctx, 5, 5, '#7f5539', 10, 9);
+      px(ctx, 7, 10, '#ede0d4', 6, 3);
+      px(ctx, 2, 9 + b, '#5c3a21', 3, 4);
+      px(ctx, 7, 7, '#111111', 6, 2);
       break;
     }
     case 'hidden_royal_jelly': {
