@@ -188,17 +188,22 @@ const runtime = {
 
 function initSwimmers() {
   const loc = LOCATION_BY_ID[state.currentLocation];
+  const pr = loc.pondRect || { x: 58, y: 18, w: 244, h: 144 };
+  const minX = Math.max(78, pr.x + 14);
+  const maxX = pr.x + pr.w - 14;
+  const minY = pr.y + 14;
+  const maxY = pr.y + pr.h - 14;
   runtime.swimmers = [];
   for (let i = 0; i < 6; i++) {
     const cid = loc.creatures[i % loc.creatures.length];
     const c = CREATURE_BY_ID[cid];
     const dir = Math.random() < 0.5 ? 1 : -1;
     const baseY = runtime.viewMode === 'top'
-      ? 34 + Math.random() * 114
+      ? minY + Math.random() * Math.max(10, maxY - minY)
       : WATER_Y + 14 + Math.random() * 54;
     runtime.swimmers.push({
       id: cid,
-      x: 90 + Math.random() * 200,
+      x: minX + Math.random() * Math.max(10, maxX - minX),
       baseY,
       y: baseY,
       dir,
@@ -752,23 +757,29 @@ function updateWorld(dt) {
     if (p.y > WATER_Y - 2) p.y = 2;
   }
 
-  // Swimmers
+  // Swimmers (strictly bounded inside current pondRect)
+  const pr = curLoc.pondRect || { x: 58, y: 18, w: 244, h: 144 };
+  const sMinX = Math.max(78, pr.x + 14);
+  const sMaxX = pr.x + pr.w - 14;
+  const sMinY = pr.y + 14;
+  const sMaxY = pr.y + pr.h - 14;
+
   for (const s of runtime.swimmers) {
     s.x += s.dir * s.speed * dt;
     s.phase += dt * 3;
     if (runtime.viewMode === 'top') {
       s.baseY += (s.vy || 0) * dt;
-      if (s.baseY < 28) { s.baseY = 28; s.vy = Math.abs(s.vy || 8); }
-      if (s.baseY > 152) { s.baseY = 152; s.vy = -Math.abs(s.vy || 8); }
-      s.y = s.baseY + Math.sin(s.phase) * 2;
+      if (s.baseY < sMinY) { s.baseY = sMinY; s.vy = Math.abs(s.vy || 8); }
+      if (s.baseY > sMaxY) { s.baseY = sMaxY; s.vy = -Math.abs(s.vy || 8); }
+      s.y = Math.max(pr.y + 11, Math.min(pr.y + pr.h - 11, s.baseY + Math.sin(s.phase) * 2));
     } else {
       s.y = s.baseY + Math.sin(s.phase) * 3;
     }
-    if (s.x < 78) {
-      s.x = 78;
+    if (s.x < sMinX) {
+      s.x = sMinX;
       s.dir = 1;
-    } else if (s.x > CANVAS_W - 22) {
-      s.x = CANVAS_W - 22;
+    } else if (s.x > sMaxX) {
+      s.x = sMaxX;
       s.dir = -1;
     }
   }
@@ -799,9 +810,11 @@ function updateWorld(dt) {
   if (!runtime.treasureBubble) {
     runtime.treasureSpawnTimer -= dt;
     if (runtime.treasureSpawnTimer <= 0) {
-      const ty = runtime.viewMode === 'top' ? 35 + Math.random() * 110 : WATER_Y - 2;
+      const ty = runtime.viewMode === 'top'
+        ? (pr.y + 16) + Math.random() * Math.max(10, pr.h - 32)
+        : WATER_Y - 2;
       runtime.treasureBubble = {
-        x: 110 + Math.random() * 175,
+        x: (pr.x + 20) + Math.random() * Math.max(10, pr.w - 40),
         baseY: ty,
         y: ty,
         phase: Math.random() * Math.PI * 2,
