@@ -1,4 +1,4 @@
-// Upgraded 20x20 Pixel-Art Sprite Generator for all 15 imaginary creatures in FISHING FANTASY
+// 20x20 Pixel-Art Brain-Rot Character Sprite Generator for FISHING FANTASY
 
 const SPRITE_CACHE = {};
 
@@ -17,7 +17,7 @@ function px(ctx, x, y, color, w = 1, h = 1) {
   ctx.fillRect(x, y, w, h);
 }
 
-function addOutline(ctx, w, h, outlineColor = '#0c1021') {
+function addOutline(ctx, w, h, outlineColor = '#0b0e1c') {
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
   const toOutline = [];
@@ -49,295 +49,262 @@ function drawCreaturePixels(ctx, id, frame = 0) {
   const b = frame % 2;
   switch (id) {
     case 'fairy_fish': {
-      // Iridescent fairy wings
-      px(ctx, 7, 3 + b, '#a6f6ff', 4, 3);
-      px(ctx, 8, 2 + b, '#ffffff', 3, 2);
-      px(ctx, 6, 4 + b, '#7ce8ff', 2, 2);
-      // Shimmering body + belly highlight
-      px(ctx, 5, 7, '#ff6ec7', 9, 6);
-      px(ctx, 6, 8, '#ff9be0', 7, 3);
-      px(ctx, 4, 8, '#ff4fb8', 2, 4);
-      px(ctx, 14, 8, '#ffb8ea', 2, 4);
-      // Ribbon tail
-      px(ctx, 2, 7 + b, '#9deeff', 2, 2);
-      px(ctx, 2, 11 - b, '#9deeff', 2, 2);
-      px(ctx, 1, 6 + b, '#ffffff', 1, 1);
-      // Eye & magic dust
-      px(ctx, 13, 8, '#1a0e2e', 2, 2);
-      px(ctx, 13, 8, '#ffffff', 1, 1);
-      px(ctx, 8, 10, '#ffe77a', 2, 1);
-      break;
-    }
-    case 'bee_fish': {
-      // Translucent wings
-      px(ctx, 8, 2 + b, '#e6fbff', 4, 3);
-      px(ctx, 9, 3 + b, '#b8ecff', 3, 2);
-      // Plump striped body
-      px(ctx, 5, 6, '#ffd629', 10, 7);
-      px(ctx, 6, 7, '#ffe869', 8, 2);
-      px(ctx, 7, 6, '#231b15', 2, 7);
-      px(ctx, 11, 6, '#231b15', 2, 7);
-      // Stinger tail
-      px(ctx, 3, 8, '#231b15', 2, 3);
-      px(ctx, 1, 9, '#ffe26a', 2, 1);
-      // Cute rosy cheek & eye
-      px(ctx, 14, 8, '#111111', 2, 2);
-      px(ctx, 14, 8, '#ffffff', 1, 1);
-      px(ctx, 13, 11, '#ff7b89', 2, 1);
-      break;
-    }
-    case 'snake_fish': {
-      const y1 = b;
-      const y2 = 1 - b;
-      px(ctx, 2, 9 + y1, '#248a41', 3, 3);
-      px(ctx, 5, 7 + y2, '#35b85a', 3, 4);
-      px(ctx, 8, 9 + y1, '#248a41', 3, 4);
-      px(ctx, 11, 7 + y2, '#4ee075', 3, 4);
-      px(ctx, 14, 7 + y2, '#7aff99', 4, 5);
-      // Belly & dorsal spots
-      px(ctx, 6, 8 + y2, '#aaffbd', 1, 1);
-      px(ctx, 12, 8 + y2, '#aaffbd', 1, 1);
-      // Eye & forked tongue
-      px(ctx, 16, 8 + y2, '#111111', 1, 2);
-      px(ctx, 18, 10 + y2, '#ff3d5a', 2, 1);
-      break;
-    }
-    case 'ghost_fish': {
-      ctx.globalAlpha = 0.84;
-      px(ctx, 6, 5, '#d4f6ff', 9, 8);
-      px(ctx, 5, 6, '#b3ebff', 11, 6);
-      px(ctx, 8, 6, '#ffffff', 5, 2);
-      // Wispy spectral tail
-      px(ctx, 3, 6 + b, '#8fd8ff', 2, 2);
-      px(ctx, 2, 9, '#74c6f2', 3, 2);
-      px(ctx, 3, 12 - b, '#8fd8ff', 2, 2);
-      ctx.globalAlpha = 1;
-      // Hollow glowing eyes
-      px(ctx, 13, 7, '#152038', 2, 3);
-      px(ctx, 13, 8, '#7df9ff', 1, 1);
-      px(ctx, 10, 10, '#152038', 2, 1);
+      // Manga Manjula (Golden-Orange Mango with leaf & goofy face)
+      px(ctx, 9, 2 + b, '#38b000', 4, 2);
+      px(ctx, 10, 4, '#2d6a4f', 2, 2);
+      px(ctx, 6, 5, '#ff9e00', 8, 10);
+      px(ctx, 5, 7, '#ff7b00', 10, 6);
+      px(ctx, 8, 15, '#ff6d00', 5, 2);
+      px(ctx, 7, 7, '#ffd166', 3, 4);
+      // Goofy brain-rot eyes & grin
+      px(ctx, 8, 8, '#ffffff', 2, 2);
+      px(ctx, 12, 8, '#ffffff', 2, 2);
+      px(ctx, 9, 9, '#111111', 1, 1);
+      px(ctx, 12, 9, '#111111', 1, 1);
+      px(ctx, 9, 12, '#7a2e00', 4, 1);
       break;
     }
     case 'mushroom_fish': {
-      // Spotted dome cap
-      px(ctx, 4, 4, '#e63946', 12, 5);
-      px(ctx, 6, 2, '#ff4d5a', 8, 2);
-      // White spots
-      px(ctx, 6, 4, '#ffffff', 2, 2);
-      px(ctx, 11, 3, '#ffffff', 2, 2);
-      px(ctx, 14, 6, '#ffffff', 1, 1);
-      // Stem body & glowing fins
-      px(ctx, 6, 9, '#f5e6cc', 8, 6);
-      px(ctx, 7, 10, '#fff4e0', 6, 3);
-      px(ctx, 3, 10 + b, '#ffbe6b', 3, 3);
-      px(ctx, 14, 10 + b, '#ffbe6b', 3, 3);
-      // Eyes
-      px(ctx, 8, 10, '#2b1d1d', 1, 2);
-      px(ctx, 11, 10, '#2b1d1d', 1, 2);
-      break;
-    }
-    case 'candy_fish': {
-      // Wrapper fins
-      px(ctx, 2, 6 + b, '#ff70a6', 3, 2);
-      px(ctx, 2, 11 - b, '#70d6ff', 3, 2);
-      px(ctx, 4, 8, '#ffd670', 2, 3);
-      // Swirled candy body
-      px(ctx, 6, 6, '#ff70a6', 3, 7);
-      px(ctx, 9, 6, '#ffffff', 2, 7);
-      px(ctx, 11, 6, '#70d6ff', 3, 7);
-      px(ctx, 14, 7, '#ff9770', 3, 5);
-      px(ctx, 8, 7, '#ffe680', 6, 1);
-      // Eye
-      px(ctx, 15, 8, '#241529', 1, 2);
-      px(ctx, 15, 8, '#ffffff', 1, 1);
-      break;
-    }
-    case 'skull_fish': {
-      // Ribbed dark body
-      px(ctx, 3, 7 + b, '#342e47', 2, 5);
-      px(ctx, 5, 7, '#4c4266', 6, 5);
-      px(ctx, 6, 8, '#c2bbd9', 1, 3);
-      px(ctx, 8, 8, '#c2bbd9', 1, 3);
-      // Detailed skull head
-      px(ctx, 11, 5, '#f2f0e6', 7, 8);
-      px(ctx, 12, 13, '#d4d0c1', 5, 1);
-      // Glowing crimson sockets
-      px(ctx, 13, 7, '#1a0c14', 2, 2);
-      px(ctx, 16, 7, '#1a0c14', 2, 2);
-      px(ctx, 13, 7, '#ff2e4c', 1, 1);
-      px(ctx, 16, 7, '#ff2e4c', 1, 1);
-      break;
-    }
-    case 'lava_fish': {
-      // Obsidian armor
-      px(ctx, 5, 6, '#2e1818', 10, 7);
-      px(ctx, 15, 7, '#422222', 3, 5);
-      // Glowing molten veins
-      px(ctx, 6, 8, '#ff6a00', 3, 2);
-      px(ctx, 9, 7, '#ffd000', 3, 3);
-      px(ctx, 12, 9, '#ff4500', 3, 2);
-      // Flame dorsal & tail
-      px(ctx, 2, 6 + b, '#ff5500', 3, 2);
-      px(ctx, 2, 11 - b, '#ffaa00', 3, 2);
-      px(ctx, 8, 3, '#ff7700', 4, 3);
-      px(ctx, 9, 2, '#ffe066', 2, 1);
-      // Glowing eye
-      px(ctx, 15, 8, '#ffee55', 2, 2);
-      break;
-    }
-    case 'crystal_fish': {
-      // Jutting crystal shards
-      px(ctx, 8, 2, '#99f3ff', 2, 4);
-      px(ctx, 11, 3, '#c48aff', 2, 3);
-      px(ctx, 9, 13, '#99f3ff', 2, 4);
-      // Faceted body
-      px(ctx, 5, 6, '#4ad6ff', 10, 7);
-      px(ctx, 7, 7, '#e0fcff', 5, 4);
-      px(ctx, 15, 7, '#87efff', 3, 5);
-      // Prism tail
-      px(ctx, 2, 6 + b, '#b57aff', 3, 3);
-      px(ctx, 2, 10 - b, '#70e1ff', 3, 3);
-      px(ctx, 15, 8, '#112244', 1, 2);
-      break;
-    }
-    case 'dragon_fish': {
-      // Golden horns & dorsal crest
-      px(ctx, 12, 2, '#ffd447', 2, 4);
-      px(ctx, 9, 4, '#ff5436', 2, 2);
-      px(ctx, 6, 4, '#ff5436', 2, 2);
-      // Crimson scaled body & gold belly
-      px(ctx, 5, 6, '#b81d24', 11, 7);
-      px(ctx, 7, 11, '#f4a261', 8, 2);
-      // Whiskers & snout
-      px(ctx, 16, 7, '#d62828', 2, 4);
-      px(ctx, 17, 11, '#ffd447', 2, 1);
-      // Fiery tail
-      px(ctx, 2, 6 + b, '#e63946', 3, 2);
-      px(ctx, 3, 8, '#ffd447', 2, 3);
-      px(ctx, 2, 11 - b, '#e63946', 3, 2);
-      // Fierce gold eye
-      px(ctx, 15, 7, '#ffe066', 2, 2);
+      // Thenga Thenandal (Hairy Brown Coconut with white milk-crack & goofy grin)
+      px(ctx, 5, 4 + b, '#5c3a21', 10, 11);
+      px(ctx, 4, 6 + b, '#4a2e1a', 12, 7);
+      px(ctx, 7, 5 + b, '#7f5539', 6, 3);
+      // White coconut crack & tuft
+      px(ctx, 9, 2 + b, '#6f4518', 2, 2);
+      px(ctx, 6, 11 + b, '#f8f9fa', 8, 2);
+      // Big eyes
+      px(ctx, 7, 8 + b, '#ffffff', 2, 2);
+      px(ctx, 11, 8 + b, '#ffffff', 2, 2);
+      px(ctx, 8, 9 + b, '#111111', 1, 1);
+      px(ctx, 12, 9 + b, '#111111', 1, 1);
       break;
     }
     case 'jelly_spirit': {
-      // Luminous bell dome
-      px(ctx, 5, 4 + b, '#b37dff', 10, 6);
-      px(ctx, 6, 2 + b, '#e2b8ff', 8, 3);
-      px(ctx, 8, 5 + b, '#8cf5ff', 4, 2);
-      // Flowing tentacles
-      px(ctx, 5, 10 + b, '#72efdd', 2, 6);
-      px(ctx, 9, 10 + (1 - b), '#c77dff', 2, 7);
-      px(ctx, 13, 10 + b, '#72efdd', 2, 6);
+      // Thaluke Buluke Thakalai (Glossy Red Tomato with green stem)
+      px(ctx, 9, 2 + b, '#2b9348', 2, 3);
+      px(ctx, 7, 3 + b, '#55a630', 6, 2);
+      px(ctx, 5, 5, '#e63946', 10, 10);
+      px(ctx, 4, 7, '#d62828', 12, 6);
+      px(ctx, 6, 7, '#ff758f', 3, 3);
+      px(ctx, 8, 9, '#111111', 2, 2);
+      px(ctx, 12, 9, '#111111', 2, 2);
+      px(ctx, 8, 9, '#ffffff', 1, 1);
+      px(ctx, 12, 9, '#ffffff', 1, 1);
+      px(ctx, 9, 12, '#660708', 4, 2);
+      break;
+    }
+    case 'bee_fish': {
+      // Minnel Minike Berry (Glowing Red Strawberry with yellow seeds & green cap)
+      px(ctx, 7, 3 + b, '#38b000', 6, 2);
+      px(ctx, 5, 5, '#ff1e56', 10, 6);
+      px(ctx, 6, 11, '#e61c4d', 8, 3);
+      px(ctx, 8, 14, '#c9184a', 4, 2);
+      // Seeds
+      px(ctx, 7, 7, '#ffe66d', 1, 1);
+      px(ctx, 12, 7, '#ffe66d', 1, 1);
+      px(ctx, 10, 12, '#ffe66d', 1, 1);
       // Eyes
-      px(ctx, 7, 7 + b, '#1d1136', 1, 2);
-      px(ctx, 11, 7 + b, '#1d1136', 1, 2);
-      break;
-    }
-    case 'electric_eel_monster': {
-      const s = b;
-      px(ctx, 2, 8 + s, '#184e77', 4, 4);
-      px(ctx, 6, 7 + (1 - s), '#1e6091', 4, 4);
-      px(ctx, 10, 8 + s, '#184e77', 4, 4);
-      px(ctx, 14, 7 + s, '#168aad', 4, 5);
-      // Crackling arcs
-      px(ctx, 4, 5, '#ffe600', 3, 1);
-      px(ctx, 8, 12, '#ffe600', 3, 1);
-      px(ctx, 12, 4, '#99ffea', 3, 1);
-      px(ctx, 16, 8 + s, '#ffe600', 1, 2);
-      break;
-    }
-    case 'moon_fish': {
-      // Crescent moon body
-      px(ctx, 6, 3, '#4c599e', 7, 13);
-      px(ctx, 4, 6, '#7383d9', 3, 7);
-      px(ctx, 13, 5, '#29305c', 3, 9);
-      // Glowing moon horns & starlight core
-      px(ctx, 8, 4, '#fff199', 4, 2);
-      px(ctx, 8, 13, '#fff199', 4, 2);
-      px(ctx, 7, 8, '#d9f2ff', 3, 3);
-      // Tail
-      px(ctx, 2, 7 + b, '#fff199', 2, 5);
+      px(ctx, 8, 8, '#ffffff', 2, 2);
       px(ctx, 11, 8, '#ffffff', 2, 2);
+      px(ctx, 9, 9, '#111111', 1, 1);
+      px(ctx, 12, 9, '#111111', 1, 1);
+      break;
+    }
+    case 'candy_fish': {
+      // Pavapata Pavaka (Bumpy Green Bitter Gourd)
+      px(ctx, 3, 7 + b, '#2d6a4f', 14, 6);
+      px(ctx, 5, 5 + b, '#40916c', 10, 10);
+      // Bumps
+      px(ctx, 6, 4 + b, '#52b788', 2, 2);
+      px(ctx, 10, 4 + b, '#52b788', 2, 2);
+      px(ctx, 8, 14 + b, '#52b788', 3, 2);
+      // Sour eyes & squiggly mouth
+      px(ctx, 7, 8 + b, '#ffffff', 2, 2);
+      px(ctx, 11, 8 + b, '#ffffff', 2, 2);
+      px(ctx, 8, 9 + b, '#111111', 1, 1);
+      px(ctx, 12, 9 + b, '#111111', 1, 1);
+      px(ctx, 8, 12 + b, '#1b4332', 4, 1);
+      break;
+    }
+    case 'snake_fish': {
+      // Veramani Vengayam (Layered Purple Onion with green sprout)
+      px(ctx, 9, 1 + b, '#52b788', 2, 4);
+      px(ctx, 6, 5, '#9d4edd', 8, 10);
+      px(ctx, 5, 7, '#7b2cbf', 10, 7);
+      px(ctx, 7, 6, '#e0aaff', 2, 7);
+      px(ctx, 11, 6, '#c77dff', 2, 7);
+      // Crying eyes
+      px(ctx, 8, 9, '#111111', 1, 2);
+      px(ctx, 12, 9, '#111111', 1, 2);
+      px(ctx, 8, 11, '#7df9ff', 1, 2);
+      px(ctx, 12, 11, '#7df9ff', 1, 2);
+      break;
+    }
+    case 'ghost_fish': {
+      // Uruchuvecha Urula (Peeled Golden-Tan Potato)
+      px(ctx, 5, 5 + b, '#ddb892', 10, 9);
+      px(ctx, 4, 7 + b, '#b08968', 12, 6);
+      px(ctx, 7, 6 + b, '#ede0d4', 4, 3);
+      px(ctx, 8, 9 + b, '#111111', 2, 2);
+      px(ctx, 12, 9 + b, '#111111', 2, 2);
+      px(ctx, 9, 12 + b, '#7f5539', 3, 1);
+      break;
+    }
+    case 'skull_fish': {
+      // Croissantino Bombardiro (Golden Croissant with Aviator Goggles & Propeller!)
+      px(ctx, 9, 2 + b, '#d90429', 4, 1);
+      px(ctx, 10, 3 + b, '#adb5bd', 2, 2);
+      px(ctx, 4, 7, '#f4a261', 12, 6);
+      px(ctx, 6, 5, '#e76f51', 8, 3);
+      px(ctx, 2, 10, '#e9c46a', 3, 3);
+      px(ctx, 15, 10, '#e9c46a', 3, 3);
+      // Aviator goggles
+      px(ctx, 6, 8, '#1d3557', 3, 3);
+      px(ctx, 11, 8, '#1d3557', 3, 3);
+      px(ctx, 7, 9, '#a8dadc', 2, 1);
+      px(ctx, 12, 9, '#a8dadc', 2, 1);
       break;
     }
     case 'shadow_serpent': {
-      const y1 = b;
-      const y2 = 1 - b;
-      px(ctx, 2, 9 + y1, '#240b36', 3, 4);
-      px(ctx, 5, 7 + y2, '#431259', 3, 4);
-      px(ctx, 8, 9 + y1, '#240b36', 3, 4);
-      px(ctx, 11, 7 + y2, '#5e177a', 3, 4);
-      px(ctx, 14, 6 + y2, '#1a0629', 4, 6);
-      // Neon violet spines & eyes
-      px(ctx, 6, 5 + y2, '#c74dff', 2, 2);
-      px(ctx, 12, 5 + y2, '#c74dff', 2, 2);
-      px(ctx, 16, 8 + y2, '#ff33cc', 2, 2);
+      // Baguetteo Le Bonk (Long Crusty French Baguette with Cool Sunglasses!)
+      px(ctx, 2, 7 + b, '#dda15e', 16, 6);
+      px(ctx, 4, 6 + b, '#bc6c25', 12, 8);
+      // Crust slashes
+      px(ctx, 5, 7 + b, '#fefae0', 2, 2);
+      px(ctx, 9, 7 + b, '#fefae0', 2, 2);
+      // Cool sunglasses
+      px(ctx, 12, 8 + b, '#111111', 5, 2);
+      px(ctx, 13, 8 + b, '#ffffff', 1, 1);
+      break;
+    }
+    case 'crystal_fish': {
+      // Eiffelo Tour-Goblin (Mini Eiffel Tower with running legs & eyes!)
+      px(ctx, 9, 2, '#adb5bd', 2, 4);
+      px(ctx, 8, 6, '#ced4da', 4, 4);
+      px(ctx, 6, 10, '#6c757d', 8, 4);
+      px(ctx, 6, 14 + b, '#495057', 2, 3);
+      px(ctx, 12, 14 + (1 - b), '#495057', 2, 3);
+      px(ctx, 8, 8, '#ffbe0b', 1, 2);
+      px(ctx, 11, 8, '#ffbe0b', 1, 2);
+      break;
+    }
+    case 'moon_fish': {
+      // Fromageo Stinko-Brie (Melty Cheese Wedge with stink lines)
+      px(ctx, 5, 7, '#ffd166', 11, 7);
+      px(ctx, 7, 5, '#ffe699', 8, 3);
+      px(ctx, 8, 9, '#e09f3e', 2, 2);
+      px(ctx, 12, 11, '#e09f3e', 2, 2);
+      // Green stink waves
+      px(ctx, 7, 2 + b, '#80ed99', 1, 2);
+      px(ctx, 12, 2 + (1 - b), '#80ed99', 1, 2);
+      px(ctx, 10, 8, '#111111', 1, 2);
+      px(ctx, 13, 8, '#111111', 1, 2);
+      break;
+    }
+    case 'electric_eel_monster': {
+      // Escargot Turbo-Vroom (Racing Snail with Turbo Exhaust Flames!)
+      px(ctx, 5, 5, '#e76f51', 8, 8);
+      px(ctx, 7, 7, '#f4a261', 4, 4);
+      px(ctx, 13, 8, '#a8dadc', 4, 5);
+      px(ctx, 15, 5, '#a8dadc', 1, 3);
+      // Turbo flame
+      px(ctx, 1, 9 + b, '#ff0054', 4, 3);
+      px(ctx, 2, 10 + b, '#ffbe0b', 2, 1);
+      px(ctx, 15, 6, '#111111', 1, 1);
+      break;
+    }
+    case 'lava_fish': {
+      // Macaron Madame-Pop (Fancy Pink French Macaron)
+      px(ctx, 5, 5 + b, '#ff85a1', 10, 3);
+      px(ctx, 4, 8 + b, '#fff0f3', 12, 3);
+      px(ctx, 5, 11 + b, '#ff477e', 10, 3);
+      px(ctx, 7, 6 + b, '#111111', 2, 2);
+      px(ctx, 11, 6 + b, '#111111', 2, 2);
+      break;
+    }
+    case 'dragon_fish': {
+      // Cafe Espresso-Zoom (Vibrating Espresso Cup with Lightning)
+      px(ctx, 5 + b, 6, '#f8f9fa', 9, 8);
+      px(ctx, 14 + b, 8, '#dee2e6', 2, 4);
+      px(ctx, 6 + b, 6, '#6f4e37', 7, 2);
+      // Lightning steam
+      px(ctx, 8, 2 + b, '#ffe600', 2, 3);
+      px(ctx, 11, 3 - b, '#ffe600', 2, 2);
+      px(ctx, 7 + b, 9, '#111111', 2, 2);
+      px(ctx, 11 + b, 9, '#111111', 2, 2);
       break;
     }
     case 'golden_phoenix_fish': {
-      // Sweeping phoenix wings
-      px(ctx, 6, 1 + b, '#ffbe0b', 6, 4);
-      px(ctx, 7, 4 + b, '#fb5607', 5, 2);
-      px(ctx, 6, 13 - b, '#ffbe0b', 5, 4);
-      // Radiant golden body
-      px(ctx, 5, 6, '#ffd60a', 10, 7);
-      px(ctx, 7, 7, '#fff3b0', 6, 3);
-      px(ctx, 15, 7, '#ff9e00', 3, 5);
-      // Ember tail
-      px(ctx, 2, 5 + b, '#ff006e', 3, 2);
-      px(ctx, 1, 8, '#ffbe0b', 4, 3);
-      px(ctx, 2, 12 - b, '#fb5607', 3, 2);
-      // Crown & bright eye
-      px(ctx, 13, 3, '#ff006e', 2, 3);
-      px(ctx, 15, 8, '#ffffff', 2, 2);
+      // Beretto Hon-Hon (Legendary Golden French Beret & Mustache!)
+      px(ctx, 5, 4 + b, '#ffd60a', 10, 5);
+      px(ctx, 9, 2 + b, '#ff9e00', 2, 2);
+      // Giant fancy mustache
+      px(ctx, 3, 10, '#f8f9fa', 6, 3);
+      px(ctx, 11, 10, '#f8f9fa', 6, 3);
+      px(ctx, 7, 11, '#dee2e6', 6, 2);
+      // Golden sparkle eyes
+      px(ctx, 7, 7 + b, '#111111', 2, 2);
+      px(ctx, 11, 7 + b, '#111111', 2, 2);
       break;
     }
     case 'hidden_prism_wisp': {
-      px(ctx, 7, 3 + b, '#7df9ff', 6, 10);
-      px(ctx, 5, 5, '#ff8ad4', 10, 6);
-      px(ctx, 8, 6, '#ffffff', 4, 4);
-      px(ctx, 2, 7 + b, '#ffe77a', 3, 2);
-      px(ctx, 15, 7, '#a6ffcb', 3, 4);
-      px(ctx, 13, 8, '#1a1033', 1, 2);
+      // Sharubhai (White Lion with Animated Flowing Silver-White Mane & Tail!)
+      // Flowing white mane (animates size slightly with b)
+      px(ctx, 9 - b, 3, '#e2eafc', 8 + b, 9);
+      px(ctx, 10, 2, '#ffffff', 6, 10);
+      // White lion body & legs
+      px(ctx, 4, 8, '#f8f9fa', 7, 5);
+      px(ctx, 4, 13 + b, '#edf2fb', 2, 3);
+      px(ctx, 9, 13 + (1 - b), '#edf2fb', 2, 3);
+      // Animated tail
+      px(ctx, 2, 7 + b, '#dee2e6', 2, 3);
+      px(ctx, 1, 6 + b, '#7df9ff', 2, 2);
+      // Fierce glowing cyan/gold eyes & roar mouth
+      px(ctx, 12, 6, '#00f5d4', 2, 2);
+      px(ctx, 15, 6, '#00f5d4', 2, 2);
+      px(ctx, 13, 9 + b, '#ff4d6d', 2, 2);
       break;
     }
     case 'hidden_royal_jelly': {
-      px(ctx, 7, 2 + b, '#ffd447', 6, 2);
-      px(ctx, 8, 1 + b, '#ff4d6d', 1, 1);
-      px(ctx, 11, 1 + b, '#ff4d6d', 1, 1);
-      px(ctx, 5, 4, '#ffbe0b', 10, 8);
-      px(ctx, 7, 6, '#fff3b0', 6, 4);
-      px(ctx, 6, 12 + b, '#fb8500', 2, 4);
-      px(ctx, 12, 12 + (1 - b), '#fb8500', 2, 4);
-      px(ctx, 9, 8, '#241400', 1, 2);
-      px(ctx, 12, 8, '#241400', 1, 2);
+      // Napoléon Frog-King
+      px(ctx, 6, 2 + b, '#1d3557', 8, 3);
+      px(ctx, 8, 1 + b, '#ffd447', 4, 1);
+      px(ctx, 5, 5, '#52b788', 10, 9);
+      px(ctx, 7, 10, '#d8f3dc', 6, 4);
+      px(ctx, 7, 6, '#ffffff', 2, 2);
+      px(ctx, 11, 6, '#ffffff', 2, 2);
+      px(ctx, 8, 7, '#111111', 1, 1);
+      px(ctx, 12, 7, '#111111', 1, 1);
       break;
     }
     case 'hidden_void_eye': {
-      px(ctx, 5, 5, '#3c096c', 10, 9);
-      px(ctx, 6, 4, '#5a189a', 8, 11);
-      px(ctx, 8, 7, '#f8f9fa', 4, 4);
-      px(ctx, 9, 8 + b, '#ff007f', 2, 2);
-      px(ctx, 2, 6 + b, '#c77dff', 3, 2);
-      px(ctx, 2, 11 - b, '#c77dff', 3, 2);
+      // Phantom Mime-Baguette
+      px(ctx, 5, 4 + b, '#f8f9fa', 10, 6);
+      px(ctx, 5, 10 + b, '#111111', 10, 5);
+      px(ctx, 6, 11 + b, '#ffffff', 8, 1);
+      px(ctx, 6, 13 + b, '#ffffff', 8, 1);
+      px(ctx, 7, 6 + b, '#111111', 2, 2);
+      px(ctx, 11, 6 + b, '#111111', 2, 2);
+      px(ctx, 9, 8 + b, '#e63946', 2, 1);
       break;
     }
     case 'hidden_aurora_fox': {
-      px(ctx, 6, 6, '#64dfdf', 9, 6);
-      px(ctx, 13, 4, '#80ffdb', 3, 3);
-      px(ctx, 15, 7, '#b8f2e6', 3, 4);
-      px(ctx, 1, 5 + b, '#5e60ce', 5, 3);
-      px(ctx, 2, 9 - b, '#80ffdb', 4, 3);
-      px(ctx, 15, 8, '#102542', 1, 2);
+      // Glacier Camembert-Yeti
+      px(ctx, 5, 4 + b, '#caf0f8', 10, 11);
+      px(ctx, 7, 6 + b, '#90e0ef', 6, 5);
+      px(ctx, 8, 7 + b, '#0077b6', 2, 2);
+      px(ctx, 11, 7 + b, '#0077b6', 2, 2);
+      px(ctx, 8, 10 + b, '#ffd166', 4, 2);
       break;
     }
     case 'hidden_cosmic_wyrm': {
-      px(ctx, 3, 8 + b, '#ff0054', 4, 4);
-      px(ctx, 7, 6 + (1 - b), '#ffbd00', 4, 5);
-      px(ctx, 11, 7 + b, '#9e0059', 4, 5);
-      px(ctx, 14, 5, '#ff5400', 4, 6);
-      px(ctx, 15, 3, '#ffe66d', 2, 2);
-      px(ctx, 16, 7, '#ffffff', 1, 2);
+      // Empereur Croissant-Dragon
+      px(ctx, 4, 6 + b, '#ff5400', 12, 7);
+      px(ctx, 6, 3 + b, '#ffbd00', 8, 4);
+      px(ctx, 1, 8 + b, '#ff0054', 3, 3);
+      px(ctx, 16, 8 + b, '#ff0054', 3, 3);
+      px(ctx, 8, 7 + b, '#ffffff', 2, 2);
+      px(ctx, 12, 7 + b, '#ffffff', 2, 2);
       break;
     }
   }

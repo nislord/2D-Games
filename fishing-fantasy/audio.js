@@ -92,6 +92,24 @@ class SoundEngine {
     this._tone(330, 0.18, 'sine', 0.08, 0, 660);
     this._tone(495, 0.22, 'sine', 0.07, 0.12, 880);
   }
+
+  speakFishName(text) {
+    if (!this.enabled) return;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1.06;
+      utter.pitch = 1.08;
+      utter.volume = 0.9;
+      const voices = window.speechSynthesis.getVoices();
+      const enVoice = voices.find((v) => v.lang && v.lang.startsWith('en'));
+      if (enVoice) utter.voice = enVoice;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // Ignore speech synthesis restrictions
+    }
+  }
 }
 
 const SFX = new SoundEngine();

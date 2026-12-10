@@ -368,11 +368,18 @@ function consumeBaitIfEquipped() {
 
 function startCast(targetX = null, targetY = null) {
   if (runtime.phase !== 'idle') return;
+  const loc = LOCATION_BY_ID[state.currentLocation];
+  const pr = loc.pondRect || { x: 58, y: 18, w: 244, h: 144 };
+  const minX = Math.max(78, pr.x + 12);
+  const maxX = pr.x + pr.w - 12;
+  const minY = pr.y + 10;
+  const maxY = pr.y + pr.h - 10;
+
   const x = targetX !== null
-    ? Math.max(84, Math.min(296, targetX))
-    : Math.max(115, Math.min(280, 175 + (Math.random() - 0.5) * 90));
+    ? Math.max(minX, Math.min(maxX, targetX))
+    : minX + Math.random() * (maxX - minX);
   const y = runtime.viewMode === 'top'
-    ? (targetY !== null ? Math.max(28, Math.min(154, targetY)) : 50 + Math.random() * 80)
+    ? (targetY !== null ? Math.max(minY, Math.min(maxY, targetY)) : minY + Math.random() * (maxY - minY))
     : WATER_Y;
 
   runtime.targetX = x;
@@ -539,6 +546,7 @@ function startReeling() {
 
   syncCatchUI();
   el.mgOverlay.classList.remove('hidden');
+  SFX.speakFishName(c.name);
   setBanner(`Hooked <strong>${c.name}</strong>! Click <strong>REEL IN!</strong> to catch it!`);
   updateCastButton();
 }
@@ -655,6 +663,8 @@ function finishCatchSuccess() {
   } else if (foundBuff) {
     showDiscoveryToast(c, `5-MIN BOOSTER: ${foundBuff.effectLabel}!`, true);
   }
+
+  SFX.speakFishName(`Caught ${c.name}`);
 
   const buffMsg = foundBuff ? ` • 🎁 Found <strong>${foundBuff.name}</strong>!` : '';
   setBanner(`Caught <strong>${c.name}</strong> (${quality} • Fish Lv.${fishLv})! +${xpGain} XP, +${bonusCoins} Coins → Basket!${buffMsg}`);
@@ -1002,21 +1012,37 @@ function renderTopDownScene() {
   ctx.fillStyle = th.bankTop;
   ctx.fillRect(6, 6, CANVAS_W - 12, CANVAS_H - 12);
 
-  // Top-down pond water basin (rounded pixel-art pond)
+  // Top-down pond water basin (reshaped per location!)
+  const pr = loc.pondRect || { x: 58, y: 18, w: 244, h: 144 };
   ctx.fillStyle = th.waterSurface;
-  ctx.fillRect(54, 14, 252, 152);
-  const pondGrad = ctx.createRadialGradient(180, 90, 20, 180, 90, 145);
+  ctx.fillRect(pr.x - 4, pr.y - 4, pr.w + 8, pr.h + 8);
+  const pondGrad = ctx.createRadialGradient(
+    pr.x + pr.w / 2, pr.y + pr.h / 2, 16,
+    pr.x + pr.w / 2, pr.y + pr.h / 2, Math.max(pr.w, pr.h) * 0.65
+  );
   pondGrad.addColorStop(0, th.waterTop);
   pondGrad.addColorStop(1, th.waterBottom);
   ctx.fillStyle = pondGrad;
-  ctx.fillRect(58, 18, 244, 144);
+  ctx.fillRect(pr.x, pr.y, pr.w, pr.h);
 
   // Subtle animated shimmer lines across the pond surface
   ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
-  for (let row = 0; row < 5; row++) {
-    const sy = 32 + row * 28;
-    const sx = 76 + ((Math.floor(runtime.time * 12) + row * 41) % 185);
+  for (let row = 0; row < 4; row++) {
+    const sy = pr.y + 12 + row * Math.max(18, Math.floor((pr.h - 24) / 4));
+    const sx = pr.x + 14 + ((Math.floor(runtime.time * 12) + row * 41) % Math.max(20, pr.w - 40));
     ctx.fillRect(sx, sy, 14, 1);
+  }
+
+  // Pixel-art Rocks around & inside each pond
+  if (loc.rocks) {
+    for (const [rx, ry, rw, rh] of loc.rocks) {
+      ctx.fillStyle = '#3a3f54';
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.fillStyle = '#5c6482';
+      ctx.fillRect(rx + 1, ry + 1, rw - 3, rh - 3);
+      ctx.fillStyle = '#8b95b8';
+      ctx.fillRect(rx + 2, ry + 2, Math.max(2, rw - 7), 2);
+    }
   }
 
   // Location-specific overhead pond props (lily pads / honeycombs / ice / magma rocks)
@@ -1843,7 +1869,8 @@ canvas.addEventListener('mousedown', (e) => {
   }
   if (runtime.phase === 'idle') {
     if (runtime.viewMode === 'top') {
-      if (cx >= 68 && cx <= 300 && cy >= 18 && cy <= 162) {
+      const pr = LOCATION_BY_ID[state.currentLocation].pondRect || { x: 58, y: 18, w: 244, h: 144 };
+      if (cx >= pr.x && cx <= pr.x + pr.w && cy >= pr.y && cy <= pr.y + pr.h) {
         startCast(cx, cy);
       }
     } else if (cx >= 80 && cy >= WATER_Y - 14) {
