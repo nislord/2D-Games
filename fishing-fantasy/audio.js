@@ -4,6 +4,37 @@ class SoundEngine {
   constructor() {
     this.ctx = null;
     this.enabled = true;
+    this.cachedVoice = null;
+    this._initVoices();
+  }
+
+  _initVoices() {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const pickBest = () => {
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return;
+      const en = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
+      // Prefer high-quality neural / online / Google voices over robotic SAPI voices
+      const priority = [
+        (v) => /natural|neural|online/i.test(v.name) && /aria|jenny|guy|ryan|sonia|libby|davis|tony/i.test(v.name),
+        (v) => /natural|neural|online/i.test(v.name),
+        (v) => /google us english|google uk english/i.test(v.name),
+        (v) => /samantha|alex|daniel|karen/i.test(v.name),
+        (v) => !v.localService
+      ];
+      for (const match of priority) {
+        const found = en.find(match);
+        if (found) {
+          this.cachedVoice = found;
+          return;
+        }
+      }
+      this.cachedVoice = en[0] || voices[0] || null;
+    };
+    pickBest();
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = pickBest;
+    }
   }
 
   _ensureCtx() {
@@ -99,12 +130,11 @@ class SoundEngine {
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.rate = 1.06;
-      utter.pitch = 1.08;
-      utter.volume = 0.9;
-      const voices = window.speechSynthesis.getVoices();
-      const enVoice = voices.find((v) => v.lang && v.lang.startsWith('en'));
-      if (enVoice) utter.voice = enVoice;
+      utter.rate = 1.0;
+      utter.pitch = 1.0;
+      utter.volume = 0.92;
+      if (!this.cachedVoice) this._initVoices();
+      if (this.cachedVoice) utter.voice = this.cachedVoice;
       window.speechSynthesis.speak(utter);
     } catch {
       // Ignore speech synthesis restrictions
