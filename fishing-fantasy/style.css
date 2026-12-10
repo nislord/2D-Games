@@ -198,6 +198,19 @@ body {
   transition: width 0.2s ease;
 }
 
+.voice-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.voice-rec-btn.recording {
+  background: #c9223a;
+  border-color: #ff8fa3;
+  color: #fff;
+  animation: pulseUrgent 0.35s infinite alternate;
+}
+
 .coin-icon {
   display: inline-flex;
   align-items: center;

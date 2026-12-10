@@ -1,11 +1,43 @@
 // Procedural Web Audio API SFX for FISHING FANTASY
 
+const VOICE_STORAGE_KEY = 'fishing_fantasy_voices_v1';
+
 class SoundEngine {
   constructor() {
     this.ctx = null;
     this.enabled = true;
     this.cachedVoice = null;
+    this.customVoices = this._loadCustomVoices();
     this._initVoices();
+  }
+
+  _loadCustomVoices() {
+    try {
+      const raw = localStorage.getItem(VOICE_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  saveCustomVoice(creatureId, dataUrl) {
+    this.customVoices[creatureId] = dataUrl;
+    try {
+      localStorage.setItem(VOICE_STORAGE_KEY, JSON.stringify(this.customVoices));
+    } catch (e) {
+      console.warn('Voice storage full', e);
+    }
+  }
+
+  removeCustomVoice(creatureId) {
+    delete this.customVoices[creatureId];
+    try {
+      localStorage.setItem(VOICE_STORAGE_KEY, JSON.stringify(this.customVoices));
+    } catch {}
+  }
+
+  hasCustomVoice(creatureId) {
+    return Boolean(this.customVoices[creatureId]);
   }
 
   _initVoices() {
@@ -124,8 +156,16 @@ class SoundEngine {
     this._tone(495, 0.22, 'sine', 0.07, 0.12, 880);
   }
 
-  speakFishName(text) {
+  speakFishName(text, creatureId = null) {
     if (!this.enabled) return;
+    if (creatureId && this.customVoices[creatureId]) {
+      try {
+        const audio = new Audio(this.customVoices[creatureId]);
+        audio.volume = 1.0;
+        audio.play().catch(() => {});
+        return;
+      } catch {}
+    }
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();

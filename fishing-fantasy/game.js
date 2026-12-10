@@ -136,6 +136,10 @@ const el = {
   modalLevels: document.getElementById('modal-levels'),
   levelsSummarySub: document.getElementById('levels-summary-sub'),
   levelsFishList: document.getElementById('levels-fish-list'),
+  // Voices
+  modalVoices: document.getElementById('modal-voices'),
+  voicesStatusSub: document.getElementById('voices-status-sub'),
+  voicesList: document.getElementById('voices-list'),
   // Basket
   modalBasket: document.getElementById('modal-basket'),
   basketList: document.getElementById('basket-list'),
@@ -546,7 +550,7 @@ function startReeling() {
 
   syncCatchUI();
   el.mgOverlay.classList.remove('hidden');
-  SFX.speakFishName(c.name);
+  SFX.speakFishName(c.name, c.id);
   setBanner(`Hooked <strong>${c.name}</strong>! Click <strong>REEL IN!</strong> to catch it!`);
   updateCastButton();
 }
@@ -664,7 +668,7 @@ function finishCatchSuccess() {
     showDiscoveryToast(c, `5-MIN BOOSTER: ${foundBuff.effectLabel}!`, true);
   }
 
-  SFX.speakFishName(`Caught ${c.name}`);
+  SFX.speakFishName(`Caught ${c.name}`, c.id);
 
   const buffMsg = foundBuff ? ` • 🎁 Found <strong>${foundBuff.name}</strong>!` : '';
   setBanner(`Caught <strong>${c.name}</strong> (${quality} • Fish Lv.${fishLv})! +${xpGain} XP, +${bonusCoins} Coins → Basket!${buffMsg}`);
@@ -2028,6 +2032,129 @@ function openLevelsModal() {
   el.modalLevels.classList.remove('hidden');
 }
 
+let activeRecorder = null;
+let activeRecId = null;
+
+function openVoicesModal() {
+  renderVoicesList();
+  el.modalVoices.classList.remove('hidden');
+}
+
+function renderVoicesList() {
+  el.voicesList.innerHTML = '';
+  const allCreatures = [...CREATURES, ...HIDDEN_CREATURES];
+  for (const c of allCreatures) {
+    const hasCustom = SFX.hasCustomVoice(c.id);
+    const isRec = activeRecId === c.id;
+    const row = document.createElement('div');
+    row.className = `list-row ${hasCustom ? 'active-row' : ''}`;
+
+    const leftWrap = document.createElement('div');
+    leftWrap.style.display = 'flex';
+    leftWrap.style.alignItems = 'center';
+    leftWrap.style.gap = '10px';
+
+    const cvs = document.createElement('canvas');
+    cvs.width = 36;
+    cvs.height = 36;
+    cvs.style.imageRendering = 'pixelated';
+    const cctx = cvs.getContext('2d');
+    cctx.imageSmoothingEnabled = false;
+    cctx.drawImage(getCreatureSprite(c.id, 0, false), 2, 2, 32, 32);
+
+    const info = document.createElement('div');
+    info.className = 'row-info';
+    info.innerHTML = `
+      <h3>${c.name} ${hasCustom ? '<span class="catch-rarity-tag tag-Secret">CUSTOM VOICE</span>' : ''}</h3>
+      <div class="row-stats">${hasCustom ? 'Using your recorded voice!' : 'Using default AI voice'}</div>
+    `;
+    leftWrap.appendChild(cvs);
+    leftWrap.appendChild(info);
+
+    const actions = document.createElement('div');
+    actions.className = 'voice-actions';
+
+    const recBtn = document.createElement('button');
+    recBtn.className = `primary-btn voice-rec-btn ${isRec ? 'recording' : ''}`;
+    recBtn.textContent = isRec ? '⏹️ Stop' : '🎙️ Record';
+    recBtn.onclick = async () => {
+      if (activeRecorder && activeRecId === c.id) {
+        activeRecorder.stop();
+        return;
+      }
+      if (activeRecorder) {
+        activeRecorder.stop();
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        el.voicesStatusSub.textContent = 'Microphone recording is not supported in this browser.';
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [];
+        const recorder = new MediaRecorder(stream);
+        activeRecorder = recorder;
+        activeRecId = c.id;
+        el.voicesStatusSub.textContent = `Recording "${c.name}"... Speak now! (Click Stop or wait 4s)`;
+        renderVoicesList();
+
+        const stopTimer = setTimeout(() => {
+          if (recorder.state === 'recording') recorder.stop();
+        }, 4000);
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+        recorder.onstop = () => {
+          clearTimeout(stopTimer);
+          stream.getTracks().forEach((t) => t.stop());
+          activeRecorder = null;
+          activeRecId = null;
+          const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            if (typeof reader.result === 'string') {
+              SFX.saveCustomVoice(c.id, reader.result);
+              el.voicesStatusSub.textContent = `Saved custom voice for "${c.name}"!`;
+              renderVoicesList();
+            }
+          };
+          reader.readAsDataURL(blob);
+        };
+        recorder.start();
+      } catch {
+        el.voicesStatusSub.textContent = 'Microphone permission denied. Please allow mic access to record!';
+      }
+    };
+
+    const testBtn = document.createElement('button');
+    testBtn.className = 'secondary-btn';
+    testBtn.textContent = '▶ Test';
+    testBtn.onclick = () => SFX.speakFishName(c.name, c.id);
+
+    actions.appendChild(recBtn);
+    actions.appendChild(testBtn);
+
+    if (hasCustom) {
+      const clearBtn = document.createElement('button');
+      clearBtn.className = 'secondary-btn';
+      clearBtn.textContent = '🗑️';
+      clearBtn.title = 'Delete custom voice';
+      clearBtn.onclick = () => {
+        SFX.removeCustomVoice(c.id);
+        el.voicesStatusSub.textContent = `Cleared custom voice for "${c.name}".`;
+        renderVoicesList();
+      };
+      actions.appendChild(clearBtn);
+    }
+
+    row.appendChild(leftWrap);
+    row.appendChild(actions);
+    el.voicesList.appendChild(row);
+  }
+}
+
+document.getElementById('btn-voices').addEventListener('click', openVoicesModal);
 document.getElementById('btn-levels').addEventListener('click', openLevelsModal);
 document.getElementById('btn-collection').addEventListener('click', openCollectionModal);
 document.getElementById('btn-shop').addEventListener('click', openShopModal);
