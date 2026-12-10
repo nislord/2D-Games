@@ -175,7 +175,7 @@ const runtime = {
   treasureSpawnTimer: 6,
   // Jump animation
   jumpTimer: 0,
-  jumpDuration: 0.95,
+  jumpDuration: 0.65,
   screenFlash: 0,
   screenFlashColor: '#fff',
   // Scene entities
@@ -356,7 +356,7 @@ function getEffectiveCatchPoints(c, loc) {
   const entry = state.collection[c.id];
   const fishLv = getFishMasteryLevel(entry ? entry.count : 0);
   const fishDiscount = Math.min(0.25, (fishLv - 1) * 0.025);
-  return Math.max(12, Math.round(c.catchPoints * (1 - fishDiscount)));
+  return Math.max(8, Math.round(c.catchPoints * (1 - fishDiscount)));
 }
 
 function consumeBaitIfEquipped() {
@@ -1210,21 +1210,16 @@ function renderTopDownScene() {
   }
   drawAmbientParticles(th.ambientType);
 
-  // Jumping caught creature (with special silver-cyan aura & ring burst for Sharubhai!)
+  // Jumping caught creature (clean, smooth glow for Sharubhai)
   if (runtime.phase === 'jumping' && runtime.lastCaughtCreature) {
     const t = Math.min(1, runtime.jumpTimer / runtime.jumpDuration);
     const jx = runtime.bobberX + (60 - runtime.bobberX) * t * 0.4;
-    const jy = runtime.bobberY - Math.sin(t * Math.PI) * 42;
+    const jy = runtime.bobberY - Math.sin(t * Math.PI) * 34;
     if (runtime.lastCaughtCreature.isSpecial) {
       ctx.save();
-      ctx.strokeStyle = `rgba(125, 249, 255, ${(1 - t).toFixed(2)})`;
-      ctx.lineWidth = 2;
+      ctx.fillStyle = `rgba(125, 249, 255, ${(0.35 * (1 - t)).toFixed(2)})`;
       ctx.beginPath();
-      ctx.arc(Math.round(jx), Math.round(jy), Math.round(12 + t * 28), 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = `rgba(255, 255, 255, ${(0.45 * (1 - t)).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(Math.round(jx), Math.round(jy), 15, 0, Math.PI * 2);
+      ctx.arc(Math.round(jx), Math.round(jy), 16, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }

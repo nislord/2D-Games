@@ -62,15 +62,15 @@ const CREATURES = [
     name: 'Sharubhai (White Lion)',
     rarity: 'Common',
     isSpecial: true,
-    difficulty: 2.6,
-    catchPoints: 26,
-    biteMin: 1.4,
-    biteMax: 2.9,
+    difficulty: 1.5,
+    catchPoints: 12,
+    biteMin: 0.9,
+    biteMax: 1.8,
     xp: 35,
     catchBonus: 4,
     sellPrice: 14,
-    desc: 'Pond 1 Special White Lion! Common to hook, with a roaring silver-cyan aura!',
-    swimSpeed: 36
+    desc: 'Pond 1 Special White Lion! Easy to catch with a clean silver-cyan glow!',
+    swimSpeed: 34
   },
   {
     id: 'jelly_spirit',
