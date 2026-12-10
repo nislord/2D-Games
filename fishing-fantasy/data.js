@@ -114,7 +114,7 @@ const CREATURES = [
     desc: 'Dramatic layered purple onion that makes every other fish cry.',
     swimSpeed: 52
   },
-  // Lake 3: Uruchuvecha Urula, Croissantino Bombardiro, Baguetteo Le Bonk
+  // Lake 3: Uruchuvecha Urula, Tralalero Tralala, Bombardiro Crocodilo
   {
     id: 'ghost_fish',
     name: 'Uruchuvecha Urula',
@@ -131,7 +131,7 @@ const CREATURES = [
   },
   {
     id: 'skull_fish',
-    name: 'Croissantino Bombardiro',
+    name: 'Tralalero Tralala',
     rarity: 'Rare',
     difficulty: 5.5,
     catchPoints: 82,
@@ -140,12 +140,12 @@ const CREATURES = [
     xp: 90,
     catchBonus: 5,
     sellPrice: 32,
-    desc: 'French brain-rot croissant wearing aviator goggles and a propeller.',
-    swimSpeed: 46
+    desc: 'Iconic three-legged shark flexing fresh blue-and-white sneakers!',
+    swimSpeed: 54
   },
   {
     id: 'shadow_serpent',
-    name: 'Baguetteo Le Bonk',
+    name: 'Bombardiro Crocodilo',
     rarity: 'Epic',
     difficulty: 7.0,
     catchPoints: 95,
@@ -154,13 +154,13 @@ const CREATURES = [
     xp: 175,
     catchBonus: 8,
     sellPrice: 68,
-    desc: 'Long crunchy French baguette with cool shades ready to bonk.',
-    swimSpeed: 60
+    desc: 'Flying crocodile bomber jet roaring across the swamp!',
+    swimSpeed: 64
   },
-  // Lake 4: Eiffelo Tour-Goblin, Fromageo Stinko-Brie, Escargot Turbo-Vroom
+  // Lake 4: Ballerina Cappuccina, Brr Brr Patapim, Lirilì Larilà
   {
     id: 'crystal_fish',
-    name: 'Eiffelo Tour-Goblin',
+    name: 'Ballerina Cappuccina',
     rarity: 'Rare',
     difficulty: 6.0,
     catchPoints: 130,
@@ -169,12 +169,12 @@ const CREATURES = [
     xp: 115,
     catchBonus: 6,
     sellPrice: 38,
-    desc: 'Mini Eiffel Tower sprouting legs and sprinting across the icy lake.',
-    swimSpeed: 44
+    desc: 'Graceful cappuccino-headed ballerina twirling in a pink tutu.',
+    swimSpeed: 46
   },
   {
     id: 'moon_fish',
-    name: 'Fromageo Stinko-Brie',
+    name: 'Brr Brr Patapim',
     rarity: 'Rare',
     difficulty: 6.4,
     catchPoints: 155,
@@ -183,12 +183,12 @@ const CREATURES = [
     xp: 135,
     catchBonus: 7,
     sellPrice: 44,
-    desc: 'Melty French cheese wedge with toxic-green stink waves.',
-    swimSpeed: 36
+    desc: 'Mossy big-footed forest spirit stomping through the frozen lake.',
+    swimSpeed: 38
   },
   {
     id: 'electric_eel_monster',
-    name: 'Escargot Turbo-Vroom',
+    name: 'Lirilì Larilà',
     rarity: 'Epic',
     difficulty: 7.8,
     catchPoints: 180,
@@ -197,13 +197,13 @@ const CREATURES = [
     xp: 210,
     catchBonus: 10,
     sellPrice: 82,
-    desc: 'French racing snail with twin turbo flames blasting behind its shell.',
-    swimSpeed: 68
+    desc: 'Singing cactus-elephant hybrid wearing comfy flip-flop sandals.',
+    swimSpeed: 60
   },
-  // Lake 5: Macaron Madame-Pop, Cafe Espresso-Zoom, Beretto Hon-Hon
+  // Lake 5: Chimpanzini Bananini, Bombombini Gusini, La Vaca Saturno Saturnita
   {
     id: 'lava_fish',
-    name: 'Macaron Madame-Pop',
+    name: 'Chimpanzini Bananini',
     rarity: 'Rare',
     difficulty: 7.2,
     catchPoints: 240,
@@ -212,12 +212,12 @@ const CREATURES = [
     xp: 165,
     catchBonus: 8,
     sellPrice: 52,
-    desc: 'Fancy pink French macaron floating through volcanic embers.',
-    swimSpeed: 50
+    desc: 'Cheeky green chimpanzee peeking out of a peeled yellow banana!',
+    swimSpeed: 54
   },
   {
     id: 'dragon_fish',
-    name: 'Cafe Espresso-Zoom',
+    name: 'Bombombini Gusini',
     rarity: 'Epic',
     difficulty: 8.5,
     catchPoints: 310,
@@ -226,12 +226,12 @@ const CREATURES = [
     xp: 280,
     catchBonus: 12,
     sellPrice: 110,
-    desc: 'Hyper-caffeinated French espresso cup vibrating at 1,000 BPM.',
-    swimSpeed: 66
+    desc: 'Supersonic white goose bomber jet honking through the abyss!',
+    swimSpeed: 68
   },
   {
     id: 'golden_phoenix_fish',
-    name: 'Beretto Hon-Hon',
+    name: 'La Vaca Saturno Saturnita',
     rarity: 'Legendary',
     difficulty: 9.6,
     catchPoints: 400,
@@ -240,7 +240,7 @@ const CREATURES = [
     xp: 650,
     catchBonus: 25,
     sellPrice: 320,
-    desc: 'Legendary golden French beret & mustache yelling "HON HON HON!"',
+    desc: 'Cosmic legendary cow orbiting inside glowing golden Saturn rings!',
     swimSpeed: 76
   }
 ];
@@ -621,7 +621,7 @@ const HIDDEN_CREATURES = [
   {
     id: 'hidden_royal_jelly',
     pondId: 'honey_valley',
-    name: 'Napoléon Frog-King',
+    name: 'Tung Tung Tung Sahur',
     rarity: 'Secret',
     catchPoints: 120,
     biteMin: 1.3,
@@ -629,13 +629,13 @@ const HIDDEN_CREATURES = [
     xp: 800,
     catchBonus: 110,
     sellPrice: 550,
-    desc: 'A 0.5% French brain-rot frog wearing a golden emperor hat.',
+    desc: 'The 0.5% wooden log drummer wielding a baseball bat yelling TUNG TUNG TUNG!',
     swimSpeed: 70
   },
   {
     id: 'hidden_void_eye',
     pondId: 'shadow_swamp',
-    name: 'Phantom Mime-Baguette',
+    name: 'Cappuccino Assassino',
     rarity: 'Secret',
     catchPoints: 190,
     biteMin: 1.4,
@@ -643,13 +643,13 @@ const HIDDEN_CREATURES = [
     xp: 1100,
     catchBonus: 150,
     sellPrice: 750,
-    desc: 'A 0.5% silent French mime trapped inside an invisible swamp box.',
+    desc: 'A 0.5% silent ninja coffee cup dual-wielding katanas in the swamp.',
     swimSpeed: 74
   },
   {
     id: 'hidden_aurora_fox',
     pondId: 'frozen_lake',
-    name: 'Glacier Camembert-Yeti',
+    name: 'Frigo Camelo',
     rarity: 'Secret',
     catchPoints: 280,
     biteMin: 1.5,
@@ -657,13 +657,13 @@ const HIDDEN_CREATURES = [
     xp: 1500,
     catchBonus: 200,
     sellPrice: 1000,
-    desc: 'A 0.5% snowy French cheese-yeti howling in the aurora.',
+    desc: 'A 0.5% refrigerator-bodied camel wearing giant boots on the ice.',
     swimSpeed: 78
   },
   {
     id: 'hidden_cosmic_wyrm',
     pondId: 'dragons_abyss',
-    name: 'Empereur Croissant-Dragon',
+    name: 'Trippi Troppi',
     rarity: 'Secret',
     catchPoints: 420,
     biteMin: 1.6,
@@ -671,7 +671,7 @@ const HIDDEN_CREATURES = [
     xp: 2000,
     catchBonus: 300,
     sellPrice: 1500,
-    desc: 'A 0.5% fiery cosmic French croissant-dragon ruling the abyss.',
+    desc: 'The 0.5% chaotic shrimp-cat hybrid reigning over Dragon\'s Abyss.',
     swimSpeed: 84
   }
 ];

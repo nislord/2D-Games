@@ -151,100 +151,101 @@ function drawCreaturePixels(ctx, id, frame = 0) {
       break;
     }
     case 'skull_fish': {
-      // Croissantino Bombardiro (Golden Croissant with Aviator Goggles & Propeller!)
-      px(ctx, 9, 2 + b, '#d90429', 4, 1);
-      px(ctx, 10, 3 + b, '#adb5bd', 2, 2);
-      px(ctx, 4, 7, '#f4a261', 12, 6);
-      px(ctx, 6, 5, '#e76f51', 8, 3);
-      px(ctx, 2, 10, '#e9c46a', 3, 3);
-      px(ctx, 15, 10, '#e9c46a', 3, 3);
-      // Aviator goggles
-      px(ctx, 6, 8, '#1d3557', 3, 3);
-      px(ctx, 11, 8, '#1d3557', 3, 3);
-      px(ctx, 7, 9, '#a8dadc', 2, 1);
-      px(ctx, 12, 9, '#a8dadc', 2, 1);
+      // Tralalero Tralala (Blue Shark wearing Nike-style Blue/White Sneakers!)
+      px(ctx, 9, 2, '#3a86ff', 3, 4);
+      px(ctx, 4, 6, '#4ea8de', 11, 5);
+      px(ctx, 5, 10, '#f8f9fa', 9, 2);
+      px(ctx, 2, 7 + b, '#3a86ff', 2, 3);
+      // Sneakers on feet
+      px(ctx, 5, 12 + b, '#1d3557', 2, 2);
+      px(ctx, 5, 14 + b, '#ffffff', 3, 2);
+      px(ctx, 11, 12 + (1 - b), '#1d3557', 2, 2);
+      px(ctx, 11, 14 + (1 - b), '#ffffff', 3, 2);
+      px(ctx, 13, 7, '#111111', 1, 2);
       break;
     }
     case 'shadow_serpent': {
-      // Baguetteo Le Bonk (Long Crusty French Baguette with Cool Sunglasses!)
-      px(ctx, 2, 7 + b, '#dda15e', 16, 6);
-      px(ctx, 4, 6 + b, '#bc6c25', 12, 8);
-      // Crust slashes
-      px(ctx, 5, 7 + b, '#fefae0', 2, 2);
-      px(ctx, 9, 7 + b, '#fefae0', 2, 2);
-      // Cool sunglasses
-      px(ctx, 12, 8 + b, '#111111', 5, 2);
-      px(ctx, 13, 8 + b, '#ffffff', 1, 1);
+      // Bombardiro Crocodilo (Green Crocodile Bomber Plane!)
+      px(ctx, 2, 7 + b, '#2d6a4f', 15, 5);
+      px(ctx, 7, 4 + b, '#52b788', 5, 3);
+      px(ctx, 8, 12 + b, '#adb5bd', 4, 2);
+      // Propeller & bomb
+      px(ctx, 17, 6, '#adb5bd', 2, 5);
+      px(ctx, 13, 8 + b, '#ffffff', 2, 2);
+      px(ctx, 14, 8 + b, '#111111', 1, 1);
       break;
     }
     case 'crystal_fish': {
-      // Eiffelo Tour-Goblin (Mini Eiffel Tower with running legs & eyes!)
-      px(ctx, 9, 2, '#adb5bd', 2, 4);
-      px(ctx, 8, 6, '#ced4da', 4, 4);
-      px(ctx, 6, 10, '#6c757d', 8, 4);
-      px(ctx, 6, 14 + b, '#495057', 2, 3);
-      px(ctx, 12, 14 + (1 - b), '#495057', 2, 3);
-      px(ctx, 8, 8, '#ffbe0b', 1, 2);
-      px(ctx, 11, 8, '#ffbe0b', 1, 2);
+      // Ballerina Cappuccina (Cappuccino Cup Head + Pink Tutu!)
+      px(ctx, 7, 2, '#f8f9fa', 6, 5);
+      px(ctx, 8, 2, '#8d5524', 4, 2);
+      px(ctx, 5, 9, '#ff85a1', 10, 3);
+      px(ctx, 7, 7, '#f8f9fa', 6, 2);
+      px(ctx, 7, 12 + b, '#ffb3c6', 2, 4);
+      px(ctx, 11, 12 + (1 - b), '#ffb3c6', 2, 4);
+      px(ctx, 8, 4, '#111111', 1, 2);
+      px(ctx, 11, 4, '#111111', 1, 2);
       break;
     }
     case 'moon_fish': {
-      // Fromageo Stinko-Brie (Melty Cheese Wedge with stink lines)
-      px(ctx, 5, 7, '#ffd166', 11, 7);
-      px(ctx, 7, 5, '#ffe699', 8, 3);
-      px(ctx, 8, 9, '#e09f3e', 2, 2);
-      px(ctx, 12, 11, '#e09f3e', 2, 2);
-      // Green stink waves
-      px(ctx, 7, 2 + b, '#80ed99', 1, 2);
-      px(ctx, 12, 2 + (1 - b), '#80ed99', 1, 2);
-      px(ctx, 10, 8, '#111111', 1, 2);
-      px(ctx, 13, 8, '#111111', 1, 2);
+      // Brr Brr Patapim (Mossy Big-Footed Forest Creature)
+      px(ctx, 6, 3, '#386641', 8, 8);
+      px(ctx, 7, 5, '#a7c957', 6, 4);
+      px(ctx, 4, 11 + b, '#6a994e', 5, 5);
+      px(ctx, 11, 11 + (1 - b), '#6a994e', 5, 5);
+      px(ctx, 8, 6, '#ffffff', 2, 2);
+      px(ctx, 11, 6, '#ffffff', 2, 2);
+      px(ctx, 9, 7, '#111111', 1, 1);
+      px(ctx, 12, 7, '#111111', 1, 1);
       break;
     }
     case 'electric_eel_monster': {
-      // Escargot Turbo-Vroom (Racing Snail with Turbo Exhaust Flames!)
-      px(ctx, 5, 5, '#e76f51', 8, 8);
-      px(ctx, 7, 7, '#f4a261', 4, 4);
-      px(ctx, 13, 8, '#a8dadc', 4, 5);
-      px(ctx, 15, 5, '#a8dadc', 1, 3);
-      // Turbo flame
-      px(ctx, 1, 9 + b, '#ff0054', 4, 3);
-      px(ctx, 2, 10 + b, '#ffbe0b', 2, 1);
-      px(ctx, 15, 6, '#111111', 1, 1);
+      // Lirilì Larilà (Cactus Elephant with Flip-Flop Sandals)
+      px(ctx, 5, 4, '#52b788', 9, 8);
+      px(ctx, 14, 7 + b, '#74c69d', 3, 4);
+      px(ctx, 6, 12 + b, '#40916c', 3, 3);
+      px(ctx, 10, 12 + (1 - b), '#40916c', 3, 3);
+      // Sandals
+      px(ctx, 5, 15 + b, '#ffbe0b', 4, 2);
+      px(ctx, 10, 15 + (1 - b), '#ffbe0b', 4, 2);
+      px(ctx, 11, 6, '#111111', 2, 2);
       break;
     }
     case 'lava_fish': {
-      // Macaron Madame-Pop (Fancy Pink French Macaron)
-      px(ctx, 5, 5 + b, '#ff85a1', 10, 3);
-      px(ctx, 4, 8 + b, '#fff0f3', 12, 3);
-      px(ctx, 5, 11 + b, '#ff477e', 10, 3);
-      px(ctx, 7, 6 + b, '#111111', 2, 2);
-      px(ctx, 11, 6 + b, '#111111', 2, 2);
+      // Chimpanzini Bananini (Chimp peeking out of Yellow Banana!)
+      px(ctx, 6, 8, '#ffd60a', 8, 8);
+      px(ctx, 4, 9 + b, '#ffea00', 2, 4);
+      px(ctx, 14, 9 + b, '#ffea00', 2, 4);
+      // Green chimp head
+      px(ctx, 7, 3, '#52b788', 6, 6);
+      px(ctx, 8, 5, '#d8f3dc', 4, 3);
+      px(ctx, 8, 5, '#111111', 1, 1);
+      px(ctx, 11, 5, '#111111', 1, 1);
       break;
     }
     case 'dragon_fish': {
-      // Cafe Espresso-Zoom (Vibrating Espresso Cup with Lightning)
-      px(ctx, 5 + b, 6, '#f8f9fa', 9, 8);
-      px(ctx, 14 + b, 8, '#dee2e6', 2, 4);
-      px(ctx, 6 + b, 6, '#6f4e37', 7, 2);
-      // Lightning steam
-      px(ctx, 8, 2 + b, '#ffe600', 2, 3);
-      px(ctx, 11, 3 - b, '#ffe600', 2, 2);
-      px(ctx, 7 + b, 9, '#111111', 2, 2);
-      px(ctx, 11 + b, 9, '#111111', 2, 2);
+      // Bombombini Gusini (White Goose Bomber Jet!)
+      px(ctx, 4, 7 + b, '#f8f9fa', 11, 6);
+      px(ctx, 13, 3, '#f8f9fa', 3, 5);
+      px(ctx, 16, 4, '#ff9f1c', 3, 2);
+      px(ctx, 7, 5 + b, '#adb5bd', 5, 2);
+      px(ctx, 8, 13 + b, '#ff0054', 3, 2);
+      px(ctx, 14, 4, '#111111', 1, 1);
       break;
     }
     case 'golden_phoenix_fish': {
-      // Beretto Hon-Hon (Legendary Golden French Beret & Mustache!)
-      px(ctx, 5, 4 + b, '#ffd60a', 10, 5);
-      px(ctx, 9, 2 + b, '#ff9e00', 2, 2);
-      // Giant fancy mustache
-      px(ctx, 3, 10, '#f8f9fa', 6, 3);
-      px(ctx, 11, 10, '#f8f9fa', 6, 3);
-      px(ctx, 7, 11, '#dee2e6', 6, 2);
-      // Golden sparkle eyes
-      px(ctx, 7, 7 + b, '#111111', 2, 2);
-      px(ctx, 11, 7 + b, '#111111', 2, 2);
+      // La Vaca Saturno Saturnita (Cow inside Glowing Saturn Rings!)
+      // Saturn Rings
+      px(ctx, 1, 9 + b, '#ffd166', 18, 2);
+      // Cow body & spots
+      px(ctx, 5, 5, '#f8f9fa', 10, 9);
+      px(ctx, 6, 6, '#212529', 3, 3);
+      px(ctx, 11, 9, '#212529', 3, 3);
+      px(ctx, 7, 3, '#adb5bd', 2, 2);
+      px(ctx, 11, 3, '#adb5bd', 2, 2);
+      px(ctx, 8, 10, '#ffb5a7', 4, 3);
+      px(ctx, 8, 7, '#111111', 1, 2);
+      px(ctx, 12, 7, '#111111', 1, 2);
       break;
     }
     case 'hidden_prism_wisp': {
@@ -266,45 +267,42 @@ function drawCreaturePixels(ctx, id, frame = 0) {
       break;
     }
     case 'hidden_royal_jelly': {
-      // Napoléon Frog-King
-      px(ctx, 6, 2 + b, '#1d3557', 8, 3);
-      px(ctx, 8, 1 + b, '#ffd447', 4, 1);
-      px(ctx, 5, 5, '#52b788', 10, 9);
-      px(ctx, 7, 10, '#d8f3dc', 6, 4);
-      px(ctx, 7, 6, '#ffffff', 2, 2);
-      px(ctx, 11, 6, '#ffffff', 2, 2);
-      px(ctx, 8, 7, '#111111', 1, 1);
-      px(ctx, 12, 7, '#111111', 1, 1);
+      // Tung Tung Tung Sahur (Wooden Log Drummer holding Baseball Bat!)
+      px(ctx, 6, 3 + b, '#b08968', 7, 12);
+      px(ctx, 7, 5 + b, '#ddb892', 5, 4);
+      px(ctx, 14, 4 - b, '#e6ccb2', 2, 8);
+      px(ctx, 7, 6 + b, '#111111', 2, 2);
+      px(ctx, 10, 6 + b, '#111111', 2, 2);
       break;
     }
     case 'hidden_void_eye': {
-      // Phantom Mime-Baguette
-      px(ctx, 5, 4 + b, '#f8f9fa', 10, 6);
-      px(ctx, 5, 10 + b, '#111111', 10, 5);
-      px(ctx, 6, 11 + b, '#ffffff', 8, 1);
-      px(ctx, 6, 13 + b, '#ffffff', 8, 1);
-      px(ctx, 7, 6 + b, '#111111', 2, 2);
-      px(ctx, 11, 6 + b, '#111111', 2, 2);
-      px(ctx, 9, 8 + b, '#e63946', 2, 1);
+      // Cappuccino Assassino (Ninja Coffee Cup with Twin Katanas!)
+      px(ctx, 6, 5 + b, '#f8f9fa', 8, 9);
+      px(ctx, 5, 6 + b, '#d90429', 10, 2);
+      px(ctx, 2, 4 + b, '#adb5bd', 2, 7);
+      px(ctx, 16, 4 + b, '#adb5bd', 2, 7);
+      px(ctx, 8, 9 + b, '#111111', 1, 1);
+      px(ctx, 11, 9 + b, '#111111', 1, 1);
       break;
     }
     case 'hidden_aurora_fox': {
-      // Glacier Camembert-Yeti
-      px(ctx, 5, 4 + b, '#caf0f8', 10, 11);
-      px(ctx, 7, 6 + b, '#90e0ef', 6, 5);
-      px(ctx, 8, 7 + b, '#0077b6', 2, 2);
-      px(ctx, 11, 7 + b, '#0077b6', 2, 2);
-      px(ctx, 8, 10 + b, '#ffd166', 4, 2);
+      // Frigo Camelo (Refrigerator Camel with Big Boots!)
+      px(ctx, 5, 4 + b, '#e0fbfc', 9, 9);
+      px(ctx, 14, 5 + b, '#ddb892', 3, 4);
+      px(ctx, 6, 13 + b, '#5c3a21', 3, 3);
+      px(ctx, 11, 13 + (1 - b), '#5c3a21', 3, 3);
+      px(ctx, 15, 6 + b, '#111111', 1, 1);
       break;
     }
     case 'hidden_cosmic_wyrm': {
-      // Empereur Croissant-Dragon
-      px(ctx, 4, 6 + b, '#ff5400', 12, 7);
-      px(ctx, 6, 3 + b, '#ffbd00', 8, 4);
-      px(ctx, 1, 8 + b, '#ff0054', 3, 3);
-      px(ctx, 16, 8 + b, '#ff0054', 3, 3);
-      px(ctx, 8, 7 + b, '#ffffff', 2, 2);
-      px(ctx, 12, 7 + b, '#ffffff', 2, 2);
+      // Trippi Troppi (Chaotic Shrimp-Cat Hybrid!)
+      px(ctx, 5, 7 + b, '#ff758f', 10, 6);
+      px(ctx, 11, 3 + b, '#f8f9fa', 5, 5);
+      px(ctx, 11, 2 + b, '#ff85a1', 1, 2);
+      px(ctx, 15, 2 + b, '#ff85a1', 1, 2);
+      px(ctx, 2, 9 - b, '#ff4d6d', 3, 3);
+      px(ctx, 12, 5 + b, '#111111', 1, 1);
+      px(ctx, 14, 5 + b, '#111111', 1, 1);
       break;
     }
   }
